@@ -292,6 +292,13 @@ def main():
             tj = json.load(open(tf)); prev = tj if tj.get("date") == today else prev
         info.enrich(out, prev)
     except Exception as e: print("info: تعذّر", repr(e))
+    # قرار إبراهيم 17 ديسمبر: مباراة بدون قناة ناقلة معروفة ما تنعرض في الصفحة
+    gone = [m for m in out["matches"] if not [c for c in m["channels"] if c != "na"]]
+    if gone:
+        out["matches"] = [m for m in out["matches"] if m not in gone]
+        us = {m[x] for m in out["matches"] for x in ("home", "away")}; out["teams"] = {k: v for k, v in out["teams"].items() if k in us}
+        ul = {m["league"] for m in out["matches"]}; out["leagues"] = {k: v for k, v in out["leagues"].items() if k in ul}
+        print("مباريات بدون قناة معروفة ما نعرضها:", len(gone))
     alerts = []
     try:
         import verify
