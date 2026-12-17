@@ -1,4 +1,4 @@
-# «جدول المباريات»: النتائج كل 10 دقايق وقت المباريات، والجدول والقنوات والمعلقون على مواعيد ثابتة (deploy/run.py يقرر).
+# «جدول المباريات»: النتائج كل 5 دقايق وقت المباريات (10 غير ذلك) ولفة بعد بداية كل مباراة بدقيقتين، والجدول والقنوات والمعلقون على مواعيد ثابتة (deploy/run.py يقرر).
 # كل تشغيل يظل شغّال قرابة 3 ساعات ويشغّل اللي بعده، والجدول الزمني احتياط.
 name: jadwal
 on:
@@ -36,7 +36,7 @@ jobs:
               for i in 1 2 3; do git pull --rebase --autostash -q && git push -q && break; sleep 8; done
             else git reset -q; fi
             [ $(( $(date -u +%s) + 600 )) -ge "$deadline" ] && break
-            s=$(( t + 600 - $(date -u +%s) )); [ "$s" -gt 0 ] && sleep "$s"
+            s=$(python3 tools/deploy/next_wait.py "$t" 2>/dev/null || echo $(( t + 600 - $(date -u +%s) ))); [ "$s" -gt 0 ] && sleep "$s"
           done
       - name: next
         if: always()
