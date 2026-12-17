@@ -3,7 +3,7 @@
 - القنوات والمعلقون: مقال «المشهد» اليومي «جدول مواعيد مباريات اليوم … والقنوات الناقلة والمعلقين» (يُنشر قرابة 8 صباحاً بتوقيت الإمارات)، نلقاه من خريطة أخبار الموقع.
 - الملاعب وشعارات البطولات: 365scores (أسماء عربية).
 يضيف لكل مباراة: com {قناة: معلق}، v الملعب. أي مصدر يتعطل: نكمل بالمتاح وبما انحفظ من التحديث السابق."""
-import json, re, html, pathlib, datetime as dt, difflib, urllib.parse
+import json, re, html, pathlib, time, datetime as dt, difflib, urllib.parse, urllib.error
 import sources as S
 ROOT = pathlib.Path(__file__).resolve().parent; DATA = ROOT / "data"; CREST = ROOT / "c"
 API = "https://webws.365scores.com/web/"; Q = "appTypeId=5&langId=27&timezoneName=Asia/Dubai&userCountryId=2"
@@ -271,7 +271,13 @@ def ys_list():
     return [(u, html.unescape(h), html.unescape(a)) for u, h, a in re.findall(r'<a\s[^>]*?href="(https://www\.ysscores\.com/ar/match/\d+/[^"]+?)"[^>]*?home_name="([^"]*)"\s+away_name="([^"]*)"', s)]
 def ys_info(url):
     """[(نص القناة، المعلق)] من قسم «معلومات اللقاء»"""
-    p = S.get(urllib.parse.quote(url, safe=":/%"))
+    u = urllib.parse.quote(url, safe=":/%"); c = S.SRC / ("ys_" + re.sub(r"\D", "", url.split("/match/")[1].split("/")[0]) + ".html")
+    for k in range(2):
+        try: p = S.get(u, cache=c, ttl=3000); break
+        except urllib.error.HTTPError as e:
+            if e.code != 429 or k: raise
+            time.sleep(20)   # الموقع يحد عدد الطلبات: ننطر ونعيد مرة وحدة
+    time.sleep(1.5)
     t = re.sub(r"<script.*?</script>|<style.*?</style>", "", p, flags=re.S)
     t = [x.strip(" \u200f\u200e") for x in html.unescape(re.sub(r"<[^>]+>", "\n", t)).split("\n")]; t = [x for x in t if x]
     if "معلومات اللقاء" not in t: return []
@@ -286,6 +292,8 @@ def ys_apply(out):
     """يكمّل الناقص فقط: قناة غير معلنة، قناة ناقصة، معلق ناقص. ما يمسح ولا يغيّر شي معروف."""
     T = out["teams"]; M = out["matches"]; rows = ys_list(); n = 0
     for m in M:
+        real = [c for c in m["channels"] if c not in ("na", "tod")]
+        if real and all(c in (m.get("com") or {}) for c in real): continue   # كل قنواتها لها معلق: ما نحتاج نطلب
         h, a = T[m["home"]]["ar"], T[m["away"]]["ar"]
         sc = [(min(sim(h, r[1]), sim(a, r[2])), r) for r in rows]; sc = [x for x in sc if x[0] >= .75]
         if not sc: continue
