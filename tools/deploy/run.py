@@ -1,0 +1,40 @@
+#!/usr/bin/env python3
+"""مشغّل «جدول المباريات» (GitHub Actions) في مستودعه المستقل el3azy22/jadwal ← el3azy.com/jadwal. كل لفة: يقرر بناء كامل أو تحديث نتائج، وينسخ الناتج إلى data/.
+الأماكن: الصفحة في جذر المستودع (index.html, a, c, data)، والأدوات في tools/ (فيها هذا الملف داخل deploy/). tools/c رابط رمزي إلى ../c.
+البناء الكامل (المواعيد والقنوات والمعلقون، اليوم وغداً): 3:05 فجراً ثم كل ساعة من 6:05 صباحاً إلى 2:05 فجراً، وإعادة محاولة بعد 20 دقيقة لو فشل. غير ذلك: live.py وقت المباريات.
+python3 deploy/run.py  ← لفة وحدة، تطبع CHANGED لو في شي ينرفع"""
+import json, pathlib, shutil, subprocess, sys, datetime as dt, filecmp
+R = pathlib.Path(__file__).resolve().parents[1]; OUT = pathlib.Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else R.parent
+TZ = dt.timezone(dt.timedelta(hours=4)); now = dt.datetime.now(TZ); day = (now - dt.timedelta(hours=3)).date()
+ST = R / "data/run_state.json"; st = json.load(open(ST)) if ST.exists() else {}
+def sh(*a): print("$", *a, flush=True); return subprocess.run([sys.executable, *a], cwd=R, timeout=900).returncode == 0
+marks = [dt.datetime.combine(day, dt.time(3, 5), TZ)] + [dt.datetime.combine(day, dt.time(6, 5), TZ) + dt.timedelta(hours=h) for h in range(21)]   # كل ساعة من 6 الصبح لين 2 الفجر
+last = max([x for x in marks if x <= now], default=marks[0]).isoformat()
+tj = R / "data/today.json"; cur = json.load(open(tj))["date"] if tj.exists() else ""
+if (st.get("full") != last or cur != str(day)) and now.timestamp() - st.get("try", 0) > 1200:
+    st["try"] = now.timestamp()
+    if sh("build.py", str(day), "--no-details"):
+        st["full"] = last
+        sh("build.py", str(day + dt.timedelta(1)), "--day-only", "--no-details")
+        if st.get("yest") != str(day) and sh("build.py", str(day - dt.timedelta(1)), "--day-only", "--no-details"): st["yest"] = str(day)
+    json.dump(st, open(ST, "w"))
+else: sh("live.py")
+# النسخ: الصفحة وبيانات ثلاثة أيام
+(OUT / "data").mkdir(parents=True, exist_ok=True); ch = 0
+keep = {"today.json"} | {f"day_{day + dt.timedelta(n)}.json" for n in (-1, 1)}
+for n in keep:
+    a, b = R / "data" / n, OUT / "data" / n
+    if a.exists() and not (b.exists() and filecmp.cmp(a, b, False)): shutil.copyfile(a, b); ch += 1
+for f in (OUT / "data").glob("day_*.json"):
+    if f.name not in keep: f.unlink(); ch += 1
+# حالة التحديث: تقرأها مهمة المراقبة وتنبه إبراهيم وقت الحاجة فقط
+al = []
+for d in (day, day + dt.timedelta(1)):
+    f = R / f"data/status_{d}.json"
+    if f.exists(): al += json.load(open(f))["alerts"]
+built = json.load(open(OUT / "data/today.json")) if (OUT / "data/today.json").exists() else {}
+if st.get("full") != last: al.append("آخر بناء كامل فشل")
+(OUT / "data/status.json").write_text(json.dumps({"date": built.get("date"), "built": built.get("built"), "matches": len(built.get("matches", [])), "alerts": al}, ensure_ascii=False))
+for f in (R / "data").glob("status_*.json"):
+    if f.stem[7:] < str(day): f.unlink()
+print("CHANGED" if ch else "SAME")

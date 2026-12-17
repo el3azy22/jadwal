@@ -1,0 +1,298 @@
+#!/usr/bin/env python3
+"""ملعب المباراة، والقناة والمعلق لكل مباراة، وشعار البطولة الناقص.
+- القنوات والمعلقون: مقال «المشهد» اليومي «جدول مواعيد مباريات اليوم … والقنوات الناقلة والمعلقين» (يُنشر قرابة 8 صباحاً بتوقيت الإمارات)، نلقاه من خريطة أخبار الموقع.
+- الملاعب وشعارات البطولات: 365scores (أسماء عربية).
+يضيف لكل مباراة: com {قناة: معلق}، v الملعب. أي مصدر يتعطل: نكمل بالمتاح وبما انحفظ من التحديث السابق."""
+import json, re, html, pathlib, datetime as dt, difflib, urllib.parse
+import sources as S
+ROOT = pathlib.Path(__file__).resolve().parent; DATA = ROOT / "data"; CREST = ROOT / "c"
+API = "https://webws.365scores.com/web/"; Q = "appTypeId=5&langId=27&timezoneName=Asia/Dubai&userCountryId=2"
+
+def norm(s):
+    s = re.sub(r"[ً-ْـ]", "", s or "").replace("أ", "ا").replace("إ", "ا").replace("آ", "ا").replace("ة", "ه").replace("ى", "ي")
+    s = s.replace("ج", "غ").replace("ك", "غ").replace("ق", "غ").replace("ث", "ت").replace("ڤ", "ف").replace("ذ", "د").replace("ز", "س").replace("ص", "س").replace("ؤ", "و").replace("ئ", "ي")
+    return " ".join(re.sub(r"\b(نادي|اف سي|fc)\b|[-_.']", " ", s.lower()).split())
+def sim(a, b):
+    a, b = norm(a), norm(b)
+    if a == b: return 1.0
+    if min(len(a), len(b)) >= 4 and (a in b or b in a): return .92
+    wa, wb = set(a.split()), set(b.split()); w = [x for x in wa & wb if len(x) > 3]
+    return max(difflib.SequenceMatcher(None, a, b).ratio(), .8 if w else 0)
+def pair(ours, theirs):
+    """ours/theirs: [(مفتاح, دقيقة, أرض, ضيف)] ← {مفتاحنا: مفتاحهم}. نفس الوقت تقريباً، الأعلى تشابهاً أولاً، وكل مباراة مرة واحدة"""
+    c = sorted(((sim(a[2], b[2]) + sim(a[3], b[3]), min(sim(a[2], b[2]), sim(a[3], b[3])), max(sim(a[2], b[2]), sim(a[3], b[3])), i, j)
+                for i, a in enumerate(ours) for j, b in enumerate(theirs) if abs(a[1] - b[1]) <= 20), reverse=True)
+    out, ui, uj = {}, set(), set()
+    for tot, lo, hi, i, j in c:
+        if i in ui or j in uj or not (tot >= 1.3 or hi >= .9): continue
+        ui.add(i); uj.add(j); out[ours[i][0]] = theirs[j][0]
+    return out
+
+def channel(t):
+    t = " ".join(t.replace("HD", " ").split())
+    for pat, f in ((r"bein\s*(?:sports?)?\s*e?xtra\s*(\d)", "x%s"), (r"bein\s*(?:sports?)?\s*(\d)\b", "b%s"), (r"(?:ثمانية|thmanyah)\s*([123])\b", "t%s"), (r"(?:الكأس|alkass)\D{0,9}([1-9])\b", "k%s"),
+                   (r"(?:أبو\s?ظبي|ad sports)\D{0,12}([12])\b", "ad%s"), (r"(?:دبي|dubai)\D{0,12}([12])\b", "dx%s")):
+        m = re.search(pat, t, re.I)
+        if m: return f % m.group(1)
+    for pat, c in ((r"شاهد|shahid", "shd"), (r"mbc\s*action|أكشن", "mba"), (r"on\s*sport\s*max", "onm"), (r"on\s*sport|أون", "on"), (r"عُ?مان", "om"), (r"الأردن", "jo"), (r"bein", "bn")):
+        if re.search(pat, t, re.I): return c
+    return ""
+
+def article(day):
+    """صفوف المقال: [(دقيقة من بداية اليوم، أرض، ضيف، [(نص القناة، المعلق)])]"""
+    d = dt.date.fromisoformat(day); tags = {f"{d.day}-{d.month}-{d.year}", f"{d.day:02d}-{d.month:02d}-{d.year}"}
+    try: sm = S.get("https://www.almashhad.com/news-sitemap.xml")
+    except Exception as e: print("المعلقون: خريطة الأخبار", e); return []
+    url = next((u for u, t in re.findall(r"<loc>([^<]+)</loc>.*?<news:title>(?:<!\[CDATA\[)?([^<\]]+)", sm, re.S) if "معلق" in t and "مباريات اليوم" in t and any(x in t for x in tags)), None)
+    if not url: print("المعلقون: مقال", day, "ما نزل بعد"); return []
+    try: pg = S.get(html.unescape(url))
+    except Exception as e: print("المعلقون: المقال", e); return []
+    out = []
+    for tb in re.findall(r"<table.*?</table>", pg, re.S):
+        rows = [[html.unescape(re.sub(r"<[^>]+>|\s+", " ", c)).strip() for c in re.findall(r"<t[dh].*?</t[dh]>", r, re.S)] for r in re.findall(r"<tr.*?</tr>", tb, re.S)]
+        if len(rows) < 2: continue
+        H = [" ".join(x.split()) for x in rows[0]]
+        ix = {k: next((i for i, x in enumerate(H) if w in x), None) for k, w in (("m", "المباراة"), ("t", "الإمارات"), ("c", "القنا"), ("k", "المعلق"))}
+        if ix["c"] is None: ix["c"] = next((i for i, x in enumerate(H) if "القنوات" in x or "القناة" in x), None)
+        if None in (ix["m"], ix["t"], ix["c"]): continue
+        for r in rows[1:]:
+            if len(r) != len(H): continue
+            nm = re.split(r"\s+[×xX]\s+|\s+-\s+", r[ix["m"]]); tm = re.search(r"(\d\d?):(\d\d)", r[ix["t"]])
+            if len(nm) != 2 or not tm: continue
+            mn = int(tm.group(1)) * 60 + int(tm.group(2)); mn += 1440 if mn < 180 else 0
+            k = re.sub(r"^\(.*\)$", "", r[ix["k"]]).strip() if ix["k"] is not None else ""
+            out.append((mn, nm[0].strip(), nm[1].strip(), r[ix["c"]], "" if "معلن" in k or "يحدد" in k or k in ("-", "–") else k))
+    return out
+
+_G = {}
+def en_names(day): return {g[s]["id"]: g[s]["name"] for g in games(day, 1)["games"] for s in ("homeCompetitor", "awayCompetitor")}
+def games(day, lang=27):
+    if (day, lang) not in _G: _G[(day, lang)] = _games(day, Q.replace("langId=27", f"langId={lang}"))
+    return _G[(day, lang)]
+def _games(day, Q):
+    d = dt.date.fromisoformat(day); e = d + dt.timedelta(1)
+    try: return json.loads(S.get(f"{API}games/allscores/?{Q}&sports=1&startDate={d:%d/%m/%Y}&endDate={e:%d/%m/%Y}&showOdds=false&onlyMajorGames=false&withTop=false"))
+    except Exception as x: print("365 failed", x); return {"games": [], "competitions": []}
+def venue(gid):
+    try: v = json.loads(S.get(f"{API}game/?{Q}&gameId={gid}"))["game"].get("venue") or {}
+    except Exception as x: print("365 venue", gid, x); return ""
+    n = re.sub(r"\bارينا\b", "أرينا", (v.get("name") or "").strip())
+    return clean(n) if re.search(r"[ء-ي]", n) else ""
+VF = json.load(open(DATA / "venue_fix.json")) if (DATA / "venue_fix.json").exists() else {}   # أسماء ملاعب مصححة يدوياً
+def clean(n):
+    n = " ".join(n.split()); n = VF.get(n, n)
+    return re.sub(r"\s+-\s+", "، ", re.sub(r"^ستاد ", "استاد ", n))
+def from_details(day):
+    """أسماء الملاعب المراجعة (data/ar_venues.json عبر details.py) لها الأولوية"""
+    f = DATA / f"det_{day}.json"
+    if not f.exists(): return
+    det = json.load(open(f))
+    for p in (DATA / f"day_{day}.json", DATA / "today.json"):
+        if not p.exists(): continue
+        d = json.load(open(p))
+        if d.get("date") != day: continue
+        for m in d["matches"]:
+            v = (det.get(m["id"]) or {}).get("v")
+            if v: m["v"] = v
+        json.dump(d, open(p, "w"), ensure_ascii=False)
+AN = DATA / "ar_names.json"
+def arabic_names(out):
+    """نادٍ جديد بلا اسم عربي: نأخذ اسمه العربي من 365 (نفس المعرّف في النسختين العربية والإنجليزية) ونحفظه"""
+    from verify import en_sim
+    T = out["teams"]; todo = [m for m in out["matches"] if any(not re.search("[ء-ي]", T[m[s]]["ar"]) for s in ("home", "away"))]
+    if not todo: return
+    EN = en_names(out["date"]); t0 = dt.datetime.fromisoformat(out["date"] + "T00:00:00+04:00"); names = json.load(open(AN)); n = 0
+    sc = lambda t, c: max(sim(t["ar"], c["name"]) if re.search("[ء-ي]", t["ar"]) else 0, en_sim(t["k"] + [re.sub(r"\s*\(.*\)", "", t["ar"]).lower()], EN.get(c["id"], "-")))
+    for m in todo:
+        c = [(sc(T[m["home"]], g["homeCompetitor"]) + sc(T[m["away"]], g["awayCompetitor"]), min(sc(T[m["home"]], g["homeCompetitor"]), sc(T[m["away"]], g["awayCompetitor"])), i) for i, g in enumerate(games(out["date"])["games"])
+             if abs((dt.datetime.fromisoformat(g["startTime"]) - t0).total_seconds() / 60 - m["mins"]) <= 180]
+        if not c: continue
+        tot, lo, i = max(c)
+        if tot < 1.35 or lo < .45: continue
+        g = games(out["date"])["games"][i]
+        for s in ("home", "away"):
+            t, nm = T[m[s]], g[s + "Competitor"]["name"]
+            if not re.search("[ء-ي]", t["ar"]) and re.search("[ء-ي]", nm): names[t["ar"]] = nm; t["ar"] = nm; n += 1
+    json.dump(names, open(AN, "w"), ensure_ascii=False, indent=0)
+    print("أسماء عربية جديدة من 365:", n)
+
+def pieces365(day):
+    """المعلقون من مقالات 365 «القنوات الناقلة لمباراة …» (تنزل قبل المباراة بيوم): [(أرض، ضيف، [المعلقون])]"""
+    d = dt.date.fromisoformat(day); out = []
+    try: sm = S.get("https://www.365scores.com/ar/news/magazine/post-sitemap1.xml", cache=S.SRC / "sm365.xml", ttl=2400)
+    except Exception as e: print("مقالات 365:", e); return out
+    since = (d - dt.timedelta(2)).isoformat(); n = 0
+    for u, lm in re.findall(r"<loc>([^<]+)</loc>\s*<lastmod>([^<]+)", sm):
+        name = urllib.parse.unquote(u).rstrip("/").split("/")[-1]
+        if lm[:10] < since or not name.startswith("القنوات-الناقلة") or "اليوم" in name: continue
+        n += 1
+        if n > 40: break
+        try: pg = S.get(urllib.parse.quote(urllib.parse.unquote(u), safe=":/"), cache=S.SRC / ("p" + re.sub(r"\W", "", lm)[:14] + str(abs(hash(name)) % 9999) + ".html"), ttl=86400)
+        except Exception: continue
+        kv = {}
+        for r in re.findall(r"<tr.*?</tr>", pg, re.S):
+            c = [" ".join(html.unescape(re.sub(r"<[^>]+>", " ", x)).split()) for x in re.findall(r"<t[dh].*?</t[dh]>", r, re.S)]
+            if len(c) == 2: kv[c[0]] = c[1]
+        g = re.split(r"\s+ضد\s+", kv.get("المباراة", "")); dm = re.search(r"(\d{1,2})\s+\S+\s+20\d\d", kv.get("التاريخ", ""))
+        k = kv.get("المعلق", "")
+        if len(g) != 2 or not dm or int(dm.group(1)) != d.day or not re.search("[ء-ي]{3}", k) or re.search("يعلن|يحدد|غير", k): continue
+        out.append((g[0], g[1], [x.strip() for x in re.split(r"\s+[–-]\s+|،|/|\s+و(?=[ء-ي]+ [ء-ي]+$)", k) if x.strip()]))
+    return out
+
+def comp_logo(cid):
+    n = f"cp{cid}"
+    if S.has_crest(n + ".png", CREST): return n
+    return n if S.fetch_crest(f"https://imagecache.365scores.com/image/upload/f_png,w_240,h_240,c_limit,q_auto:good,dpr_2/v1/Competitions/{cid}", CREST / (n + ".png")) else ""
+
+def team_logo(cid):
+    n = f"cm{cid}.png"
+    if S.has_crest(n, CREST): return n
+    return S.fetch_crest(f"https://imagecache.365scores.com/image/upload/f_png,w_250,h_250,c_limit,q_auto:good,dpr_2/v1/Competitors/{cid}", CREST / n)
+
+# ---------- جدول بث beIN الرسمي (bein.com): القناة الدقيقة لكل مباراة قبل يوم وأكثر ----------
+GURL = "https://www.bein.com/en/epg-ajax-template/?action=epg_fetch&category=sports&serviceidentity=bein.net&offset=00&mins=00&cdate=%s&language=AR&postid=25356&loadindex=0"
+def gcode(img):
+    """ملف صورة القناة ← رمزنا. القنوات الإنجليزية والفرنسية بديل فقط لو ما في قناة عربية"""
+    for pat, f in ((r"SPORTS(\d)_ENGLISH", "e%s"), (r"SPORTS(\d)_FRENCH", "f%s"), (r"XTRA_?(?:Digital_)?0?(\d)", "x%s"), (r"SPORTS(\d)\d?(?:_DIGITAL|\.png)", "b%s")):
+        m = re.search(pat, img, re.I)
+        if m: return f % m.group(1)
+    return ""
+def guide(day):
+    """[(بداية ونهاية بدقايق توقيت الإمارات، أرض، ضيف، الرمز)] للبث المباشر فقط. توقيت الجدول: الدوحة (+3)"""
+    t0 = dt.datetime.fromisoformat(day); out = set()
+    for n in (0, 1):
+        d = (t0 + dt.timedelta(n)).strftime("%Y-%m-%d")
+        try: h = S.get(GURL % d, cache=S.SRC / f"bein_{d}.html", ttl=3 * 3600)
+        except Exception as e: print("جدول beIN تعذّر", d, e); continue
+        for b in re.split(r"<div class='row no-gutter' id=channels_", h)[1:]:
+            im = re.search(r"src='[^']*/([^/']+)'", b); c = gcode(im.group(1)) if im else ""
+            if not c: continue
+            for l in re.findall(r"<li live='1'.*?</li>", b, re.S):
+                t = re.search(r"class=title>(.*?)</p>", l, re.S); w = re.search(r"data-start='(\d{4}-\d\d-\d\d \d\d:\d\d)[^']*' data-end='(\d{4}-\d\d-\d\d \d\d:\d\d)", l)
+                x = re.match(r"(.+?)\s+vs?\.?\s+(.+?)\s+-\s+(.*)", html.unescape(t.group(1)).strip()) if t and w else None
+                if not x or re.search(r"avant match|women|padel|u-?\d\d|basket|volley|handball", t.group(1), re.I): continue
+                mn = [int((dt.datetime.fromisoformat(w.group(i)) - t0).total_seconds() / 60) + 60 for i in (1, 2)]
+                out.add((mn[0], mn[1], x.group(1), x.group(2), c))
+    return sorted(out)
+def gmatch(M, T, G):
+    from build import norm_en
+    def r(keys, n):
+        n = norm_en(n); best = 0
+        for k in keys:
+            k = k.split("@")[0]
+            if not re.search("[a-z]", k) or re.match(r"(uae|api|yk|es|fs)[_:]", k): continue
+            if k == n: return 1
+            a, b = set(k.split()), set(n.split())
+            v = .9 if min(len(k), len(n)) >= 4 and (k in n or n in k) else .85 if any(len(w) > 4 for w in a & b) else difflib.SequenceMatcher(None, k, n).ratio()
+            best = max(best, v)
+        return best
+    res = {}
+    for m in M:
+        for mn, en, h, a, c in G:
+            if not (m["mins"] - 200 <= mn <= m["mins"] + 10 and en >= m["mins"] + 90): continue   # البث يشمل المباراة كاملة (مع الاستوديو قبلها)
+            u = [r(T[m["home"]]["k"], h), r(T[m["away"]]["k"], a)]; v = [r(T[m["home"]]["k"], a), r(T[m["away"]]["k"], h)]
+            if any(sum(x) >= 1.5 or (max(x) >= .9 and min(x) >= .4) for x in (u, v)): res.setdefault(m["id"], set()).add(c)
+    for k, v in res.items():
+        ar = {c for c in v if c[0] in "bx"}; res[k] = sorted(ar or v)
+    return res
+bein = lambda c: bool(re.fullmatch(r"[bxef]\d|bn", c))
+def apply_guide(out, old):
+    M, T = out["matches"], out["teams"]; G = guide(out["date"]); g = gmatch(M, T, G); n = 0
+    for m in M:
+        cs = g.get(m["id"]) or (old.get(m["id"], {}).get("g") if not G else None)
+        com = m.get("com") or {}; key = next(iter(com), None)
+        if cs:
+            n += 1; m["g"] = cs; rest = [c for c in m["channels"] if not bein(c) and c not in ("na", "tod")]
+            first = [key] if key in cs else []
+            m["channels"] = first + [c for c in cs if c not in first] + rest + ["tod"]
+            if key and bein(key) and key not in cs: m["com"] = {m["channels"][0]: com[key]}
+        elif not key and any(re.fullmatch(r"b\d", c) for c in m["channels"]) and not m.get("yc"):   # رقم افتراضي غير مؤكد: نكتب الشبكة فقط
+            m["channels"] = ["bn"] + [c for c in m["channels"] if not re.fullmatch(r"b\d", c)]
+    print(f"جدول beIN: {len(G)} بث مباشر، طابقنا {n} مباراة")
+
+# ---------- شعارات الأندية الحالية من 365scores (رقم النسخة يتغير مع كل شعار جديد، فالتحديث تلقائي) ----------
+KEEP = json.load(open(DATA / "logo_keep.json")) if (DATA / "logo_keep.json").exists() else {}   # شعار معتمد يدوياً: معرّف الفريق ← ملف. له الأولوية دائماً
+LV = DATA / "logo365.json"
+def crest365(key, g, cur):
+    """شعار 365 إذا كان واضحاً (200 بكسل فأكثر) أو إذا كان شعارنا مختلفاً عنه. وإلا نبقى على شعارنا لأنه أوضح"""
+    mem = json.load(open(LV)) if LV.exists() else {}; fn = f"cm{g['id']}v{g.get('imageVersion', 1)}.png"
+    if fn in mem and (not mem[fn] or S.has_crest(fn, CREST)): return mem[fn]
+    if not S.fetch_crest(f"https://imagecache.365scores.com/image/upload/f_png,w_250,h_250,c_limit,q_auto:good,dpr_2/v1/Competitors/{g['id']}", CREST / fn): return ""
+    from PIL import Image, ImageChops, ImageStat
+    def px(p):
+        a = Image.open(p).convert("RGBA").resize((48, 48)); b = Image.new("RGBA", a.size, "white"); b.alpha_composite(a); return b.convert("RGB")
+    use = max(Image.open(CREST / fn).size) >= 200 or not cur
+    if not use and (CREST / cur).exists(): use = sum(ImageStat.Stat(ImageChops.difference(px(CREST / fn), px(CREST / cur))).mean) / 3 > 45
+    if not use: (CREST / fn).unlink()
+    mem[fn] = fn if use else ""; json.dump(mem, open(LV, "w"), indent=0); return mem[fn]
+
+def enrich(out, prev):
+    """يعدّل ملف اليوم في مكانه. prev: نسخة اليوم السابقة (نحافظ على ما عرفناه منها)"""
+    T = out["teams"]; day = out["date"]; M = out["matches"]; old = {m["id"]: m for m in (prev or {}).get("matches", [])}
+    LG = DATA / "comp_logo.json"; CL = json.load(open(LG)) if LG.exists() else {}
+    try: arabic_names(out)
+    except Exception as e: print("الأسماء العربية:", repr(e))
+    for m in M:
+        o = old.get(m["id"], {})
+        if o.get("cm"): m["cm"] = o["cm"]
+        if o.get("v"): m["v"] = clean(o["v"])
+        if o.get("com"): m["com"] = o["com"]; m["channels"] = o["channels"]
+    ours = [(m["id"], m["mins"], T[m["home"]]["ar"], T[m["away"]]["ar"]) for m in M]; by = {m["id"]: m for m in M}
+    rows = article(day); hit = pair(ours, [(i, r[0], r[1], r[2]) for i, r in enumerate(rows)])
+    for mid, i in hit.items():
+        m = by[mid]; _, _, _, ch, k = rows[i]; cs = []
+        for part in re.split(r"\s*(?:/|،|\+|\||\bو(?=bein))\s*", ch, flags=re.I):
+            c = channel(part)
+            if c and c in out["channels"] and c not in cs: cs.append(c)
+        if cs:
+            if any(c[0] in "bx" for c in cs): cs.append("tod")
+            if cs[0] == "shd" and "mba" in m["channels"]: cs = m["channels"]
+            m["channels"] = cs
+        if k: m["com"] = {m["channels"][0]: k}
+    miss = [r[1] + " × " + r[2] for i, r in enumerate(rows) if i not in hit.values()]
+    print(f"المعلقون: {sum(1 for m in M if m.get('com'))} من {len(M)}" + (f"، صفوف بلا مطابقة: {miss}" if miss else ""))
+    try:
+        nc = [m for m in M if not m.get("com")]; P = pieces365(day) if nc else []; k = 0
+        for m in nc:
+            h, a = T[m["home"]]["ar"], T[m["away"]]["ar"]
+            p = next((p for p in P if min(sim(h, p[0]), sim(a, p[1])) >= .75 or min(sim(h, p[1]), sim(a, p[0])) >= .75), None)
+            if not p: continue
+            k += 1
+            if len(p[2]) == 1 and m["channels"][0] not in ("na", "tod"): m["com"] = {m["channels"][0]: p[2][0]}; m.pop("cm", None)
+            else: m["cm"] = p[2]
+        print(f"معلقون من المصدر الثاني: {k}")
+    except Exception as e: print("معلقو 365:", repr(e))
+    try: apply_guide(out, old)
+    except Exception as e: print("جدول beIN:", repr(e))
+    need = [m for m in M if not m.get("v")]; nol = {m["league"] for m in M if not out["leagues"][m["league"]]["logo"]}
+    for l in list(nol):
+        if CL.get(l): out["leagues"][l]["logo"] = CL[l]; nol.discard(l)
+    blank = {k for k, t in T.items() if not t["logo"]}   # نادٍ بلا شعار من المصادر الثانية
+    if True:
+        G = games(day); t0 = dt.datetime.fromisoformat(day + "T00:00:00+04:00")
+        th = [(g, (dt.datetime.fromisoformat(g["startTime"]) - t0).total_seconds() / 60, g["homeCompetitor"]["name"], g["awayCompetitor"]["name"]) for g in G["games"] if not re.search(r"سيدات|تحت \d", g["homeCompetitor"]["name"])]
+        pr = pair(ours, [(i, x[1], x[2], x[3]) for i, x in enumerate(th)])
+        for mid, i in pr.items():
+            m, g = by[mid], th[i][0]
+            for sd in ("home", "away"):
+                k = m[sd]
+                if k in KEEP or k.startswith("uae_"): continue
+                fn = crest365(k, g[sd + "Competitor"], T[k]["logo"]) if sim(T[k]["ar"], g[sd + "Competitor"]["name"]) >= .6 or sim(T[m["away" if sd == "home" else "home"]]["ar"], g[("away" if sd == "home" else "home") + "Competitor"]["name"]) >= .9 else ""
+                if fn and fn != T[k]["logo"]: T[k]["logo"] = fn; blank.discard(k)
+            for sd in ("home", "away"):
+                if m[sd] in blank and sim(T[m[sd]]["ar"], g[sd + "Competitor"]["name"]) >= .6:
+                    fn = team_logo(g[sd + "Competitor"]["id"])
+                    if fn:
+                        T[m[sd]]["logo"] = fn; T[m[sd]]["color"] = T[m[sd]]["color"] or g[sd + "Competitor"].get("color"); blank.discard(m[sd])
+                        fx = DATA / "logo_fix.json"; F = json.load(open(fx)) if fx.exists() else {}; F[m[sd]] = fn; json.dump(F, open(fx, "w"), ensure_ascii=False, indent=0)
+            if m["league"] in nol:
+                fn = comp_logo(g["competitionId"])
+                if fn: CL[m["league"]] = fn; out["leagues"][m["league"]]["logo"] = fn; nol.discard(m["league"])
+            if not m.get("v"):
+                v = venue(g["id"])
+                if v: m["v"] = v
+        for k, t in T.items():
+            if k in KEEP: t["logo"] = KEEP[k]; blank.discard(k)
+        json.dump(CL, open(LG, "w"), ensure_ascii=False, indent=0)
+    if blank: print("أندية بلا شعار:", [T[k]["ar"] for k in blank])
+    print(f"الملاعب: {sum(1 for m in M if m.get('v'))} من {len(M)}" + (f"، بطولات بلا شعار: {[out['leagues'][l]['ar'] for l in nol]}" if nol else ""))
