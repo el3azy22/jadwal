@@ -50,7 +50,10 @@ class Teams:
         if t.get("akey") in s.alias: return s.alias[t["akey"]]
         if k in s.alias: return s.alias[k]
         if k.startswith("yk:") and k[3:] in s.yk: return "uae_" + s.yk[k[3:]][1][4:-4]
-        if k.startswith("fs:") and s.ar_nm.get(k[3:]) in s.yk_ar: return "uae_" + s.yk[s.yk_ar[s.ar_nm[k[3:]]]][1][4:-4]
+        # نادي من Flashscore اسمه العربي يطابق نادي إماراتي: نربطه بالإماراتي فقط لو البطولة مب دوري دولة عربية ثانية
+        # (الجزيرة الكويتي كان ياخذ شعار الجزيرة الإماراتي، 17 ديسمبر)
+        cc = (t.get("akey") or "")[3:].split("|")[0].split(":")[0]
+        if k.startswith("fs:") and s.ar_nm.get(k[3:]) in s.yk_ar and cc not in ARAB_PREFIXES - {"UNITED ARAB EMIRATES"}: return "uae_" + s.yk[s.yk_ar[s.ar_nm[k[3:]]]][1][4:-4]
         return k
     def register(s, cid, t, league=""):
         lg_of[cid] = league; cc = country(league)
@@ -67,7 +70,7 @@ class Teams:
         if S.has_crest(fixed or "-"): logo = fixed
         elif cid.startswith("uae_"): logo = cid + ".png"
         mk = norm_ar(ar) + "@" + cc   # آخر شعار معتمد للفريق له الأولوية (أعلى جودة وصلنا لها)
-        if not logo: logo = next((LOGO_MEM[k] for k in (mk, norm_ar(ar) + "@") if S.has_crest(LOGO_MEM.get(k) or "-")), "")
+        if not logo: logo = next((LOGO_MEM[k] for k in ((mk,) if cc.upper() in ARAB_PREFIXES - {"UNITED ARAB EMIRATES"} else (mk, norm_ar(ar) + "@")) if S.has_crest(LOGO_MEM.get(k) or "-")), "")   # نادي عربي من دولة ثانية ما ياخذ شعار نادي بنفس الاسم
         if not logo and t.get("logo"): logo = S.logo_file(t["key"], t.get("logo"), CREST)
         if not logo and cid in s.lmap and S.has_crest(s.lmap[cid] + ".png"): logo = s.lmap[cid] + ".png"
         if not logo and S.has_crest(f"api{cid}.png"): logo = f"api{cid}.png"
