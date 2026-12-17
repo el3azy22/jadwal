@@ -292,8 +292,12 @@ def main():
             tj = json.load(open(tf)); prev = tj if tj.get("date") == today else prev
         info.enrich(out, prev)
     except Exception as e: print("info: تعذّر", repr(e))
-    # قرار إبراهيم 17 ديسمبر: مباراة بدون قناة ناقلة معروفة ما تنعرض في الصفحة
-    gone = [m for m in out["matches"] if not [c for c in m["channels"] if c != "na"]]
+    # قانون العرض (إبراهيم 17 ديسمبر):
+    # 1) بطولة معروفة = بطولة في config.json أو في fs_comps.json وعليها post=1 -> مبارياتها كلها تنعرض حتى بدون قناة.
+    # 2) أي بطولة ثانية (post=0 أو بطولة جديدة مب مسجلة) -> تنعرض مبارياتها بس إذا لها قناة ناقلة معروفة.
+    def known(lg):
+        return not lg.startswith("fs:") or (out["leagues"].get(lg, {}).get("post") and lg[3:] not in NEW_COMPS)
+    gone = [m for m in out["matches"] if not known(m["league"]) and not [c for c in m["channels"] if c != "na"]]
     if gone:
         out["matches"] = [m for m in out["matches"] if m not in gone]
         us = {m[x] for m in out["matches"] for x in ("home", "away")}; out["teams"] = {k: v for k, v in out["teams"].items() if k in us}
