@@ -226,6 +226,35 @@ def crest365(key, g, cur):
     if not use: (CREST / fn).unlink()
     mem[fn] = fn if use else ""; json.dump(mem, open(LV, "w"), indent=0); return mem[fn]
 
+# ---------- كل معلق جنب قناته ----------
+# المصدر الثاني يعطي أسماء المعلقين بلا قنوات. نعرف قناة المعلق من مباريات سابقة ذكرت قناته (نحفظها في commentators.json)،
+# وإذا بقي عدد الأسماء مساوياً لعدد القنوات نربطها بالترتيب لأن المقالات تكتبها بنفس ترتيب القنوات.
+CMF = DATA / "commentators.json"
+def net(c): return "bein" if re.fullmatch(r"[bx]\d|bn", c) else re.sub(r"\d+$", "", c)
+def place(m):
+    names = m.get("cm") or []
+    if not names: return
+    try: K = json.load(open(CMF)) if CMF.exists() else {}
+    except Exception: K = {}
+    real = [c for c in m["channels"] if c not in ("na", "tod")]; com = dict(m.get("com") or {}); left = []
+    for n in names:
+        c = next((c for c in real if K.get(n) == net(c) and c not in com), None)
+        if c: com[c] = n
+        else: left.append(n)
+    free = [c for c in real if c not in com]
+    if left and len(left) == len(free): com.update(zip(free, left)); left = []
+    if com: m["com"] = com
+    if left: m["cm"] = left
+    else: m.pop("cm", None)
+def learn(M):
+    try: K = json.load(open(CMF)) if CMF.exists() else {}
+    except Exception: K = {}
+    n = len(K)
+    for m in M:
+        for c, name in (m.get("com") or {}).items():
+            if c not in ("na", "tod") and re.search("[ء-ي]{3}", name) and "تعليق" not in name: K[name] = net(c)
+    if len(K) != n: json.dump(K, open(CMF, "w"), ensure_ascii=False, indent=0)
+
 def enrich(out, prev):
     """يعدّل ملف اليوم في مكانه. prev: نسخة اليوم السابقة (نحافظ على ما عرفناه منها)"""
     T = out["teams"]; day = out["date"]; M = out["matches"]; old = {m["id"]: m for m in (prev or {}).get("matches", [])}
@@ -259,9 +288,11 @@ def enrich(out, prev):
             if not p: continue
             k += 1
             if len(p[2]) == 1 and m["channels"][0] not in ("na", "tod"): m["com"] = {m["channels"][0]: p[2][0]}; m.pop("cm", None)
-            else: m["cm"] = p[2]
+            else: m["cm"] = p[2]; place(m)
         print(f"معلقون من المصدر الثاني: {k}")
     except Exception as e: print("معلقو 365:", repr(e))
+    try: learn(M)
+    except Exception as e: print("حفظ المعلقين:", repr(e))
     try: apply_guide(out, old)
     except Exception as e: print("جدول beIN:", repr(e))
     need = [m for m in M if not m.get("v")]; nol = {m["league"] for m in M if not out["leagues"][m["league"]]["logo"]}
