@@ -195,12 +195,23 @@ def why(lg, rnd, ids, cfg):
     return "مباراة في الدوري."
 
 COMPS = load("fs_comps.json", {}); CFG_L = json.load(open(DATA / "config.json"))["leagues"]
+ARAB_PREFIXES = {k.split(":")[0] for k, c in COMPS.items() if not k.startswith("_") and c[1] == "arab"} - {"ASIA", "AFRICA", "WORLD", "EUROPE"}
+NEW_COMPS = set()   # بطولات عربية ظهرت وما لها اسم عربي في fs_comps.json
 def collect(day, L, key):
     lists = [S.yk_day(day, CFG_L), S.espn_day(day, CFG_L)]
     if key:
         ap = S.apif_day(day, L, key)
         if ap: lists.append(ap)
-    fs = [m for m in S.fs_day(day, COMPS) if COMPS[m["fs_comp"]][5]]   # البطولات المعروفة فقط (post=1 في fs_comps.json)
+    # قرار إبراهيم 17 ديسمبر: كل بطولات الرجال العربية تظهر (حتى post=0)، وبطولة عربية اسمها مب في fs_comps.json تظهر باسم مؤقت وتنبّه.
+    # العالمي يظل منتقى: post=1 فقط.
+    fs = []
+    for m in S.fs_day(day, COMPS, open_prefixes=ARAB_PREFIXES):
+        c = COMPS.get(m["fs_comp"])
+        if c is None:
+            c = COMPS[m["fs_comp"]] = [m["fs_comp"].split(":", 1)[1].strip(), "arab", int(bool(re.search(r"Cup|Shield", m["fs_comp"], re.I))), 3.0, None, 1]
+            NEW_COMPS.add(m["fs_comp"])
+            L["fs:" + m["fs_comp"]] = {"ar": c[0], "logo": "", "group": "arab", "cup": c[2], "weight": c[3], "channels": ["na"], "post": 1}
+        if c[5] or c[1] == "arab": fs.append(m)
     for m in fs:
         c = COMPS[m["fs_comp"]]
         m["league"] = c[4] if c[4] and c[4] in L else "fs:" + m["fs_comp"]
@@ -215,7 +226,7 @@ def league_table(cfg):
     for comp, c in COMPS.items():
         if comp.startswith("_"): continue
         if c[4] and c[4] in L: continue
-        L["fs:" + comp] = {"ar": c[0], "logo": "", "group": c[1], "cup": c[2], "weight": c[3], "channels": next((v for p, v in cfg.get("fs_channels", {}).items() if comp.startswith(p)), ["na"]), "post": c[5]}
+        L["fs:" + comp] = {"ar": c[0], "logo": "", "group": c[1], "cup": c[2], "weight": c[3], "channels": next((v for p, v in cfg.get("fs_channels", {}).items() if comp.startswith(p) and (c[5] or ":" in p)), ["na"]), "post": c[5]}
     return L
 
 def drop_minor(out, cfg):
@@ -283,6 +294,7 @@ def main():
         import verify
         alerts = verify.run(out, prev)
     except Exception as e: print("verify: تعذّر", repr(e)); alerts = ["تأكيد المواعيد تعطّل"]
+    alerts += [f"بطولة عربية جديدة تظهر باسم إنجليزي، أضف اسمها العربي في fs_comps.json: {c}" for c in sorted(NEW_COMPS) if any(m["league"] == "fs:" + c for m in out["matches"])]
     for m in out["matches"]: m.pop("_ts", None)
     out["matches"].sort(key=lambda m: (-m["power"], m["mins"]))
     json.dump({"date": today, "built": out["built"], "n": len(out["matches"]), "alerts": alerts}, open(DATA / f"status_{today}.json", "w"), ensure_ascii=False)

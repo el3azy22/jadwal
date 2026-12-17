@@ -191,8 +191,9 @@ def fetch_crest(url, out):
 PRG = ZoneInfo("Europe/Prague")   # أوقات الصفحة بتوقيت أوروبا الوسطى، ويومها يبدأ 03:00 بتوقيت الإمارات (نفس نافذة السهرة)
 FS_EXCLUDE = re.compile(r"\bW\b|Women|\bU\d\d\b|U-\d\d|Reserve|Primavera|Youth|Junior|Development|Premier League 2|Next Gen|Fall Season|Amateur", re.I)
 
-def fs_day(day, comps, today=None):
-    """day: 'YYYY-MM-DD' (يوم بتوقيت أوروبا الوسطى = نافذة السهرة بتوقيت الإمارات). comps: data/fs_comps.json"""
+def fs_day(day, comps, today=None, open_prefixes=()):
+    """day: 'YYYY-MM-DD' (يوم بتوقيت أوروبا الوسطى = نافذة السهرة بتوقيت الإمارات). comps: data/fs_comps.json
+    open_prefixes: دول (مثل "IRAQ") تنقبل كل بطولاتها حتى لو الاسم مب في comps — البطولات العربية ما تضيع لو Flashscore غيّر الاسم"""
     today = today or dt.datetime.now(PRG).date()
     off = (dt.date.fromisoformat(day) - today).days
     if abs(off) > 7: return []
@@ -205,7 +206,7 @@ def fs_day(day, comps, today=None):
     KICK = json.load(open(kf)) if kf.exists() else {}
     for h, seg in zip(re.findall(r"<h4>([^<]+)", s), re.split(r"<h4>[^<]+", s)[1:]):
         comp = h.strip()
-        if comp not in comps or FS_EXCLUDE.search(comp): continue
+        if (comp not in comps and comp.split(":")[0] not in open_prefixes) or FS_EXCLUDE.search(comp): continue
         for it in re.finditer(r'<span(?: class="(\w+)")?>([^<]*)</span>([^<]+?) <a href="/match/(\w+)/[^"]*" class="(\w+)">([^<]*)</a>', seg):
             cls, tm, names, mid, st_cls, sc = it.groups()
             if " - " not in names: continue
