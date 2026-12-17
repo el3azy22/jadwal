@@ -1,1131 +1,1147 @@
 {
- "_note": "بطولات Flashscore (العنوان كما يظهر في flashscore.mobi) → [الاسم العربي، المجموعة arab/world، كأس 0/1، الوزن، مفتاح البطولة في config.leagues إن وُجد، بطولة معروفة تظهر في الصفحة والصورة 0/1]. البطولات غير المذكورة هنا أو بقيمة 0 تُستبعد. النساء والشباب والاحتياط تُستبعد دائماً.",
- "UNITED ARAB EMIRATES: UAE League": [
-  "دوري أدنوك للمحترفين",
-  "arab",
-  0,
-  6.4,
-  "301",
-  1
- ],
- "UNITED ARAB EMIRATES: Presidents Cup": [
-  "كأس رئيس الدولة",
-  "arab",
-  1,
-  6.2,
-  "302",
-  1
- ],
- "UNITED ARAB EMIRATES: League Cup": [
-  "كأس رابطة المحترفين",
-  "arab",
-  1,
-  5.4,
-  "304",
-  1
- ],
- "UNITED ARAB EMIRATES: Division 1": [
-  "دوري الدرجة الأولى الإماراتي",
-  "arab",
-  0,
-  3.8,
-  null,
-  0
- ],
- "UNITED ARAB EMIRATES: Super Cup": [
-  "كأس السوبر الإماراتي",
-  "arab",
-  1,
-  6.4,
-  null,
-  1
- ],
- "ASIA: Super Cup UAE / Qatar": [
-  "كأس السوبر الإماراتي القطري",
-  "arab",
-  1,
-  7.3,
-  null,
-  1
- ],
- "SAUDI ARABIA: Saudi Professional League": [
-  "دوري روشن السعودي",
-  "arab",
-  0,
-  6.2,
-  "307",
-  1
- ],
- "SAUDI ARABIA: Division 1": [
-  "دوري يلو",
-  "arab",
-  0,
-  3.6,
-  "308",
-  1
- ],
- "SAUDI ARABIA: Division 2": [
-  "دوري الدرجة الثانية السعودي",
-  "arab",
-  0,
-  2.6,
-  null,
-  0
- ],
- "SAUDI ARABIA: King's Cup": [
-  "كأس خادم الحرمين الشريفين",
-  "arab",
-  1,
-  6.0,
-  null,
-  1
- ],
- "SAUDI ARABIA: Super Cup": [
-  "كأس السوبر السعودي",
-  "arab",
-  1,
-  6.4,
-  null,
-  1
- ],
- "QATAR: QSL": [
-  "دوري نجوم قطر",
-  "arab",
-  0,
-  5.4,
-  null,
-  1
- ],
- "QATAR: Stars League": [
-  "دوري نجوم قطر",
-  "arab",
-  0,
-  5.4,
-  null,
-  1
- ],
- "QATAR: QSL Cup": [
-  "كأس نجوم قطر",
-  "arab",
-  1,
-  4.6,
-  null,
-  0
- ],
- "QATAR: Emir Cup": [
-  "كأس أمير قطر",
-  "arab",
-  1,
-  5.6,
-  null,
-  1
- ],
- "QATAR: Qatar Cup": [
-  "كأس قطر",
-  "arab",
-  1,
-  5.0,
-  null,
-  0
- ],
- "KUWAIT: Premier League": [
-  "الدوري الكويتي الممتاز",
-  "arab",
-  0,
-  4.4,
-  null,
-  1
- ],
- "KUWAIT: Division 1": [
-  "دوري الدرجة الأولى الكويتي",
-  "arab",
-  0,
-  2.6,
-  null,
-  0
- ],
- "KUWAIT: Emir Cup": [
-  "كأس أمير الكويت",
-  "arab",
-  1,
-  4.6,
-  null,
-  0
- ],
- "KUWAIT: Crown Prince Cup": [
-  "كأس ولي العهد الكويتي",
-  "arab",
-  1,
-  4.4,
-  null,
-  0
- ],
- "BAHRAIN: Premier League": [
-  "الدوري البحريني الممتاز",
-  "arab",
-  0,
-  4.2,
-  null,
-  1
- ],
- "BAHRAIN: King's Cup": [
-  "كأس ملك البحرين",
-  "arab",
-  1,
-  4.4,
-  null,
-  0
- ],
- "BAHRAIN: Super Cup": [
-  "كأس السوبر البحريني",
-  "arab",
-  1,
-  4.4,
-  null,
-  0
- ],
- "OMAN: Professional League": [
-  "دوري عُمانتل",
-  "arab",
-  0,
-  4.2,
-  null,
-  1
- ],
- "OMAN: Sultan Cup": [
-  "كأس جلالة السلطان",
-  "arab",
-  1,
-  4.5,
-  "726",
-  1
- ],
- "JORDAN: Premier League": [
-  "الدوري الأردني للمحترفين",
-  "arab",
-  0,
-  4.2,
-  null,
-  1
- ],
- "JORDAN: Jordan Cup": [
-  "كأس الأردن",
-  "arab",
-  1,
-  4.5,
-  "863",
-  1
- ],
- "IRAQ: Iraq Stars League": [
-  "دوري نجوم العراق",
-  "arab",
-  0,
-  4.4,
-  null,
-  1
- ],
- "IRAQ: Stars League": [
-  "دوري نجوم العراق",
-  "arab",
-  0,
-  4.4,
-  null,
-  1
- ],
- "IRAQ: Iraqi Cup": [
-  "كأس العراق",
-  "arab",
-  1,
-  4.2,
-  null,
-  0
- ],
- "EGYPT: Premier League": [
-  "الدوري المصري الممتاز",
-  "arab",
-  0,
-  4.6,
-  "233",
-  1
- ],
- "EGYPT: Egypt Cup": [
-  "كأس مصر",
-  "arab",
-  1,
-  4.6,
-  null,
-  1
- ],
- "EGYPT: League Cup": [
-  "كأس رابطة الأندية المصرية",
-  "arab",
-  1,
-  4.0,
-  null,
-  0
- ],
- "EGYPT: Super Cup": [
-  "كأس السوبر المصري",
-  "arab",
-  1,
-  5.4,
-  null,
-  1
- ],
- "MOROCCO: Botola Pro": [
-  "البطولة المغربية الاحترافية",
-  "arab",
-  0,
-  4.6,
-  null,
-  1
- ],
- "MOROCCO: Throne Cup": [
-  "كأس العرش المغربي",
-  "arab",
-  1,
-  4.6,
-  null,
-  0
- ],
- "ALGERIA: Ligue 1": [
-  "الرابطة الجزائرية المحترفة الأولى",
-  "arab",
-  0,
-  4.2,
-  null,
-  1
- ],
- "ALGERIA: Algerian Cup": [
-  "كأس الجزائر",
-  "arab",
-  1,
-  4.2,
-  null,
-  0
- ],
- "TUNISIA: Ligue Professionnelle 1": [
-  "الرابطة التونسية المحترفة الأولى",
-  "arab",
-  0,
-  4.2,
-  null,
-  1
- ],
- "TUNISIA: Tunisian Cup": [
-  "كأس تونس",
-  "arab",
-  1,
-  4.2,
-  null,
-  0
- ],
- "LIBYA: Premier League": [
-  "الدوري الليبي الممتاز",
-  "arab",
-  0,
-  3.4,
-  null,
-  0
- ],
- "SYRIA: Premier League": [
-  "الدوري السوري الممتاز",
-  "arab",
-  0,
-  3.4,
-  null,
-  0
- ],
- "LEBANON: Premier League": [
-  "الدوري اللبناني الممتاز",
-  "arab",
-  0,
-  3.2,
-  null,
-  0
- ],
- "SUDAN: Premier League": [
-  "الدوري السوداني الممتاز",
-  "arab",
-  0,
-  3.2,
-  null,
-  0
- ],
- "MAURITANIA: Ligue 1": [
-  "الدوري الموريتاني",
-  "arab",
-  0,
-  2.8,
-  null,
-  0
- ],
- "PALESTINE: West Bank Premier League": [
-  "دوري المحترفين الفلسطيني",
-  "arab",
-  0,
-  3.2,
-  null,
-  0
- ],
- "ASIA: Arabian Gulf Cup": [
-  "كأس الخليج العربي",
-  "arab",
-  1,
-  7.6,
-  null,
-  1
- ],
- "ASIA: Gulf Cup": [
-  "كأس الخليج العربي",
-  "arab",
-  1,
-  7.6,
-  null,
-  1
- ],
- "WORLD: Arab Cup": [
-  "كأس العرب",
-  "arab",
-  1,
-  7.4,
-  null,
-  1
- ],
- "ASIA: AFC Champions League Elite": [
-  "دوري أبطال آسيا للنخبة",
-  "arab",
-  1,
-  7.0,
-  null,
-  1
- ],
- "ASIA: AFC Champions League Two": [
-  "دوري أبطال آسيا 2",
-  "arab",
-  1,
-  5.6,
-  null,
-  1
- ],
- "ASIA: AFC Challenge League": [
-  "كأس التحدي الآسيوي",
-  "arab",
-  1,
-  4.2,
-  null,
-  0
- ],
- "ASIA: Asian Cup": [
-  "كأس آسيا",
-  "arab",
-  1,
-  7.8,
-  null,
-  1
- ],
- "ASIA: Asian Cup - Qualification": [
-  "تصفيات كأس آسيا",
-  "arab",
-  0,
-  5.6,
-  null,
-  1
- ],
- "ASIA: World Cup - Qualification": [
-  "تصفيات كأس العالم (آسيا)",
-  "arab",
-  0,
-  6.4,
-  null,
-  1
- ],
- "AFRICA: CAF Champions League": [
-  "دوري أبطال أفريقيا",
-  "arab",
-  1,
-  5.8,
-  null,
-  1
- ],
- "AFRICA: CAF Confederation Cup": [
-  "كأس الكونفدرالية الأفريقية",
-  "arab",
-  1,
-  4.8,
-  null,
-  1
- ],
- "AFRICA: CAF Super Cup": [
-  "كأس السوبر الأفريقي",
-  "arab",
-  1,
-  6.0,
-  null,
-  1
- ],
- "AFRICA: Africa Cup of Nations": [
-  "كأس الأمم الأفريقية",
-  "arab",
-  1,
-  7.4,
-  null,
-  1
- ],
- "AFRICA: Africa Cup of Nations - Qualification": [
-  "تصفيات كأس الأمم الأفريقية",
-  "arab",
-  0,
-  5.2,
-  null,
-  1
- ],
- "AFRICA: World Cup - Qualification": [
-  "تصفيات كأس العالم (أفريقيا)",
-  "arab",
-  0,
-  6.0,
-  null,
-  1
- ],
- "ENGLAND: Premier League": [
-  "الدوري الإنجليزي الممتاز",
-  "world",
-  0,
-  7.0,
-  "39",
-  1
- ],
- "ENGLAND: Championship": [
-  "دوري البطولة الإنجليزية",
-  "world",
-  0,
-  4.0,
-  null,
-  0
- ],
- "ENGLAND: EFL Cup": [
-  "كأس كاراباو",
-  "world",
-  1,
-  6.4,
-  "48",
-  1
- ],
- "ENGLAND: FA Cup": [
-  "كأس الاتحاد الإنجليزي",
-  "world",
-  1,
-  6.4,
-  null,
-  1
- ],
- "ENGLAND: Community Shield": [
-  "الدرع الخيرية",
-  "world",
-  1,
-  6.4,
-  null,
-  1
- ],
- "SPAIN: LaLiga": [
-  "الدوري الإسباني",
-  "world",
-  0,
-  6.8,
-  "140",
-  1
- ],
- "SPAIN: LaLiga2": [
-  "الدوري الإسباني الدرجة الثانية",
-  "world",
-  0,
-  3.8,
-  null,
-  0
- ],
- "SPAIN: Copa del Rey": [
-  "كأس ملك إسبانيا",
-  "world",
-  1,
-  5.2,
-  "143",
-  1
- ],
- "SPAIN: Super Cup": [
-  "كأس السوبر الإسباني",
-  "world",
-  1,
-  7.0,
-  null,
-  1
- ],
- "ITALY: Serie A": [
-  "الدوري الإيطالي",
-  "world",
-  0,
-  6.2,
-  "135",
-  1
- ],
- "ITALY: Serie B": [
-  "الدوري الإيطالي الدرجة الثانية",
-  "world",
-  0,
-  3.6,
-  null,
-  0
- ],
- "ITALY: Coppa Italia": [
-  "كأس إيطاليا",
-  "world",
-  1,
-  6.0,
-  "137",
-  1
- ],
- "ITALY: Super Cup": [
-  "كأس السوبر الإيطالي",
-  "world",
-  1,
-  6.8,
-  null,
-  1
- ],
- "GERMANY: Bundesliga": [
-  "الدوري الألماني",
-  "world",
-  0,
-  6.0,
-  "78",
-  1
- ],
- "GERMANY: 2. Bundesliga": [
-  "الدوري الألماني الدرجة الثانية",
-  "world",
-  0,
-  3.6,
-  null,
-  0
- ],
- "GERMANY: DFB Pokal": [
-  "كأس ألمانيا",
-  "world",
-  1,
-  5.6,
-  null,
-  1
- ],
- "GERMANY: Super Cup": [
-  "كأس السوبر الألماني",
-  "world",
-  1,
-  6.4,
-  null,
-  1
- ],
- "FRANCE: Ligue 1": [
-  "الدوري الفرنسي",
-  "world",
-  0,
-  5.6,
-  "61",
-  1
- ],
- "FRANCE: Ligue 2": [
-  "الدوري الفرنسي الدرجة الثانية",
-  "world",
-  0,
-  3.4,
-  null,
-  0
- ],
- "FRANCE: Coupe de France": [
-  "كأس فرنسا",
-  "world",
-  1,
-  5.2,
-  null,
-  1
- ],
- "FRANCE: Super Cup": [
-  "كأس السوبر الفرنسي",
-  "world",
-  1,
-  6.2,
-  null,
-  1
- ],
- "PORTUGAL: Liga Portugal": [
-  "الدوري البرتغالي",
-  "world",
-  0,
-  5.0,
-  null,
-  1
- ],
- "PORTUGAL: Taça de Portugal": [
-  "كأس البرتغال",
-  "world",
-  1,
-  4.6,
-  null,
-  0
- ],
- "PORTUGAL: Taça da Liga": [
-  "كأس الرابطة البرتغالية",
-  "world",
-  1,
-  4.4,
-  null,
-  0
- ],
- "PORTUGAL: Super Cup": [
-  "كأس السوبر البرتغالي",
-  "world",
-  1,
-  5.6,
-  null,
-  0
- ],
- "NETHERLANDS: Eredivisie": [
-  "الدوري الهولندي",
-  "world",
-  0,
-  4.8,
-  null,
-  0
- ],
- "NETHERLANDS: KNVB Beker": [
-  "كأس هولندا",
-  "world",
-  1,
-  4.4,
-  null,
-  0
- ],
- "TURKEY: Super Lig": [
-  "الدوري التركي",
-  "world",
-  0,
-  4.8,
-  null,
-  0
- ],
- "TURKEY: Turkish Cup": [
-  "كأس تركيا",
-  "world",
-  1,
-  4.2,
-  null,
-  0
- ],
- "BELGIUM: Jupiler Pro League": [
-  "الدوري البلجيكي",
-  "world",
-  0,
-  4.2,
-  null,
-  0
- ],
- "SCOTLAND: Premiership": [
-  "الدوري الاسكتلندي",
-  "world",
-  0,
-  4.0,
-  null,
-  0
- ],
- "GREECE: Super League": [
-  "الدوري اليوناني",
-  "world",
-  0,
-  3.8,
-  null,
-  0
- ],
- "SWITZERLAND: Super League": [
-  "الدوري السويسري",
-  "world",
-  0,
-  3.6,
-  null,
-  0
- ],
- "AUSTRIA: Bundesliga": [
-  "الدوري النمساوي",
-  "world",
-  0,
-  3.6,
-  null,
-  0
- ],
- "RUSSIA: Premier League": [
-  "الدوري الروسي",
-  "world",
-  0,
-  3.8,
-  null,
-  0
- ],
- "CROATIA: HNL": [
-  "الدوري الكرواتي",
-  "world",
-  0,
-  3.4,
-  null,
-  0
- ],
- "DENMARK: Superliga": [
-  "الدوري الدنماركي",
-  "world",
-  0,
-  3.4,
-  null,
-  0
- ],
- "NORWAY: Eliteserien": [
-  "الدوري النرويجي",
-  "world",
-  0,
-  3.2,
-  null,
-  0
- ],
- "SWEDEN: Allsvenskan": [
-  "الدوري السويدي",
-  "world",
-  0,
-  3.2,
-  null,
-  0
- ],
- "UKRAINE: Premier League": [
-  "الدوري الأوكراني",
-  "world",
-  0,
-  3.4,
-  null,
-  0
- ],
- "CZECH REPUBLIC: Chance Liga": [
-  "الدوري التشيكي",
-  "world",
-  0,
-  3.2,
-  null,
-  0
- ],
- "POLAND: Ekstraklasa": [
-  "الدوري البولندي",
-  "world",
-  0,
-  3.2,
-  null,
-  0
- ],
- "EUROPE: Champions League": [
-  "دوري أبطال أوروبا",
-  "world",
-  1,
-  8.0,
-  "2",
-  1
- ],
- "EUROPE: Champions League - League phase": [
-  "دوري أبطال أوروبا",
-  "world",
-  1,
-  8.0,
-  "2",
-  1
- ],
- "EUROPE: Champions League - Play Offs": [
-  "دوري أبطال أوروبا",
-  "world",
-  1,
-  8.4,
-  "2",
-  1
- ],
- "EUROPE: Europa League": [
-  "الدوري الأوروبي",
-  "world",
-  1,
-  6.0,
-  "3",
-  1
- ],
- "EUROPE: Europa League - League phase": [
-  "الدوري الأوروبي",
-  "world",
-  1,
-  6.0,
-  "3",
-  1
- ],
- "EUROPE: Europa League - Play Offs": [
-  "الدوري الأوروبي",
-  "world",
-  1,
-  6.4,
-  "3",
-  1
- ],
- "EUROPE: Conference League": [
-  "دوري المؤتمر الأوروبي",
-  "world",
-  1,
-  4.6,
-  null,
-  1
- ],
- "EUROPE: Conference League - League phase": [
-  "دوري المؤتمر الأوروبي",
-  "world",
-  1,
-  4.6,
-  null,
-  1
- ],
- "EUROPE: Conference League - Play Offs": [
-  "دوري المؤتمر الأوروبي",
-  "world",
-  1,
-  5.0,
-  null,
-  1
- ],
- "EUROPE: UEFA Super Cup": [
-  "كأس السوبر الأوروبي",
-  "world",
-  1,
-  7.6,
-  null,
-  1
- ],
- "EUROPE: Euro": [
-  "كأس أمم أوروبا",
-  "world",
-  1,
-  8.2,
-  null,
-  1
- ],
- "EUROPE: Euro - Qualification": [
-  "تصفيات كأس أمم أوروبا",
-  "world",
-  0,
-  5.8,
-  null,
-  1
- ],
- "EUROPE: UEFA Nations League": [
-  "دوري الأمم الأوروبية",
-  "world",
-  0,
-  5.8,
-  null,
-  1
- ],
- "EUROPE: World Cup - Qualification": [
-  "تصفيات كأس العالم (أوروبا)",
-  "world",
-  0,
-  6.2,
-  null,
-  1
- ],
- "WORLD: World Cup": [
-  "كأس العالم",
-  "world",
-  1,
-  9.0,
-  null,
-  1
- ],
- "WORLD: Club World Cup": [
-  "كأس العالم للأندية",
-  "world",
-  1,
-  7.4,
-  null,
-  1
- ],
- "WORLD: FIFA Intercontinental Cup": [
-  "كأس إنتركونتيننتال",
-  "world",
-  1,
-  9.0,
-  "1168",
-  1
- ],
- "WORLD: Friendly International": [
-  "مباريات دولية ودية",
-  "world",
-  0,
-  4.6,
-  null,
-  1
- ],
- "SOUTH AMERICA: Copa Libertadores": [
-  "كوبا ليبرتادوريس",
-  "world",
-  1,
-  5.8,
-  null,
-  1
- ],
- "SOUTH AMERICA: Copa Sudamericana": [
-  "كوبا سودأمريكانا",
-  "world",
-  1,
-  4.6,
-  null,
-  0
- ],
- "SOUTH AMERICA: Copa America": [
-  "كوبا أمريكا",
-  "world",
-  1,
-  7.8,
-  null,
-  1
- ],
- "SOUTH AMERICA: World Cup - Qualification": [
-  "تصفيات كأس العالم (أمريكا الجنوبية)",
-  "world",
-  0,
-  6.2,
-  null,
-  1
- ],
- "NORTH & CENTRAL AMERICA: CONCACAF Champions Cup": [
-  "كأس أبطال الكونكاكاف",
-  "world",
-  1,
-  4.4,
-  null,
-  0
- ],
- "NORTH & CENTRAL AMERICA: Gold Cup": [
-  "الكأس الذهبية",
-  "world",
-  1,
-  5.6,
-  null,
-  1
- ],
- "USA: MLS": [
-  "الدوري الأمريكي",
-  "world",
-  0,
-  4.4,
-  null,
-  0
- ],
- "USA: MLS - Play Offs": [
-  "الدوري الأمريكي - الأدوار الإقصائية",
-  "world",
-  1,
-  5.0,
-  null,
-  1
- ],
- "MEXICO: Liga MX": [
-  "الدوري المكسيكي",
-  "world",
-  0,
-  3.8,
-  null,
-  0
- ],
- "BRAZIL: Serie A": [
-  "الدوري البرازيلي",
-  "world",
-  0,
-  4.4,
-  null,
-  0
- ],
- "ARGENTINA: Liga Profesional": [
-  "الدوري الأرجنتيني",
-  "world",
-  0,
-  4.2,
-  null,
-  0
- ],
- "ARGENTINA: Trofeo de Campeones": [
-  "كأس الأبطال الأرجنتيني",
-  "world",
-  1,
-  5.0,
-  null,
-  0
- ],
- "JAPAN: J1 League": [
-  "الدوري الياباني",
-  "world",
-  0,
-  3.8,
-  null,
-  0
- ],
- "JAPAN: Emperors Cup": [
-  "كأس الإمبراطور الياباني",
-  "world",
-  1,
-  4.0,
-  null,
-  0
- ],
- "SOUTH KOREA: K League 1": [
-  "الدوري الكوري",
-  "world",
-  0,
-  3.6,
-  null,
-  0
- ],
- "CHINA: Super League": [
-  "الدوري الصيني",
-  "world",
-  0,
-  3.2,
-  null,
-  0
- ],
- "IRAN: Persian Gulf Pro League": [
-  "الدوري الإيراني",
-  "world",
-  0,
-  3.6,
-  null,
-  0
- ],
- "AUSTRALIA: A-League": [
-  "الدوري الأسترالي",
-  "world",
-  0,
-  3.4,
-  null,
-  0
- ],
- "INDIA: ISL": [
-  "الدوري الهندي الممتاز",
-  "world",
-  0,
-  3.0,
-  null,
-  0
- ],
- "UZBEKISTAN: Super League": [
-  "الدوري الأوزبكي",
-  "world",
-  0,
-  3.2,
-  null,
-  0
- ]
+"_note": "بطولات Flashscore (العنوان كما يظهر في flashscore.mobi) → [الاسم العربي، المجموعة arab/world، كأس 0/1، الوزن، مفتاح البطولة في config.leagues إن وُجد، بطولة معروفة تظهر في الصفحة والصورة 0/1]. البطولات غير المذكورة هنا أو بقيمة 0 تُستبعد. النساء والشباب والاحتياط تُستبعد دائماً.",
+"UNITED ARAB EMIRATES: UAE League": [
+"دوري أدنوك للمحترفين",
+"arab",
+0,
+6.4,
+"301",
+1
+],
+"UNITED ARAB EMIRATES: Presidents Cup": [
+"كأس رئيس الدولة",
+"arab",
+1,
+6.2,
+"302",
+1
+],
+"UNITED ARAB EMIRATES: League Cup": [
+"كأس رابطة المحترفين",
+"arab",
+1,
+5.4,
+"304",
+1
+],
+"UNITED ARAB EMIRATES: Division 1": [
+"دوري الدرجة الأولى الإماراتي",
+"arab",
+0,
+3.8,
+null,
+0
+],
+"UNITED ARAB EMIRATES: Super Cup": [
+"كأس السوبر الإماراتي",
+"arab",
+1,
+6.4,
+null,
+1
+],
+"ASIA: Super Cup UAE / Qatar": [
+"كأس السوبر الإماراتي القطري",
+"arab",
+1,
+7.3,
+null,
+1
+],
+"SAUDI ARABIA: Saudi Professional League": [
+"دوري روشن السعودي",
+"arab",
+0,
+6.2,
+"307",
+1
+],
+"SAUDI ARABIA: Division 1": [
+"دوري يلو",
+"arab",
+0,
+3.6,
+"308",
+1
+],
+"SAUDI ARABIA: Division 2": [
+"دوري الدرجة الثانية السعودي",
+"arab",
+0,
+2.6,
+null,
+0
+],
+"SAUDI ARABIA: King's Cup": [
+"كأس خادم الحرمين الشريفين",
+"arab",
+1,
+6.0,
+null,
+1
+],
+"SAUDI ARABIA: Super Cup": [
+"كأس السوبر السعودي",
+"arab",
+1,
+6.4,
+null,
+1
+],
+"QATAR: QSL": [
+"دوري نجوم قطر",
+"arab",
+0,
+5.4,
+null,
+1
+],
+"QATAR: Stars League": [
+"دوري نجوم قطر",
+"arab",
+0,
+5.4,
+null,
+1
+],
+"QATAR: QSL Cup": [
+"كأس نجوم قطر",
+"arab",
+1,
+4.6,
+null,
+0
+],
+"QATAR: Emir Cup": [
+"كأس أمير قطر",
+"arab",
+1,
+5.6,
+null,
+1
+],
+"QATAR: Qatar Cup": [
+"كأس قطر",
+"arab",
+1,
+5.0,
+null,
+0
+],
+"KUWAIT: Premier League": [
+"الدوري الكويتي الممتاز",
+"arab",
+0,
+4.4,
+null,
+1
+],
+"KUWAIT: Division 1": [
+"دوري الدرجة الأولى الكويتي",
+"arab",
+0,
+2.6,
+null,
+0
+],
+"KUWAIT: Emir Cup": [
+"كأس أمير الكويت",
+"arab",
+1,
+4.6,
+null,
+0
+],
+"KUWAIT: Crown Prince Cup": [
+"كأس ولي العهد الكويتي",
+"arab",
+1,
+4.4,
+null,
+0
+],
+"BAHRAIN: Premier League": [
+"الدوري البحريني الممتاز",
+"arab",
+0,
+4.2,
+null,
+1
+],
+"BAHRAIN: King's Cup": [
+"كأس ملك البحرين",
+"arab",
+1,
+4.4,
+null,
+0
+],
+"BAHRAIN: Super Cup": [
+"كأس السوبر البحريني",
+"arab",
+1,
+4.4,
+null,
+0
+],
+"OMAN: Professional League": [
+"دوري عُمانتل",
+"arab",
+0,
+4.2,
+null,
+1
+],
+"OMAN: Sultan Cup": [
+"كأس جلالة السلطان",
+"arab",
+1,
+4.5,
+"726",
+1
+],
+"JORDAN: Premier League": [
+"الدوري الأردني للمحترفين",
+"arab",
+0,
+4.2,
+null,
+1
+],
+"JORDAN: Jordan Cup": [
+"كأس الأردن",
+"arab",
+1,
+4.5,
+"863",
+1
+],
+"IRAQ: Iraq Stars League": [
+"دوري نجوم العراق",
+"arab",
+0,
+4.4,
+null,
+1
+],
+"IRAQ: Stars League": [
+"دوري نجوم العراق",
+"arab",
+0,
+4.4,
+null,
+1
+],
+"IRAQ: Iraqi Cup": [
+"كأس العراق",
+"arab",
+1,
+4.2,
+null,
+0
+],
+"EGYPT: Premier League": [
+"الدوري المصري الممتاز",
+"arab",
+0,
+4.6,
+"233",
+1
+],
+"EGYPT: Egypt Cup": [
+"كأس مصر",
+"arab",
+1,
+4.6,
+null,
+1
+],
+"EGYPT: League Cup": [
+"كأس رابطة الأندية المصرية",
+"arab",
+1,
+4.0,
+null,
+0
+],
+"EGYPT: Super Cup": [
+"كأس السوبر المصري",
+"arab",
+1,
+5.4,
+null,
+1
+],
+"MOROCCO: Botola Pro": [
+"البطولة المغربية الاحترافية",
+"arab",
+0,
+4.6,
+null,
+1
+],
+"MOROCCO: Throne Cup": [
+"كأس العرش المغربي",
+"arab",
+1,
+4.6,
+null,
+0
+],
+"ALGERIA: Ligue 1": [
+"الرابطة الجزائرية المحترفة الأولى",
+"arab",
+0,
+4.2,
+null,
+1
+],
+"ALGERIA: Algerian Cup": [
+"كأس الجزائر",
+"arab",
+1,
+4.2,
+null,
+0
+],
+"TUNISIA: Ligue Professionnelle 1": [
+"الرابطة التونسية المحترفة الأولى",
+"arab",
+0,
+4.2,
+null,
+1
+],
+"TUNISIA: Tunisian Cup": [
+"كأس تونس",
+"arab",
+1,
+4.2,
+null,
+0
+],
+"LIBYA: Premier League": [
+"الدوري الليبي الممتاز",
+"arab",
+0,
+3.4,
+null,
+0
+],
+"SYRIA: Premier League": [
+"الدوري السوري الممتاز",
+"arab",
+0,
+3.4,
+null,
+0
+],
+"LEBANON: Premier League": [
+"الدوري اللبناني الممتاز",
+"arab",
+0,
+3.2,
+null,
+0
+],
+"SUDAN: Premier League": [
+"الدوري السوداني الممتاز",
+"arab",
+0,
+3.2,
+null,
+0
+],
+"MAURITANIA: Ligue 1": [
+"الدوري الموريتاني",
+"arab",
+0,
+2.8,
+null,
+0
+],
+"PALESTINE: West Bank Premier League": [
+"دوري المحترفين الفلسطيني",
+"arab",
+0,
+3.2,
+null,
+0
+],
+"ASIA: Arabian Gulf Cup": [
+"كأس الخليج العربي",
+"arab",
+1,
+7.6,
+null,
+1
+],
+"ASIA: Gulf Cup": [
+"كأس الخليج العربي",
+"arab",
+1,
+7.6,
+null,
+1
+],
+"WORLD: Arab Cup": [
+"كأس العرب",
+"arab",
+1,
+7.4,
+null,
+1
+],
+"ASIA: AFC Champions League Elite": [
+"دوري أبطال آسيا للنخبة",
+"arab",
+1,
+7.0,
+null,
+1
+],
+"ASIA: AFC Champions League Two": [
+"دوري أبطال آسيا 2",
+"arab",
+1,
+5.6,
+null,
+1
+],
+"ASIA: AFC Challenge League": [
+"كأس التحدي الآسيوي",
+"arab",
+1,
+4.2,
+null,
+0
+],
+"ASIA: Asian Cup": [
+"كأس آسيا",
+"arab",
+1,
+7.8,
+null,
+1
+],
+"ASIA: Asian Cup - Qualification": [
+"تصفيات كأس آسيا",
+"arab",
+0,
+5.6,
+null,
+1
+],
+"ASIA: World Cup - Qualification": [
+"تصفيات كأس العالم (آسيا)",
+"arab",
+0,
+6.4,
+null,
+1
+],
+"AFRICA: CAF Champions League": [
+"دوري أبطال أفريقيا",
+"arab",
+1,
+5.8,
+null,
+1
+],
+"AFRICA: CAF Confederation Cup": [
+"كأس الكونفدرالية الأفريقية",
+"arab",
+1,
+4.8,
+null,
+1
+],
+"AFRICA: CAF Super Cup": [
+"كأس السوبر الأفريقي",
+"arab",
+1,
+6.0,
+null,
+1
+],
+"AFRICA: Africa Cup of Nations": [
+"كأس الأمم الأفريقية",
+"arab",
+1,
+7.4,
+null,
+1
+],
+"AFRICA: Africa Cup of Nations - Qualification": [
+"تصفيات كأس الأمم الأفريقية",
+"arab",
+0,
+5.2,
+null,
+1
+],
+"AFRICA: World Cup - Qualification": [
+"تصفيات كأس العالم (أفريقيا)",
+"arab",
+0,
+6.0,
+null,
+1
+],
+"ENGLAND: Premier League": [
+"الدوري الإنجليزي الممتاز",
+"world",
+0,
+7.0,
+"39",
+1
+],
+"ENGLAND: Championship": [
+"دوري البطولة الإنجليزية",
+"world",
+0,
+4.0,
+null,
+0
+],
+"ENGLAND: EFL Cup": [
+"كأس كاراباو",
+"world",
+1,
+6.4,
+"48",
+1
+],
+"ENGLAND: FA Cup": [
+"كأس الاتحاد الإنجليزي",
+"world",
+1,
+6.4,
+null,
+1
+],
+"ENGLAND: Community Shield": [
+"الدرع الخيرية",
+"world",
+1,
+6.4,
+null,
+1
+],
+"SPAIN: LaLiga": [
+"الدوري الإسباني",
+"world",
+0,
+6.8,
+"140",
+1
+],
+"SPAIN: LaLiga2": [
+"الدوري الإسباني الدرجة الثانية",
+"world",
+0,
+3.8,
+null,
+0
+],
+"SPAIN: Copa del Rey": [
+"كأس ملك إسبانيا",
+"world",
+1,
+5.2,
+"143",
+1
+],
+"SPAIN: Super Cup": [
+"كأس السوبر الإسباني",
+"world",
+1,
+7.0,
+null,
+1
+],
+"ITALY: Serie A": [
+"الدوري الإيطالي",
+"world",
+0,
+6.2,
+"135",
+1
+],
+"ITALY: Serie B": [
+"الدوري الإيطالي الدرجة الثانية",
+"world",
+0,
+3.6,
+null,
+0
+],
+"ITALY: Coppa Italia": [
+"كأس إيطاليا",
+"world",
+1,
+6.0,
+"137",
+1
+],
+"ITALY: Super Cup": [
+"كأس السوبر الإيطالي",
+"world",
+1,
+6.8,
+null,
+1
+],
+"GERMANY: Bundesliga": [
+"الدوري الألماني",
+"world",
+0,
+6.0,
+"78",
+1
+],
+"GERMANY: 2. Bundesliga": [
+"الدوري الألماني الدرجة الثانية",
+"world",
+0,
+3.6,
+null,
+0
+],
+"GERMANY: DFB Pokal": [
+"كأس ألمانيا",
+"world",
+1,
+5.6,
+null,
+1
+],
+"GERMANY: Super Cup": [
+"كأس السوبر الألماني",
+"world",
+1,
+6.4,
+null,
+1
+],
+"FRANCE: Ligue 1": [
+"الدوري الفرنسي",
+"world",
+0,
+5.6,
+"61",
+1
+],
+"FRANCE: Ligue 2": [
+"الدوري الفرنسي الدرجة الثانية",
+"world",
+0,
+3.4,
+null,
+0
+],
+"FRANCE: Coupe de France": [
+"كأس فرنسا",
+"world",
+1,
+5.2,
+null,
+1
+],
+"FRANCE: Super Cup": [
+"كأس السوبر الفرنسي",
+"world",
+1,
+6.2,
+null,
+1
+],
+"PORTUGAL: Liga Portugal": [
+"الدوري البرتغالي",
+"world",
+0,
+5.0,
+null,
+1
+],
+"PORTUGAL: Taça de Portugal": [
+"كأس البرتغال",
+"world",
+1,
+4.6,
+null,
+0
+],
+"PORTUGAL: Taça da Liga": [
+"كأس الرابطة البرتغالية",
+"world",
+1,
+4.4,
+null,
+0
+],
+"PORTUGAL: Super Cup": [
+"كأس السوبر البرتغالي",
+"world",
+1,
+5.6,
+null,
+0
+],
+"NETHERLANDS: Eredivisie": [
+"الدوري الهولندي",
+"world",
+0,
+4.8,
+null,
+0
+],
+"NETHERLANDS: KNVB Beker": [
+"كأس هولندا",
+"world",
+1,
+4.4,
+null,
+0
+],
+"TURKEY: Super Lig": [
+"الدوري التركي",
+"world",
+0,
+4.8,
+null,
+0
+],
+"TURKEY: Turkish Cup": [
+"كأس تركيا",
+"world",
+1,
+4.2,
+null,
+0
+],
+"BELGIUM: Jupiler Pro League": [
+"الدوري البلجيكي",
+"world",
+0,
+4.2,
+null,
+0
+],
+"SCOTLAND: Premiership": [
+"الدوري الاسكتلندي",
+"world",
+0,
+4.0,
+null,
+0
+],
+"GREECE: Super League": [
+"الدوري اليوناني",
+"world",
+0,
+3.8,
+null,
+0
+],
+"SWITZERLAND: Super League": [
+"الدوري السويسري",
+"world",
+0,
+3.6,
+null,
+0
+],
+"AUSTRIA: Bundesliga": [
+"الدوري النمساوي",
+"world",
+0,
+3.6,
+null,
+0
+],
+"RUSSIA: Premier League": [
+"الدوري الروسي",
+"world",
+0,
+3.8,
+null,
+0
+],
+"CROATIA: HNL": [
+"الدوري الكرواتي",
+"world",
+0,
+3.4,
+null,
+0
+],
+"DENMARK: Superliga": [
+"الدوري الدنماركي",
+"world",
+0,
+3.4,
+null,
+0
+],
+"NORWAY: Eliteserien": [
+"الدوري النرويجي",
+"world",
+0,
+3.2,
+null,
+0
+],
+"SWEDEN: Allsvenskan": [
+"الدوري السويدي",
+"world",
+0,
+3.2,
+null,
+0
+],
+"UKRAINE: Premier League": [
+"الدوري الأوكراني",
+"world",
+0,
+3.4,
+null,
+0
+],
+"CZECH REPUBLIC: Chance Liga": [
+"الدوري التشيكي",
+"world",
+0,
+3.2,
+null,
+0
+],
+"POLAND: Ekstraklasa": [
+"الدوري البولندي",
+"world",
+0,
+3.2,
+null,
+0
+],
+"EUROPE: Champions League": [
+"دوري أبطال أوروبا",
+"world",
+1,
+8.0,
+"2",
+1
+],
+"EUROPE: Champions League - League phase": [
+"دوري أبطال أوروبا",
+"world",
+1,
+8.0,
+"2",
+1
+],
+"EUROPE: Champions League - Play Offs": [
+"دوري أبطال أوروبا",
+"world",
+1,
+8.4,
+"2",
+1
+],
+"EUROPE: Europa League": [
+"الدوري الأوروبي",
+"world",
+1,
+6.0,
+"3",
+1
+],
+"EUROPE: Europa League - League phase": [
+"الدوري الأوروبي",
+"world",
+1,
+6.0,
+"3",
+1
+],
+"EUROPE: Europa League - Play Offs": [
+"الدوري الأوروبي",
+"world",
+1,
+6.4,
+"3",
+1
+],
+"EUROPE: Conference League": [
+"دوري المؤتمر الأوروبي",
+"world",
+1,
+4.6,
+null,
+1
+],
+"EUROPE: Conference League - League phase": [
+"دوري المؤتمر الأوروبي",
+"world",
+1,
+4.6,
+null,
+1
+],
+"EUROPE: Conference League - Play Offs": [
+"دوري المؤتمر الأوروبي",
+"world",
+1,
+5.0,
+null,
+1
+],
+"EUROPE: UEFA Super Cup": [
+"كأس السوبر الأوروبي",
+"world",
+1,
+7.6,
+null,
+1
+],
+"EUROPE: Euro": [
+"كأس أمم أوروبا",
+"world",
+1,
+8.2,
+null,
+1
+],
+"EUROPE: Euro - Qualification": [
+"تصفيات كأس أمم أوروبا",
+"world",
+0,
+5.8,
+null,
+1
+],
+"EUROPE: UEFA Nations League": [
+"دوري الأمم الأوروبية",
+"world",
+0,
+5.8,
+null,
+1
+],
+"EUROPE: World Cup - Qualification": [
+"تصفيات كأس العالم (أوروبا)",
+"world",
+0,
+6.2,
+null,
+1
+],
+"WORLD: World Cup": [
+"كأس العالم",
+"world",
+1,
+9.0,
+null,
+1
+],
+"WORLD: Club World Cup": [
+"كأس العالم للأندية",
+"world",
+1,
+7.4,
+null,
+1
+],
+"WORLD: FIFA Intercontinental Cup": [
+"كأس إنتركونتيننتال",
+"world",
+1,
+9.0,
+"1168",
+1
+],
+"WORLD: Friendly International": [
+"مباريات دولية ودية",
+"world",
+0,
+4.6,
+null,
+1
+],
+"SOUTH AMERICA: Copa Libertadores": [
+"كوبا ليبرتادوريس",
+"world",
+1,
+5.8,
+null,
+1
+],
+"SOUTH AMERICA: Copa Sudamericana": [
+"كوبا سودأمريكانا",
+"world",
+1,
+4.6,
+null,
+0
+],
+"SOUTH AMERICA: Copa America": [
+"كوبا أمريكا",
+"world",
+1,
+7.8,
+null,
+1
+],
+"SOUTH AMERICA: World Cup - Qualification": [
+"تصفيات كأس العالم (أمريكا الجنوبية)",
+"world",
+0,
+6.2,
+null,
+1
+],
+"NORTH & CENTRAL AMERICA: CONCACAF Champions Cup": [
+"كأس أبطال الكونكاكاف",
+"world",
+1,
+4.4,
+null,
+0
+],
+"NORTH & CENTRAL AMERICA: Gold Cup": [
+"الكأس الذهبية",
+"world",
+1,
+5.6,
+null,
+1
+],
+"USA: MLS": [
+"الدوري الأمريكي",
+"world",
+0,
+4.4,
+null,
+0
+],
+"USA: MLS - Play Offs": [
+"الدوري الأمريكي - الأدوار الإقصائية",
+"world",
+1,
+5.0,
+null,
+1
+],
+"MEXICO: Liga MX": [
+"الدوري المكسيكي",
+"world",
+0,
+3.8,
+null,
+0
+],
+"BRAZIL: Serie A": [
+"الدوري البرازيلي",
+"world",
+0,
+4.4,
+null,
+0
+],
+"ARGENTINA: Liga Profesional": [
+"الدوري الأرجنتيني",
+"world",
+0,
+4.2,
+null,
+0
+],
+"ARGENTINA: Trofeo de Campeones": [
+"كأس الأبطال الأرجنتيني",
+"world",
+1,
+5.0,
+null,
+0
+],
+"JAPAN: J1 League": [
+"الدوري الياباني",
+"world",
+0,
+3.8,
+null,
+0
+],
+"JAPAN: Emperors Cup": [
+"كأس الإمبراطور الياباني",
+"world",
+1,
+4.0,
+null,
+0
+],
+"SOUTH KOREA: K League 1": [
+"الدوري الكوري",
+"world",
+0,
+3.6,
+null,
+0
+],
+"CHINA: Super League": [
+"الدوري الصيني",
+"world",
+0,
+3.2,
+null,
+0
+],
+"IRAN: Persian Gulf Pro League": [
+"الدوري الإيراني",
+"world",
+0,
+3.6,
+null,
+0
+],
+"AUSTRALIA: A-League": [
+"الدوري الأسترالي",
+"world",
+0,
+3.4,
+null,
+0
+],
+"INDIA: ISL": [
+"الدوري الهندي الممتاز",
+"world",
+0,
+3.0,
+null,
+0
+],
+"UZBEKISTAN: Super League": [
+"الدوري الأوزبكي",
+"world",
+0,
+3.2,
+null,
+0
+],
+"EGYPT: Division 2 A": [
+"دوري الدرجة الثانية المصري",
+"arab",
+0,
+2.4,
+null,
+0
+],
+"ALGERIA: Ligue 2": [
+"الرابطة الجزائرية الثانية",
+"arab",
+0,
+2.4,
+null,
+0
+]
 }

@@ -34,6 +34,7 @@ for d in (day, day + dt.timedelta(1)):
     if f.exists(): al += json.load(open(f))["alerts"]
 built = json.load(open(OUT / "data/today.json")) if (OUT / "data/today.json").exists() else {}
 if st.get("full") != last: al.append("آخر بناء كامل فشل")
+al = list(dict.fromkeys(al))   # نفس التنبيه من اليوم وباكر مرة وحدة
 (OUT / "data/status.json").write_text(json.dumps({"date": built.get("date"), "built": built.get("built"), "matches": len(built.get("matches", [])), "alerts": al}, ensure_ascii=False))
 for f in (R / "data").glob("status_*.json"):
     if f.stem[7:] < str(day): f.unlink()
