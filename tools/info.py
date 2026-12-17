@@ -255,6 +255,62 @@ def learn(M):
             if c not in ("na", "tod") and re.search("[ء-ي]{3}", name) and "تعليق" not in name: K[name] = net(c)
     if len(K) != n: json.dump(K, open(CMF, "w"), ensure_ascii=False, indent=0)
 
+
+# ---------- YSscores: القناة والمعلق لكل مباراة (يغطي القنوات المحلية: عمان، الكويت، ثمانية…) ----------
+YS = "https://www.ysscores.com/ar/"
+def ys_channel(t):
+    t = re.sub(r"بي\s*[إا]ن\s*سبورتس?", "beIN SPORTS", t); t = re.sub(r"[إا]كسترا", "XTRA", t)
+    c = channel(t)
+    if c: return c
+    for pat, c in ((r"الكويت", "kw"), (r"المغربية", "ma"), (r"الجزائري", "dz")):
+        if re.search(pat, t): return c
+    return ""
+def ys_list():
+    """مباريات اليوم من صفحة YSscores: [(رابط، أرض، ضيف)]"""
+    s = S.get(YS + "fixtures", cache=S.SRC / "ys_fixtures.html", ttl=600)
+    return [(u, html.unescape(h), html.unescape(a)) for u, h, a in re.findall(r'<a\s[^>]*?href="(https://www\.ysscores\.com/ar/match/\d+/[^"]+?)"[^>]*?home_name="([^"]*)"\s+away_name="([^"]*)"', s)]
+def ys_info(url):
+    """[(نص القناة، المعلق)] من قسم «معلومات اللقاء»"""
+    p = S.get(urllib.parse.quote(url, safe=":/%"))
+    t = re.sub(r"<script.*?</script>|<style.*?</style>", "", p, flags=re.S)
+    t = [x.strip(" \u200f\u200e") for x in html.unescape(re.sub(r"<[^>]+>", "\n", t)).split("\n")]; t = [x for x in t if x]
+    if "معلومات اللقاء" not in t: return []
+    i = t.index("معلومات اللقاء") + 1; end = next((j for j in range(i, len(t)) if t[j] in ("المزيد", "البطولة")), i)
+    b = t[i:end]
+    if b[:2] == ["القناة", "المعلق"]: v = b[2:]; return [(v[j], v[j + 1]) for j in range(0, len(v) - 1, 2)]
+    if b[:1] == ["القناة"]:
+        ch = b[1] if len(b) > 1 else ""; k = b[3] if len(b) > 3 and b[2] == "المعلق" else ""
+        return [(ch, k)]
+    return []
+def ys_apply(out):
+    """يكمّل الناقص فقط: قناة غير معلنة، قناة ناقصة، معلق ناقص. ما يمسح ولا يغيّر شي معروف."""
+    T = out["teams"]; M = out["matches"]; rows = ys_list(); n = 0
+    for m in M:
+        h, a = T[m["home"]]["ar"], T[m["away"]]["ar"]
+        sc = [(min(sim(h, r[1]), sim(a, r[2])), r) for r in rows]; sc = [x for x in sc if x[0] >= .75]
+        if not sc: continue
+        url = max(sc, key=lambda x: x[0])[1][0]
+        try: info = ys_info(url)
+        except Exception as e: print("YSscores", url, repr(e)); continue
+        chs = list(m["channels"]); com = dict(m.get("com") or {}); b = (list(chs), dict(com))
+        for txt, k in info:
+            c = ys_channel(txt)
+            if not c or c not in out["channels"]: continue
+            if "na" in chs: chs = [x for x in chs if x != "na"]
+            same = [x for x in chs if net(x) == net(c) and x != "tod"]
+            if c not in chs:
+                if same == ["bn"] and c != "bn": chs[chs.index("bn")] = c          # beIN عامة ← رقم القناة
+                elif not same and len([x for x in chs if x != "na"]) < 2: chs.append(c)   # قناة ناقصة عندنا (بحد أقصى قناتين: التصميم ما يتحمل ثالثة بدون ما تنزل سطر)
+                # نفس الشبكة برقم ثاني: نثق بمصدرنا (جدول beIN الرسمي) وما نضيف
+            k = k.strip()
+            if k and re.search("[ء-ي]{3}", k) and c not in com and c in chs: com[c] = k
+        if chs and any(c[0] in "bx" for c in chs) and "tod" not in chs: chs.append("tod")
+        if (chs, com) != b:
+            m["channels"] = chs or ["na"]
+            if com: m["com"] = com; m.pop("cm", None)
+            n += 1
+    print(f"YSscores: كمّلنا {n} مباراة من {len(rows)} في الصفحة")
+
 def enrich(out, prev):
     """يعدّل ملف اليوم في مكانه. prev: نسخة اليوم السابقة (نحافظ على ما عرفناه منها)"""
     T = out["teams"]; day = out["date"]; M = out["matches"]; old = {m["id"]: m for m in (prev or {}).get("matches", [])}
@@ -291,6 +347,8 @@ def enrich(out, prev):
             else: m["cm"] = p[2]; place(m)
         print(f"معلقون من المصدر الثاني: {k}")
     except Exception as e: print("معلقو 365:", repr(e))
+    try: ys_apply(out)
+    except Exception as e: print("YSscores:", repr(e))
     try: learn(M)
     except Exception as e: print("حفظ المعلقين:", repr(e))
     try: apply_guide(out, old)
