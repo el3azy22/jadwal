@@ -283,7 +283,7 @@ function tops(){const n=CUR<TODAY?'أمس':CUR>TODAY?'الغد':'اليوم';$('
     return`<button type="button" class="card" data-i="${M.indexOf(m)}" style="--h:${ink(T(m.home).color)};--a:${ink(T(m.away).color)}">${lt(m)}<span class="cb"><span>${crest(m.home)}<em class="nm">${esc(T(m.home).ar)}</em></span><span class="ct"><b class="n">${sh?sc(m.score):hm(m.c)}</b><small class="${s==='live'?'lv':''}">${s==='up'?per(m.c):word(m,s)}</small></span><span>${crest(m.away)}<em class="nm">${esc(T(m.away).ar)}</em></span></span>${chips(m)}</button>`}).join('')}
 function head(){const x=[[shift(TODAY,-1),'أمس'],[TODAY,'اليوم'],[shift(TODAY,1),'غداً']];
   $('days').innerHTML=x.map(([d,n])=>`<button type="button" role="tab" data-d="${d}" aria-selected="${d===CUR}"><b>${dO(d).getUTCDate()}</b><span><i>${n}</i>${DAYS[dO(d).getUTCDay()]}</span></button>`).join('');
-  const d=dO(CUR);$('sub').textContent=`${DAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MON[d.getUTCMonth()]}`+(D&&M.length?' · '+cnt(M.length):'');
+  const d=dO(CUR);$('sub').textContent=`${DAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}`+(D&&M.length?' · '+cnt(M.length):'');
   }
 function draw(keep){const ok=M.length>0;document.body.classList.toggle('ready',ok);$('msg').hidden=ok;if(!ok)$('msg').textContent='لا توجد مباريات في البطولات المختارة لهذا اليوم.';head();if(!ok)return;if(!keep){cur=M.indexOf(best());wa=null;AUTO=true}dial();tops();list();one()}
 const get=f=>fetch('data/'+f,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()});
