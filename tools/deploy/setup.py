@@ -3,7 +3,7 @@
 قبله: نزّل كل ملفات a/ و c/ من الصفحة المنشورة (read_file بدفعات 32 ملف) داخل هذا المجلد بنفس المسارات."""
 import sys, shutil, pathlib, json, os
 K = pathlib.Path(__file__).resolve().parents[1]; D = pathlib.Path(sys.argv[1]).resolve(); T = D / "tools"
-idx = json.load(open(K / "data/crests_index.json")); miss = [x for x in idx if not (K / "c" / x).exists()] + [x for x in ("base.webp", "marks.webp", "disc.webp", "hand.webp", "platform.svg", "og.jpg") if not (K / "a" / x).exists()]
+idx = json.load(open(K / "data/crests_index.json")); miss = [x for x in idx if not (K / "c" / x).exists()] + [x for x in ("base.webp", "marks.webp", "disc.webp", "hand.webp", "me.webp", "og.jpg") if not (K / "a" / x).exists()]
 if miss: sys.exit(f"ملفات ناقصة ({len(miss)}) نزّلها أول: {miss[:40]}")
 T.mkdir(parents=True, exist_ok=True)
 for x in K.iterdir():
