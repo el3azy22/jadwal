@@ -35,7 +35,7 @@ if cf.exists():
         if s["l"]: need.add(s["l"] + ".png")
         need |= {c["g"] for c in s["c"] if c["g"]}
 files = [{"as": "index.html", "path": str(R / "index.html")}, {"as": "data/today.json", "path": str(R / "data/today.json")}]
-files += [{"as": "a/" + n, "path": str(R / "a" / n)} for n in ("platform.svg", "og.jpg") if (R / "a" / n).exists()]
+files += [{"as": "a/" + n, "path": str(R / "a" / n)} for n in ("me.webp", "og.jpg") if (R / "a" / n).exists()]
 files += [{"as": "data/" + x.name, "path": str(x)} for x in days if x.exists()]
 for n in (-1, 0, 1):   # تفاصيل المباريات لكل يوم
     x = R / "data" / f"det_{(day + dt.timedelta(n)).isoformat()}.json"
