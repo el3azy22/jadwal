@@ -59,7 +59,7 @@ export function Watch({ d, m, w, now, onHub, onHour, step }: { d: Day; m: Match;
       <Image source={BASEIMG} style={full} pointerEvents="none" />
       {MARKS.map((src, i) => (d.H[i].length ? null : <Image key={i} source={src} style={full} pointerEvents="none" />))}
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { transform: [{ rotate: arc }] }]}>
-        <Svg width={w} height={w}><Path d={`M${w / 2 - r * Math.sin(a)} ${w / 2 - r * Math.cos(a)}A${r} ${r} 0 0 1 ${w / 2 + r * Math.sin(a)} ${w / 2 - r * Math.cos(a)}`} stroke={C.arc} strokeWidth={R * 0.027} fill="none" /></Svg>
+        <Svg width={w} height={w}><Path d={`M${w / 2 - r * Math.sin(a)} ${w / 2 - r * Math.cos(a)}A${r} ${r} 0 0 1 ${w / 2 + r * Math.sin(a)} ${w / 2 - r * Math.cos(a)}`} stroke="#EAF8FF" strokeWidth={R * 0.027} fill="none" /></Svg>
       </Animated.View>
       {!calm && (
         <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { transform: [{ rotate: sec.interpolate({ inputRange: [0, 1], outputRange: [`${off}deg`, `${off + 360}deg`] }) }] }]}>
@@ -74,7 +74,7 @@ export function Watch({ d, m, w, now, onHub, onHour, step }: { d: Day; m: Match;
       <Pressable onPress={onHub} accessibilityRole="button" accessibilityLabel="تفاصيل المباراة المختارة" style={{ position: 'absolute', left: 27.4 * q, top: 27.4 * q, width: 45.2 * q, height: 45.2 * q, borderRadius: w, alignItems: 'center', justifyContent: 'center', gap: q, direction: 'rtl' }}>
         <Pair d={d} m={m} s={14.4 * q} gap={2.4 * q} />
         {sh ? <Score v={m.score!} s={big} c={C.dial} /> : <T num s={big} c={C.dial} lh={big * 1.2} mid>{hm(m.c)}</T>}
-        <Status s={s} label={sh || s !== 'up' ? word(m, s) : until(m, now) || per(m.c)} size={Math.max(11.5, 3.2 * q)} c={C.dial} w={600} />
+        <Status s={s} label={sh || s !== 'up' ? word(m, s) : until(m, now).replace(/(\d\d س).*/, '$1') || per(m.c)} size={Math.max(11.5, 3.2 * q)} c={C.dial} w={600} />
       </Pressable>
       {d.H.map((g, i) => {
         if (!g.length) return null;
