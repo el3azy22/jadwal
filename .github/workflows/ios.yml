@@ -20,12 +20,15 @@ defaults:
 jobs:
   testflight:
     if: github.repository == 'el3azy22/jadwal'
-    runs-on: macos-26
-    timeout-minutes: 75
+    # أجهزة macos-26 العادية (arm) مزدحمة وانلغى البناء مرتين، فهذا إنتل ومجاني بعد بس أبطأ
+    runs-on: macos-26-intel
+    timeout-minutes: 110
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          # نسخة 4 بس: كود نسخة 5 يتريا الموافقة. ينشال هذا السطر عند نسخة 5
+          ref: ab22cc86d2e749cbad3abbeb3471cea0758882b4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
