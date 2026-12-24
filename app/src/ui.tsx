@@ -3,7 +3,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import React, { createContext, ReactNode, useContext, useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Modal, Platform, Pressable, ScrollView, StyleProp, StyleSheet, Text, TextStyle, useWindowDimensions, View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, Ellipse, Path, Rect, SvgProps } from 'react-native-svg';
+import Svg, { Circle, Defs, Ellipse, Path, RadialGradient, Rect, Stop, SvgProps } from 'react-native-svg';
 import { BASE, C, CRESTS } from './config';
 import { Channel, chs, Fit, Match, Raw, State, Team } from './model';
 
@@ -89,19 +89,42 @@ export function Crest({ s, n, logo, color, f }: { s: number; n: string; logo?: s
     </View>
   );
 }
-const DISC = require('../assets/watch/disc.webp');
-export const TeamCrest = ({ t, s }: { t: Team; s: number }) => <Crest s={s} n={t.ar} logo={t.logo} color={t.color} />;
-
-/** البطولة: شعار + اسم */
-export function LeagueTag({ raw, id, c = C.ink, s = 13.5, mid }: { raw: Raw; id: string; c?: string; s?: number; mid?: boolean }) {
-  const dark = useContext(DarkCtx), l = raw.leagues[id], [bad, setBad] = useState(false);
+/** شعارات ملفها مربع أبيض بدون شفافية: تبقى على القرص */
+const SQUARE = ['cm334v5.png', 'esa276f369.png'];
+const RIM = Array.from({ length: 12 }, (_, i) => [2.2 * Math.cos((i * Math.PI) / 6), 2.2 * Math.sin((i * Math.PI) / 6)]);
+/** شعار بارز لبطاقة المشاركة: حد أبيض وسماكة معدنية من نسخ ملونة لنفس الصورة، وبدون شعار قرص أبيض بأول حرف */
+export function Crest3D({ t, s }: { t: Team; s: number }) {
+  const [bad, setBad] = useState(false), k = s / 82, box = { position: 'absolute' as const, width: s, height: s }, src = BASE + 'c/' + t.logo;
+  useEffect(() => setBad(false), [t.logo]);
+  const lay = (x: number, y: number, c: string) => <Image key={`${x}_${y}_${c}`} source={src} tintColor={c} contentFit="contain" cachePolicy="memory-disk" style={[box, { left: x * k, top: y * k }]} />;
+  const glow = <Svg width={s * 1.5} height={s * 1.5} viewBox="0 0 100 100" style={{ position: 'absolute', left: -s * 0.25, top: -s * 0.17 }}><Defs><RadialGradient id="cs" cx="0.5" cy="0.5" r="0.5"><Stop offset="0.45" stopColor="#031824" stopOpacity={0.6} /><Stop offset="1" stopColor="#031824" stopOpacity={0} /></RadialGradient></Defs><Circle cx="50" cy="50" r="50" fill="url(#cs)" /></Svg>;
+  if (!CRESTS || !t.logo || bad || SQUARE.includes(t.logo)) {
+    const d = s * 0.92, o = (s - d) / 2, disc = (y: number, c: string) => <View key={y} style={{ position: 'absolute', left: o + y * k, top: o + y * k, width: d, height: d, borderRadius: d, backgroundColor: c }} />;
+    return <View style={{ width: s, height: s, alignItems: 'center', justifyContent: 'center' }}>{glow}{[4, 3, 2, 1].map(i => disc(i, '#7F99A6'))}{disc(0, '#F4F9FB')}{SQUARE.includes(t.logo ?? '') && CRESTS && !bad ? <Image source={src} onError={() => setBad(true)} contentFit="contain" style={{ width: d * 0.68, height: d * 0.68 }} /> : <T s={s * 0.42} w={700} c={C.em} lh={s * 0.66} mid>{letter(t.ar)}</T>}</View>;
+  }
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, justifyContent: mid ? 'center' : 'flex-start', flexShrink: 1 }}>
-      <View style={[u.lg, CRESTS && !bad && !!l.logo && dark.includes(l.logo) && { backgroundColor: '#12303F' }]}>{CRESTS && l.logo && !bad ? <Image source={`${BASE}c/${l.logo}.png`} onError={() => setBad(true)} style={{ width: 21, height: 21 }} contentFit="contain" cachePolicy="disk" /> : <Icon n="cup" s={18} />}</View>
-      <T s={s} w={600} c={c} style={{ flexShrink: 1 }} n={2} lh={Math.round(s * 1.4)}>{l.ar}</T>
+    <View style={{ width: s, height: s, direction: 'ltr' }}>
+      {glow}
+      {[4.4, 3.3, 2.2, 1.1].flatMap(i => [[-2, 0], [2, 0], [0, -2], [0, 2]].map(([a, b]) => lay(i + a, i + b, i > 4 ? '#3E5D6C' : '#8FA6B2')))}
+      {RIM.map(([a, b]) => lay(a, b, '#ffffff'))}
+      <Image source={src} onError={() => setBad(true)} contentFit="contain" cachePolicy="memory-disk" style={box} />
     </View>
   );
 }
+const DISC = require('../assets/watch/disc.webp');
+export const TeamCrest = ({ t, s }: { t: Team; s: number }) => <Crest s={s} n={t.ar} logo={t.logo} color={t.color} />;
+
+export function LeagueLogo({ raw, id, s = 1 }: { raw: Raw; id: string; s?: number }) {
+  const dark = useContext(DarkCtx), l = raw.leagues[id], [bad, setBad] = useState(false), box = u.lg.width * s;
+  return <View style={[u.lg, { width: box, height: box, borderRadius: u.lg.borderRadius * s }, CRESTS && !bad && !!l.logo && dark.includes(l.logo) && { backgroundColor: '#12303F' }]}>{CRESTS && l.logo && !bad ? <Image source={`${BASE}c/${l.logo}.png`} onError={() => setBad(true)} style={{ width: 21 * s, height: 21 * s }} contentFit="contain" cachePolicy="disk" /> : <Icon n="cup" s={18 * s} />}</View>;
+}
+/** البطولة: شعار + اسم */
+export const LeagueTag = ({ raw, id, c = C.ink, s = 13.5, mid }: { raw: Raw; id: string; c?: string; s?: number; mid?: boolean }) => (
+  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, justifyContent: mid ? 'center' : 'flex-start', flexShrink: 1 }}>
+    <LeagueLogo raw={raw} id={id} />
+    <T s={s} w={600} c={c} style={{ flexShrink: 1 }} n={2} lh={Math.round(s * 1.4)}>{raw.leagues[id].ar}</T>
+  </View>
+);
 const SELF = /^bein|^mbca|^shd$|^ons$|^kas$|^adsp$|^dxbs$/;
 const RATIO: Record<string, number> = {};
 /** شعار القناة بارتفاع ثابت وعرضه على قد الصورة */

@@ -1,57 +1,63 @@
 import { Image } from 'expo-image';
 import * as Sharing from 'expo-sharing';
 import React, { ComponentRef, useRef, useState } from 'react';
-import { PixelRatio, useWindowDimensions, View } from 'react-native';
-import { Defs, LinearGradient as SLG, RadialGradient, Rect, Stop } from 'react-native-svg';
+import { PixelRatio, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Defs, LinearGradient as SLG, Rect, Stop } from 'react-native-svg';
 import { captureRef } from 'react-native-view-shot';
 import { useApp } from './app-context';
-import { C } from './config';
 import { chs, Day, Match, shown, st, word } from './model';
 import { hm, longDay, per, tzName } from './time';
-import { Btn, Chip, Chips, Fill, Icon, LeagueTag, Name, Score, Status, T, TeamCrest } from './ui';
+import { Btn, Chip, Chips, Crest3D, Fill, Icon, LeagueLogo, Name, Score, Status, T } from './ui';
 
-/** بطاقة 4:5 لإكس وإنستغرام والواتساب: كل فريق وتحته رقمه، والفايز رقمه أوضح */
+const BG = require('../assets/watch/card.jpg'), ICE = '#CDEBF7';
+/** نصف قطر الساعة ومركزها في البطاقة (360×480)، نفس أرقام tools/bake_card.py */
+const RW = 176, CX = 180, CY = 236;
+
+/** بطاقة 3:4 لإكس وإنستغرام والواتساب: ساعتنا من قريب، النتيجة في الميناء، وعلامة حمرا على وقت المباراة */
 export function ShareCard({ m, d, w }: { m: Match; d: Day; w: number }) {
-  const { now } = useApp(), k = w / 360, s = st(m, d.raw.built, now), sh = shown(m, s), T_ = d.raw.teams, coms = [...new Set([...chs(m, d.raw).map(c => m.com?.[c]), ...(m.cm ?? [])].filter(Boolean))];
+  const { now } = useApp(), k = w / 360, s = st(m, d.raw.built, now), sh = shown(m, s), T_ = d.raw.teams, coms = [...new Set([...chs(m, d.raw).map(c => m.com?.[c]), ...(m.cm ?? [])].filter(Boolean))] as string[];
   const W = s === 'ft' ? m.pens ?? m.score : null, lost = (i: 0 | 1) => !!W && W[i] < W[1 - i];
-  // قناتين ومعلقهن مب واحد: كل معلق جنب قناته. وإذا ما نعرف منو على أي قناة: الأسماء في سطر والملعب في سطر
-  const list = chs(m, d.raw).filter(c => c !== 'na'), own = list.length === 2 && coms.length > 0 && !m.cm?.length && m.com?.[list[0]] !== m.com?.[list[1]], many = own || coms.length > 1;
-  const info = [m.v && ['pin', m.v], !own && coms.length > 0 && ['mic', coms.slice(0, 2).join('، ')]].filter(Boolean) as ['pin' | 'mic', string][];
-  const mic = (n: 'pin' | 'mic', t: string) => <View key={n} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 * k, flexShrink: 1 }}><Icon n={n} s={15 * k} c="#CFE8F3" /><T s={12.5 * k} w={500} c="#fff" fit style={{ flexShrink: 1 }}>{t}</T></View>;
-  const side = (t: string) => <View style={{ flex: 1, minWidth: 0, alignItems: 'center', gap: 8 * k }}><TeamCrest t={T_[t]} s={(many ? 90 : 106) * k} /><Name s={20 * k} w={700} c="#fff">{T_[t].ar}</Name></View>;
-  const goals = (i: 0 | 1) => <T num s={96 * k} lh={106 * k} c="#fff" mid style={{ flex: 1, opacity: lost(i) ? 0.45 : 1 }}>{m.score![i]}</T>;
+  // قناتين ومعلقهن مب واحد: كل معلق تحت قناته
+  const list = chs(m, d.raw).filter(c => c !== 'na'), own = list.length === 2 && coms.length > 0 && !m.cm?.length && m.com?.[list[0]] !== m.com?.[list[1]];
+  const at = (x: number, y: number, W_: number) => ({ position: 'absolute' as const, start: x * k, top: y * k, width: W_ * k });
+  const line = (n: 'pin' | 'mic', t: string, max: number, size = 12) => <View key={n + t} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 * k, maxWidth: max * k }}><Icon n={n} s={14 * k} c="#BFE3F2" /><T s={size * k} w={500} c={n === 'pin' ? '#DDF0F8' : '#fff'} fit style={{ flexShrink: 1 }}>{t}</T></View>;
+  const side = (i: 0 | 1) => { const t = T_[i ? m.away : m.home]; return (
+    <View key={i} style={[at(i ? 180 : 68, 151, 112), { alignItems: 'center' }]}>
+      <Crest3D t={t} s={76 * k} />
+      <Name s={(t.ar.length > 18 ? 13 : 17) * k} w={700} c="#fff" style={{ marginTop: 5 * k, height: 25 * k, justifyContent: 'center' }}>{t.ar}</Name>
+    </View>); };
+  const goals = (i: 0 | 1) => <View key={i + 2} style={at(i ? 190 : 78, 256, 92)}><T num s={72 * k} lh={78 * k} c="#fff" mid style={{ opacity: lost(i) ? 0.5 : 1 }}>{m.score![i]}</T></View>;
+  const a = ((m.c.h % 12) + m.c.m / 60) * 30, y = CY - 0.735 * RW;
   return (
-    <View style={{ width: w, height: w * 1.25, overflow: 'hidden', backgroundColor: '#185672' }}>
-      <Fill viewBox="0 0 360 450"><Defs>
-        <SLG id="sb" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#1B6484" /><Stop offset="0.5" stopColor="#1D6787" /><Stop offset="1" stopColor="#0A3448" /></SLG>
-        <RadialGradient id="sg" gradientUnits="userSpaceOnUse" cx={0} cy={0} r={1} gradientTransform="translate(180 165) scale(250 190)"><Stop offset="0" stopColor="#8FCCE4" stopOpacity={0.85} /><Stop offset="1" stopColor="#7DBFDB" stopOpacity={0} /></RadialGradient>
-      </Defs><Rect width={360} height={450} fill="url(#sb)" /><Rect width={360} height={450} fill="url(#sg)" />
+    <View style={{ width: w, height: (w * 4) / 3, overflow: 'hidden', backgroundColor: '#185672' }}>
+      <Image source={BG} style={StyleSheet.absoluteFill} contentFit="cover" />
+      <Fill viewBox="0 0 360 480"><Defs><SLG id="rd" x1="0" y1="0" x2="1" y2="0"><Stop offset="0" stopColor="#FF7460" /><Stop offset="0.5" stopColor="#E0402C" /><Stop offset="1" stopColor="#A81D0D" /></SLG></Defs>
+        {[14, 11, 8].map(q => <Rect key={q} x={CX - q / 2 - 1.5} y={y - 12.5 - q / 3} width={q + 3} height={25 + q / 1.5} rx={q / 2} fill="#FF4A30" opacity={0.12} transform={`rotate(${a} ${CX} ${CY})`} />)}
+        <Rect x={CX - 3.3} y={y - 12.5} width={6.6} height={25} rx={1.5} fill="url(#rd)" transform={`rotate(${a} ${CX} ${CY})`} />
       </Fill>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 18 * k, height: 52 * k, backgroundColor: '#E3F1F8' }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9 * k }}><Image source={require('../assets/icon.png')} style={{ width: 36 * k, height: 36 * k, borderRadius: 9 * k }} /><T s={18 * k} w={700}>جدول المباريات</T></View>
-        <T s={13 * k} w={500} c={C.soft}>{longDay(m.c.d)}</T>
+      <View style={{ alignItems: 'center', paddingTop: 9 * k, paddingHorizontal: 16 * k, gap: 3 * k }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 * k }}><Image source={require('../assets/icon.png')} style={{ width: 27 * k, height: 27 * k, borderRadius: 7 * k }} /><T s={17 * k} w={700} c="#fff" lh={27 * k}>جدول المباريات</T></View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 * k, maxWidth: '100%' }}><LeagueLogo raw={d.raw} id={m.league} s={0.6 * k} /><T s={11 * k} w={500} c={ICE} lh={17 * k} fit style={{ flexShrink: 1 }}>{`${d.raw.leagues[m.league].ar}  ·  ${longDay(m.c.d)}`}</T></View>
       </View>
-      <View style={{ flex: 1, justifyContent: 'center', paddingHorizontal: 18 * k }}>
-        <View style={{ marginBottom: 10 * k }}><LeagueTag raw={d.raw} id={m.league} c="#fff" s={15.5 * k} mid /></View>
-        <View style={{ flexDirection: 'row', gap: 20 * k }}>{side(m.home)}{side(m.away)}</View>
-        {sh ? <View style={{ flexDirection: 'row', gap: 20 * k, alignItems: 'center' }}>{goals(0)}
-          <View style={{ position: 'absolute', start: 0, end: 0, alignItems: 'center' }}>{s === 'live' ? <Status s={s} label={word(m, s)} size={14 * k} /> : <T s={14 * k} w={600} c="#CFE8F3" mid>{m.pens ? 'ركلات\nالترجيح' : word(m, s)}</T>}{m.pens && s === 'ft' ? <Score v={m.pens} s={20 * k} c="#fff" /> : null}</View>
-          {goals(1)}</View>
-          : <View style={{ alignItems: 'center', marginTop: 2 * k }}><T num s={74 * k} lh={80 * k} c="#fff" mid>{hm(m.c)}</T><T s={15 * k} w={600} c="#CFE8F3" mid>{s === 'up' ? `${per(m.c)} ${tzName()}` : word(m, s)}</T></View>}
-        {own ? <View style={{ alignSelf: 'center', alignItems: 'flex-start', gap: 4 * k, marginTop: (sh ? 0 : 5) * k, maxWidth: '100%' }}>{list.map(c => <View key={c} style={{ flexDirection: 'row', alignItems: 'center', gap: 9 * k, maxWidth: '100%' }}><Chip x={d.raw.channels[c]} />{!!m.com?.[c] && mic('mic', m.com[c])}</View>)}</View>
-          : list.length > 0 && <View style={{ marginTop: (sh ? 0 : 7) * k }}><Chips m={m} raw={d.raw} mid /></View>}
-        {info.length > 0 && <View style={{ flexDirection: many ? 'column' : 'row', justifyContent: 'center', alignItems: 'center', gap: (many ? 3 : 16) * k, marginTop: (many ? 5 : 9) * k }}>{(many ? [...info].reverse() : info).map(([n, t]) => mic(n, t))}</View>}
+      {side(0)}{side(1)}
+      {sh ? <>{goals(0)}{goals(1)}
+        <View style={[at(146, 256, 68), { height: 78 * k, alignItems: 'center', justifyContent: 'center' }]}>{s === 'live' ? <Status s={s} label={word(m, s)} size={11 * k} /> : <T s={(m.pens ? 10.5 : 12) * k} w={600} c={ICE} mid lh={16 * k}>{m.pens ? 'ركلات\nالترجيح' : word(m, s)}</T>}{m.pens && s === 'ft' ? <Score v={m.pens} s={15 * k} c="#fff" /> : null}</View></>
+        : <View style={at(60, 254, 240)}><T num s={58 * k} lh={64 * k} c="#fff" mid>{hm(m.c)}</T><T s={11.5 * k} w={600} c={ICE} mid>{s === 'up' ? `${per(m.c)} ${tzName()}` : word(m, s)}</T></View>}
+      <View style={[at(12, 386, 336), { height: 71 * k, alignItems: 'center', justifyContent: 'center', gap: 5 * k }]}>
+        {own ? <View style={{ flexDirection: 'row', alignSelf: 'stretch' }}>{list.map((c, i) => <View key={c} style={{ flex: 1, minWidth: 0, alignItems: 'center', gap: 4 * k, paddingHorizontal: 6 * k, borderStartWidth: i ? 1 : 0, borderColor: '#ffffff33' }}><Chip x={d.raw.channels[c]} />{m.com?.[c] ? line('mic', m.com[c], 152) : null}</View>)}</View>
+          : <>{list.length > 0 && <Chips m={m} raw={d.raw} mid />}{coms.length > 0 && line('mic', coms.slice(0, 2).join('، '), 320)}</>}
+        {m.v ? line('pin', m.v, 320, 11) : null}
       </View>
-      <View style={{ height: 34 * k, justifyContent: 'center' }}><T s={13.5 * k} w={500} c="#ffffffbf" mid style={{ writingDirection: 'ltr' }}>el3azy.com/jadwal</T></View>
+      <T s={11 * k} w={500} c="#ffffffbf" mid style={{ position: 'absolute', start: 0, end: 0, bottom: 4 * k, writingDirection: 'ltr' }}>el3azy.com/jadwal</T>
     </View>
   );
 }
 export function ShareView({ m, d }: { m: Match; d: Day }) {
-  const ref = useRef<ComponentRef<typeof View>>(null), { height, width } = useWindowDimensions(), [err, setErr] = useState(''), w = Math.min(360, width - 40, (height - 250) * 0.8);
+  const ref = useRef<ComponentRef<typeof View>>(null), { height, width } = useWindowDimensions(), [err, setErr] = useState(''), w = Math.min(360, width - 40, (height - 250) * 0.75);
   const go = async () => {
     try {
-      // المقاس هني بالنقاط، والجهاز يضربه في كثافة الشاشة: الناتج 1080×1350
-      const r = PixelRatio.get(), uri = await captureRef(ref, { format: 'png', quality: 1, width: 1080 / r, height: 1350 / r });
+      // المقاس هني بالنقاط، والجهاز يضربه في كثافة الشاشة: الناتج 1080×1440
+      const r = PixelRatio.get(), uri = await captureRef(ref, { format: 'png', quality: 1, width: 1080 / r, height: 1440 / r });
       await Sharing.shareAsync(uri, { mimeType: 'image/png', UTI: 'public.png', dialogTitle: 'شارك المباراة' });
     } catch { setErr('تعذّرت المشاركة. أعد المحاولة.'); }
   };
