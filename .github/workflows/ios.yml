@@ -46,8 +46,12 @@ jobs:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         run: |
           log="$RUNNER_TEMP/build.log"
+          # المجلد المؤقت الافتراضي /var رابط إلى /private/var، وMetro يضيع ملف الودجت بين المسارين
+          export EAS_LOCAL_BUILD_WORKINGDIR="$(cd "$RUNNER_TEMP" && pwd -P)/eas"
+          mkdir -p "$EAS_LOCAL_BUILD_WORKINGDIR"
           if ! eas build --local --platform ios --profile production --non-interactive --freeze-credentials --output "$RUNNER_TEMP/jadwal.ipa" >"$log" 2>&1; then
-            grep -iE 'error|failed|not found|unable|denied' "$log" | cut -c1-400 | tail -60
+            grep -iE 'error|failed|not found|unable|denied' "$log" | cut -c1-600 | tail -60
+            echo "--- after 'build commands failed'"; grep -A6 'build commands failed' "$log" | cut -c1-600 | tail -20
             exit 1
           fi
           ls -lh "$RUNNER_TEMP/jadwal.ipa"
@@ -63,4 +67,4 @@ jobs:
           echo "Submitted"
       - name: Clean up
         if: always()
-        run: rm -f "$RUNNER_TEMP/jadwal.ipa" "$RUNNER_TEMP"/*.log
+        run: rm -f "$RUNNER_TEMP/jadwal.ipa" "$RUNNER_TEMP"/*.log && rm -rf "$RUNNER_TEMP/eas"
