@@ -25,11 +25,21 @@ const Pair = ({ d, m, s, gap }: { d: Day; m: Match; s: number; gap: number }) =>
   <View style={{ flexDirection: 'row', gap, justifyContent: 'center', direction: 'rtl' }}><TeamCrest t={d.raw.teams[m.home]} s={s} /><TeamCrest t={d.raw.teams[m.away]} s={s} /></View>
 );
 
+/** إزاحة وقت الساعة i عن منتصف شعاراتها: يتم داخل علامات الدقايق (تبدأ عند 40.5% من المركز) وما يلمس شعارات الساعة 6 (نفس place في الصفحة) */
+function shift(i: number, k: number, tw: number, th: number, nh: number, q: number, six: boolean) {
+  if (i % 6 === 0 || !tw) return k * 2.4 * q;
+  const x = (i * 30 * Math.PI) / 180, side = i < 6 ? 1 : -1, hw = tw / q / 2, r = th / q / 2, cx = Math.abs(32.9 * Math.sin(x)), b = nh / q / 2 - 32.9 * Math.cos(x);
+  const y = Math.max(Math.abs(b), Math.abs(b - 2 * r)) - r;
+  let X = Math.min(cx + k * side * 2.4, r + Math.sqrt((40.2 - r) ** 2 - y * y) - hw);
+  if ((i === 5 || i === 7) && six) X = Math.max(X, 7.2 + hw);
+  return (X - cx) * side * q;
+}
+
 /** الساعة: نفس صور الصفحة ومقاساتها، w عرض الميناء */
 export function Watch({ d, m, w, now, onHub, onHour, step }: { d: Day; m: Match; w: number; now: number; onHub: () => void; onHour: (h: number) => void; step: (n: number) => void }) {
   const q = w / 100, c = loc(now), h = m.c.h % 12, s = st(m, d.raw.built, now), sh = shown(m, s);
   const hand = useAngle(((c.h % 12) + c.m / 60) * 30, 900), arc = useAngle(h * 30, 600);
-  const sec = useRef(new Animated.Value(0)).current, off = useMemo(() => ((Date.now() / 1000) % 60) * 6, []), [calm, setCalm] = useState(false);
+  const sec = useRef(new Animated.Value(0)).current, off = useMemo(() => ((Date.now() / 1000) % 60) * 6, []), [calm, setCalm] = useState(false), [tw, setTw] = useState<Record<number, number>>({});
   useEffect(() => {
     AccessibilityInfo.isReduceMotionEnabled().then(setCalm).catch(() => {});
     const l = Animated.loop(Animated.timing(sec, { toValue: 1, duration: 60000, easing: Easing.linear, useNativeDriver: nat }));
@@ -76,7 +86,8 @@ export function Watch({ d, m, w, now, onHub, onHour, step }: { d: Day; m: Match;
           <Pressable key={i} onPress={() => onHour(i)} hitSlop={5} accessibilityRole="button" accessibilityLabel={`الساعة ${i || 12}: ${cnt(g.length)}`} accessibilityState={{ selected: on }}
             style={{ position: 'absolute', width: 22 * q, height: nh, left: (50 + 32.9 * Math.sin(x) - 11) * q, top: (50 - 32.9 * Math.cos(x)) * q - nh / 2, alignItems: 'center' }}>
             <Pair d={d} m={g[0]} s={node} gap={0.3 * q} />
-            <View style={{ position: 'absolute', bottom: 0, flexDirection: 'row', alignItems: 'center', gap: 0.35 * tf, borderRadius: 99, paddingHorizontal: 0.9 * q, backgroundColor: bg, direction: 'rtl', transform: [{ translateX: k * 2.4 * q }] }}>
+            <View onLayout={ev => { const v = Math.round(ev.nativeEvent.layout.width * 10) / 10; setTw(o => (o[i] === v ? o : { ...o, [i]: v })); }}
+              style={{ position: 'absolute', bottom: w < 300 && ((i === 4 && d.H[5].length) || (i === 8 && d.H[7].length)) ? 0.5 * q : 0, flexDirection: 'row', alignItems: 'center', gap: 0.35 * tf, borderRadius: 99, paddingHorizontal: 0.9 * q, backgroundColor: bg, direction: 'rtl', transform: [{ translateX: shift(i, k, tw[i] ?? 0, tl, nh, q, d.H[6].length > 0) }] }}>
               <T num s={tf} lh={tl} c={fg}>{hm(g[0].c)}</T>
               {g.length > 1 && <View style={{ backgroundColor: bg ? '#fff' : C.arc, borderRadius: 99, paddingHorizontal: 0.36 * tf }}><T num s={tf * 0.86} lh={Math.round(tf * 1.08)} c={bg ?? '#fff'} style={{ writingDirection: 'ltr' }}>{`+${g.length - 1}`}</T></View>}
             </View>
