@@ -163,15 +163,15 @@ export function Home({ cur, today, setCur, state, off, refresh, bottom }: Props)
             <View style={st_.cap}>
               <LinearGradient colors={['#175673b0', '#0e4560c0']} style={[StyleSheet.absoluteFill, { borderRadius: 22 }]} />
               <Pressable onPress={() => step(-1)} accessibilityRole="button" accessibilityLabel="المباراة السابقة" style={st_.nav}><Icon n="right" s={19} c="#fff" w={2.5} /></Pressable>
-              <View style={{ flex: 1, minWidth: 0, alignItems: 'center' }}>
+              <Pressable onPress={() => sheet({ k: 'match', id: m.id })} accessibilityRole="button" accessibilityLabel={`تفاصيل المباراة: ${d.raw.teams[m.home].ar} × ${d.raw.teams[m.away].ar}`} style={({ pressed }) => ({ flex: 1, minWidth: 0, alignItems: 'center', opacity: pressed ? 0.75 : 1 })}>
                 {auto.my && auto.m === m && cur === today && <View style={{ backgroundColor: '#fff', borderRadius: 99, paddingHorizontal: 11, marginBottom: 7 }}><T s={12} w={700} c={C.em} lh={21}>مباراة فريقك اليوم</T></View>}
                 <LeagueTag raw={d.raw} id={m.league} c="#fff" mid />
                 <T s={18} w={700} c="#fff" mid fit style={{ marginTop: 4, marginBottom: 7, alignSelf: 'stretch' }}>{d.raw.teams[m.home].ar}<T s={18} w={500} c={C.ice}>{'  ×  '}</T>{d.raw.teams[m.away].ar}</T>
                 {m.pens && s === 'ft' ? <View style={{ marginBottom: 8 }}><Pens p={m.pens} c="#fff" /></View> : null}
                 {moved(m, s, true) ? <View style={{ marginBottom: 8 }}><Moved label={moved(m, s, true)} /></View> : null}
                 <Chips m={m} raw={d.raw} mid dim="#ffffffc0" />
-                <Pressable onPress={() => sheet({ k: 'match', id: m.id })} hitSlop={6} accessibilityRole="button" style={{ minHeight: 34, justifyContent: 'flex-end' }}><T s={13} w={600} c="#fff" style={{ textDecorationLine: 'underline', textDecorationColor: '#ffffff80' }}>الملعب والمعلق</T></Pressable>
-              </View>
+                <View style={st_.more}><Icon n="pin" s={17} w={2} /><T s={13.5} w={700} c={C.em} lh={20}>تفاصيل المباراة</T><Icon n="left" s={14} w={2.8} /></View>
+              </Pressable>
               <Pressable onPress={() => step(1)} accessibilityRole="button" accessibilityLabel="المباراة التالية" style={st_.nav}><Icon n="left" s={19} c="#fff" w={2.5} /></Pressable>
             </View>
             {d.H.some(g => g.length > 1) && <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, marginTop: 11 }}><View style={{ backgroundColor: '#fff', borderRadius: 99, paddingHorizontal: 6 }}><T num s={13} c={C.arc} lh={19} style={{ writingDirection: 'ltr' }}>+2</T></View><T s={12.5} c={C.sky} style={{ flexShrink: 1 }}>مباريات أخرى في الساعة نفسها، اضغط لعرضها</T></View>}
@@ -278,6 +278,7 @@ export function Founder() {
 const st_ = StyleSheet.create({
   hw: { width: '100%', maxWidth: 460, alignSelf: 'center' },
   dev: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: '#ffffff24', borderWidth: 1, borderColor: '#ffffff40' },
+  more: { flexDirection: 'row', alignItems: 'center', gap: 7, minHeight: 38, marginTop: 11, paddingHorizontal: 16, borderRadius: 99, backgroundColor: C.ice, boxShadow: '0 3px 8px #06232f55' },
   cap: { flexDirection: 'row', alignItems: 'center', borderRadius: 22, paddingVertical: 11, paddingHorizontal: 6, borderWidth: 1, borderColor: '#ffffff40', boxShadow: '0 18px 34px #06293a4d' },
   nav: { width: 44, minHeight: 52, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' },
   top: { borderRadius: 22, paddingHorizontal: 10, paddingTop: 12, paddingBottom: 13, gap: 10, alignItems: 'center', overflow: 'hidden', backgroundColor: '#fff', boxShadow: '0 14px 28px #0b34481f' },

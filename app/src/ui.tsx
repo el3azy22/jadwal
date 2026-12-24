@@ -132,14 +132,26 @@ export function ChLogo({ id, h, max }: { id: string; h: number; max: number }) {
   const [r, setR] = useState(RATIO[id] ?? 2), w = Math.min(max, h * r);
   return <Image source={`${BASE}c/${id}.png`} cachePolicy="disk" contentFit="contain" style={{ width: w, height: h }} onLoad={e => { RATIO[id] = e.source.width / e.source.height; setR(RATIO[id]); }} />;
 }
+/** قنوات ما لها شعار في بيانات الصفحة: شعارها محفوظ داخل التطبيق [الصورة، العرض ÷ الارتفاع، ارتفاعه في الشريحة، خلفية غامقة، الاسم المكتوب جنبه] */
+type Own = [number, number, number, boolean, string];
+const OWN: Record<string, Own> = {
+  'TOD': [require('../assets/ch/tod.png'), 288 / 120, 14, true, ''],
+  'عُمان الرياضية': [require('../assets/ch/om.png'), 84 / 72, 18, false, 'عُمان الرياضية'],
+  'الأردن الرياضية': [require('../assets/ch/jo.png'), 333 / 120, 17, false, 'الأردن'],
+  'الرياضية المغربية': [require('../assets/ch/ma.png'), 125 / 120, 18, false, 'الرياضية المغربية'],
+  'التلفزيون الجزائري': [require('../assets/ch/dz.png'), 122 / 120, 18, false, 'التلفزيون الجزائري'],
+  'الكويت الرياضية': [require('../assets/ch/kw.png'), 1, 18, false, 'الكويت الرياضية'],
+};
+export const ownLogo = (name: string, logo: string | 0): Own | undefined => (CRESTS && !logo ? OWN[name] : undefined);
+export const OwnLogo = ({ o, h }: { o: Own; h: number }) => <Image source={o[0]} contentFit="contain" style={{ width: h * o[1], height: h, borderRadius: 3 }} />;
 export function Chip({ x, na, dim }: { x?: Channel; na?: boolean; dim?: string }) {
   if (na || !x) return <T s={12} w={500} c={dim ?? C.soft}>لم تُعلن القناة</T>;
-  const logo = CRESTS ? x[1] : 0, self = logo && SELF.test(logo), n = /((?:XTRA |الفرنسية |الإنجليزية )?\d)$/.exec(x[0]);
-  const lab = !self ? x[0] : n ? n[1] : x[0].endsWith('Max') ? 'Max' : '';
+  const logo = CRESTS ? x[1] : 0, own = ownLogo(x[0], x[1]), self = logo && SELF.test(logo), n = /((?:XTRA |الفرنسية |الإنجليزية )?\d)$/.exec(x[0]);
+  const lab = own ? own[4] : !self ? x[0] : n ? n[1] : x[0].endsWith('Max') ? 'Max' : '', dark = own ? own[3] : !!logo && !!x[2];
   return (
-    <View accessible accessibilityLabel={x[0]} style={[u.chip, logo && x[2] ? { backgroundColor: '#12222B', borderColor: '#12222B' } : null]}>
-      {logo ? <ChLogo id={logo} h={16} max={54} /> : null}
-      {lab ? <T s={12} w={self ? 700 : 600} c={logo && x[2] ? '#fff' : C.ink} lh={17}>{lab}</T> : null}
+    <View accessible accessibilityLabel={x[0]} style={[u.chip, dark ? { backgroundColor: '#12222B', borderColor: '#12222B' } : null]}>
+      {own ? <OwnLogo o={own} h={own[2]} /> : logo ? <ChLogo id={logo} h={16} max={54} /> : null}
+      {lab ? <T s={12} w={self ? 700 : 600} c={dark ? '#fff' : C.ink} lh={17}>{lab}</T> : null}
     </View>
   );
 }

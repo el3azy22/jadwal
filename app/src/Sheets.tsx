@@ -38,8 +38,8 @@ export function MatchSheet({ m, d, hour }: { m: Match; d: Day; hour?: number }) 
           const x = d.raw.channels[c], n = P && S.prov !== 'app' ? x[3][S.prov!] : 0;
           return (
             <Row key={c} first={!i}>
-              <View style={{ flex: 1, gap: 6, alignItems: 'flex-start', ...(com[c] ? { flexDirection: 'row' as const, flexWrap: 'wrap' as const, alignItems: 'center' as const, gap: 10 } : null) }}>
-                <Chip x={x} />{com[c] ? <Mic n={com[c]} /> : <T s={14}>{x[4] === x[0] ? 'مشاهدة عبر التطبيق' : any || s === 'ft' ? x[0] : 'لم يُعلن المعلق'}</T>}
+              <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
+                <Chip x={x} />{com[c] ? <Mic n={com[c]} /> : x[4] === x[0] ? <T s={14} c={C.soft}>مشاهدة عبر التطبيق</T> : any || s === 'ft' ? null : <T s={14} c={C.soft}>لم يُعلن المعلق</T>}
               </View>
               {!!n && <View style={{ alignItems: 'center', maxWidth: '46%' }}><T s={12} c={C.soft} lh={17} mid>{`رقم القناة على ${P![0]}`}</T><T num s={21} c={C.em}>{n}</T></View>}
             </Row>
