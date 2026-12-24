@@ -27,8 +27,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          # نسخة 4 بس: كود نسخة 5 يتريا الموافقة. ينشال هذا السطر عند نسخة 5
-          ref: ab22cc86d2e749cbad3abbeb3471cea0758882b4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
