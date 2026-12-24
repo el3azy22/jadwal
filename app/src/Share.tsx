@@ -8,14 +8,17 @@ import { useApp } from './app-context';
 import { C } from './config';
 import { chs, Day, Match, shown, st, word } from './model';
 import { hm, longDay, per, tzName } from './time';
-import { Btn, Chips, Fill, Icon, LeagueTag, Name, Score, Status, T, TeamCrest } from './ui';
+import { Btn, Chip, Chips, Fill, Icon, LeagueTag, Name, Score, Status, T, TeamCrest } from './ui';
 
 /** بطاقة 4:5 لإكس وإنستغرام والواتساب: كل فريق وتحته رقمه، والفايز رقمه أوضح */
 export function ShareCard({ m, d, w }: { m: Match; d: Day; w: number }) {
   const { now } = useApp(), k = w / 360, s = st(m, d.raw.built, now), sh = shown(m, s), T_ = d.raw.teams, coms = [...new Set([...chs(m, d.raw).map(c => m.com?.[c]), ...(m.cm ?? [])].filter(Boolean))];
   const W = s === 'ft' ? m.pens ?? m.score : null, lost = (i: 0 | 1) => !!W && W[i] < W[1 - i];
-  const info = [m.v && ['pin', m.v], coms.length > 0 && ['mic', coms.slice(0, 2).join('، ')]].filter(Boolean) as ['pin' | 'mic', string][];
-  const side = (t: string) => <View style={{ flex: 1, minWidth: 0, alignItems: 'center', gap: 8 * k }}><TeamCrest t={T_[t]} s={106 * k} /><Name s={20 * k} w={700} c="#fff">{T_[t].ar}</Name></View>;
+  // قناتين ومعلقهن مب واحد: كل معلق جنب قناته. وإذا ما نعرف منو على أي قناة: الأسماء في سطر والملعب في سطر
+  const list = chs(m, d.raw).filter(c => c !== 'na'), own = list.length === 2 && coms.length > 0 && !m.cm?.length && m.com?.[list[0]] !== m.com?.[list[1]], many = own || coms.length > 1;
+  const info = [m.v && ['pin', m.v], !own && coms.length > 0 && ['mic', coms.slice(0, 2).join('، ')]].filter(Boolean) as ['pin' | 'mic', string][];
+  const mic = (n: 'pin' | 'mic', t: string) => <View key={n} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 * k, flexShrink: 1 }}><Icon n={n} s={15 * k} c="#CFE8F3" /><T s={12.5 * k} w={500} c="#fff" fit style={{ flexShrink: 1 }}>{t}</T></View>;
+  const side = (t: string) => <View style={{ flex: 1, minWidth: 0, alignItems: 'center', gap: 8 * k }}><TeamCrest t={T_[t]} s={(many ? 90 : 106) * k} /><Name s={20 * k} w={700} c="#fff">{T_[t].ar}</Name></View>;
   const goals = (i: 0 | 1) => <T num s={96 * k} lh={106 * k} c="#fff" mid style={{ flex: 1, opacity: lost(i) ? 0.45 : 1 }}>{m.score![i]}</T>;
   return (
     <View style={{ width: w, height: w * 1.25, overflow: 'hidden', backgroundColor: '#185672' }}>
@@ -35,10 +38,11 @@ export function ShareCard({ m, d, w }: { m: Match; d: Day; w: number }) {
           <View style={{ position: 'absolute', start: 0, end: 0, alignItems: 'center' }}>{s === 'live' ? <Status s={s} label={word(m, s)} size={14 * k} /> : <T s={14 * k} w={600} c="#CFE8F3" mid>{m.pens ? 'ركلات\nالترجيح' : word(m, s)}</T>}{m.pens && s === 'ft' ? <Score v={m.pens} s={20 * k} c="#fff" /> : null}</View>
           {goals(1)}</View>
           : <View style={{ alignItems: 'center', marginTop: 2 * k }}><T num s={74 * k} lh={80 * k} c="#fff" mid>{hm(m.c)}</T><T s={15 * k} w={600} c="#CFE8F3" mid>{s === 'up' ? `${per(m.c)} ${tzName()}` : word(m, s)}</T></View>}
-        {chs(m, d.raw).some(c => c !== 'na') && <View style={{ marginTop: (sh ? 0 : 7) * k }}><Chips m={m} raw={d.raw} mid /></View>}
-        {info.length > 0 && <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 16 * k, marginTop: 9 * k }}>{info.map(([n, t]) => <View key={n} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 * k, flexShrink: 1 }}><Icon n={n} s={15 * k} c="#CFE8F3" /><T s={12.5 * k} w={500} c="#fff" fit style={{ flexShrink: 1 }}>{t}</T></View>)}</View>}
+        {own ? <View style={{ alignSelf: 'center', alignItems: 'flex-start', gap: 4 * k, marginTop: (sh ? 0 : 5) * k, maxWidth: '100%' }}>{list.map(c => <View key={c} style={{ flexDirection: 'row', alignItems: 'center', gap: 9 * k, maxWidth: '100%' }}><Chip x={d.raw.channels[c]} />{!!m.com?.[c] && mic('mic', m.com[c])}</View>)}</View>
+          : list.length > 0 && <View style={{ marginTop: (sh ? 0 : 7) * k }}><Chips m={m} raw={d.raw} mid /></View>}
+        {info.length > 0 && <View style={{ flexDirection: many ? 'column' : 'row', justifyContent: 'center', alignItems: 'center', gap: (many ? 3 : 16) * k, marginTop: (many ? 5 : 9) * k }}>{(many ? [...info].reverse() : info).map(([n, t]) => mic(n, t))}</View>}
       </View>
-      <View style={{ height: 34 * k, justifyContent: 'center', backgroundColor: '#0B3A50' }}><T s={13.5 * k} w={600} c="#fff" mid style={{ writingDirection: 'ltr' }}>el3azy.com/jadwal</T></View>
+      <View style={{ height: 34 * k, justifyContent: 'center' }}><T s={13.5 * k} w={500} c="#ffffffbf" mid style={{ writingDirection: 'ltr' }}>el3azy.com/jadwal</T></View>
     </View>
   );
 }
