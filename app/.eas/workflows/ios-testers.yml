@@ -1,0 +1,17 @@
+name: iOS TestFlight testers
+on:
+  workflow_dispatch: {}
+jobs:
+  testers:
+    name: Create the internal testing group
+    environment: production
+    permissions:
+      account:
+        role: release_manager # needed to read the App Store Connect key
+    env:
+      EXPO_ASC_KEY_ID: 743K9AZHY5 # the key's public ID, not a secret
+    steps:
+      - uses: eas/checkout
+      - uses: eas/install_node_modules
+      - run: npm install --prefix /tmp/cli --no-audit --no-fund eas-cli@28.5.0
+      - run: node scripts/ios-credentials.js /tmp/cli/node_modules/eas-cli testflight

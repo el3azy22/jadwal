@@ -3,7 +3,7 @@
 // secret variables EXPO_ASC_API_KEY_PATH (file) and EXPO_ASC_ISSUER_ID, which it then saves as credentials.
 // EAS CLI only offers this through interactive prompts, and this project has no developer computer.
 // The key is read in memory only: nothing secret is printed or written to disk.
-// Usage: node scripts/ios-credentials.js <path to an installed eas-cli> [ids]
+// Usage: node scripts/ios-credentials.js <path to an installed eas-cli> [ids | testflight]
 const fs = require("fs");
 const path = require("path");
 
@@ -68,6 +68,38 @@ CredentialsContext.prototype.bestEffortAppStoreAuthenticateAsync = async functio
   await this.appStore.ensureAuthenticatedAsync({
     mode: AuthenticationMode.API_KEY, ascApiKey: found.ascApiKey, teamId, teamName: found.teamName, teamType: AppleTeamType.INDIVIDUAL,
   });
+  if (process.argv[3] === "testflight") {
+    // An internal TestFlight group that gets every build, with the account's holder and admins as testers. No emails are printed.
+    const token = await new Token({ key, keyId, issuerId, duration: 1000 }).getToken();
+    const api = async (url, data) => {
+      const res = await fetch("https://api.appstoreconnect.apple.com/v1/" + url, {
+        method: data ? "POST" : "GET",
+        headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+        body: data && JSON.stringify({ data }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(`Apple answered ${res.status}: ${json.errors.map((e) => `${e.code} ${e.title}`).join(", ")}`);
+      return json.data;
+    };
+    const store = (await api(`apps?filter[bundleId]=${identifier}`)).find((a) => a.attributes.bundleId === identifier);
+    if (!store) throw new Error("NO_APP: no App Store Connect record for " + identifier);
+    for (const b of await api(`builds?filter[app]=${store.id}&sort=-uploadedDate&limit=3`)) console.log(`BUILD ${b.attributes.version}: ${b.attributes.processingState}`);
+    const group = (await api(`betaGroups?filter[app]=${store.id}`)).find((g) => g.attributes.isInternalGroup) || (await api("betaGroups", {
+      type: "betaGroups", attributes: { name: "Jadwal", isInternalGroup: true, hasAccessToAllBuilds: true },
+      relationships: { app: { data: { type: "apps", id: store.id } } },
+    }));
+    const testers = (await api(`betaGroups/${group.id}/betaTesters?limit=200`)).map((t) => t.attributes.email);
+    const users = (await api("users?limit=200")).map((u) => u.attributes)
+      .filter((u) => (u.roles || []).some((r) => r === "ACCOUNT_HOLDER" || r === "ADMIN") && !testers.includes(u.username));
+    for (const u of users) {
+      await api("betaTesters", {
+        type: "betaTesters", attributes: { email: u.username, firstName: u.firstName, lastName: u.lastName },
+        relationships: { betaGroups: { data: [{ type: "betaGroups", id: group.id }] } },
+      });
+    }
+    console.log(`GROUP_READY ${group.attributes.name}: ${testers.length} before, ${users.length} added`);
+    process.exit(0);
+  }
   if (process.argv[3] === "ids") {
     // Only register the app and the widget with their App Groups capability. Apple's API can't create or link
     // the group itself: that is done once by hand on developer.apple.com, before the profiles are made.
