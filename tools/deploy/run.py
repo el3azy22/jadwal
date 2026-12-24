@@ -18,10 +18,12 @@ if (st.get("full") != last or cur != str(day)) and now.timestamp() - st.get("try
         sh("build.py", str(day + dt.timedelta(1)), "--day-only", "--no-details")
         if st.get("yest") != str(day) and sh("build.py", str(day - dt.timedelta(1)), "--day-only", "--no-details"): st["yest"] = str(day)
     json.dump(st, open(ST, "w"))
+    try: sh("app_teams.py")   # قائمة فرق التطبيق؛ لو تعثرت ما توقف الصفحة
+    except subprocess.TimeoutExpired: pass
 else: sh("live.py")
 # النسخ: الصفحة وبيانات ثلاثة أيام
 (OUT / "data").mkdir(parents=True, exist_ok=True); ch = 0
-keep = {"today.json"} | {f"day_{day + dt.timedelta(n)}.json" for n in (-1, 1)}
+keep = {"today.json", "teams.json"} | {f"day_{day + dt.timedelta(n)}.json" for n in (-1, 1)}
 for n in keep:
     a, b = R / "data" / n, OUT / "data" / n
     if a.exists() and not (b.exists() and filecmp.cmp(a, b, False)): shutil.copyfile(a, b); ch += 1

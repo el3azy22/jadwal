@@ -11,7 +11,7 @@ def used():
         elif isinstance(o, list): [walk(v) for v in o]
         elif isinstance(o, str) and len(o) < 40 and re.fullmatch(r"[\w-]+", o): use.add(o + ".png")
         elif isinstance(o, str) and o.endswith(".png"): use.add(o)
-    for p in [D / n for n in ("today.json", "config.json", "yk_teams.json")] + [pathlib.Path(p) for p in glob.glob(str(D / "day_*.json"))]:
+    for p in [D / n for n in ("today.json", "config.json", "yk_teams.json", "teams.json")] + [pathlib.Path(p) for p in glob.glob(str(D / "day_*.json"))]:
         if p.exists(): walk(json.load(open(p)))
     return use
 
