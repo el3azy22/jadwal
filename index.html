@@ -236,7 +236,10 @@ const shown=(m,s)=>(s==='ft'||s==='live')&&m.score;
 
 /* القنوات */
 const SELF=/^bein|^mbca|^shd$|^ons$|^kas$|^adsp$|^dxbs$/;
+/* قنوات بلا شعار في البيانات: [الملف، الارتفاع، خلفية غامقة، الاسم جنب الشعار] — نفس شعارات التطبيق */
+const OWN={'TOD':['tod',14,1,''],'عُمان الرياضية':['om',18,0,'عُمان الرياضية'],'الأردن الرياضية':['jo',17,0,'الأردن'],'الرياضية المغربية':['ma',18,0,'الرياضية المغربية'],'التلفزيون الجزائري':['dz',18,0,'التلفزيون الجزائري'],'الكويت الرياضية':['kw',18,0,'الكويت الرياضية']};
 const chip=c=>{const x=D.channels[c];if(c==='na')return'<span class="ch na">لم تُعلن القناة</span>';
+  const o=!x[1]&&OWN[x[0]];if(o)return`<span class="ch${o[2]?' dk':''}" role="img" aria-label="${esc(x[0])}"><img src="a/ch/${o[0]}.png" alt="" style="height:${o[1]}px">${o[3]?`<b>${o[3]}</b>`:''}</span>`;
   const self=x[1]&&SELF.test(x[1]),n=/((?:XTRA |الفرنسية |الإنجليزية )?\d)$/.exec(x[0]),lab=!self?esc(x[0]):n?n[1]:x[0].endsWith('Max')?'Max':'';
   return`<span class="ch${x[2]?' dk':''}" role="img" aria-label="${esc(x[0])}">${x[1]?`<img src="c/${esc(x[1])}.png" alt="">`:''}${lab?`<b>${lab}</b>`:''}</span>`};
 const chs=m=>{const seen={};return m.channels.filter(c=>{const x=D.channels[c];return x&&!seen[x[0]]&&(seen[x[0]]=1)})};
@@ -326,7 +329,7 @@ function info(i){const m=M[i];if(!m)return;MI=i;const s=st(m),sh=shown(m,s),p=S.
   $('mat').innerHTML=`<button type="button" class="x" aria-label="إغلاق">×</button>${HR>=0?`<button type="button" class="bk">› كل مباريات الساعة <span class="n">${HR||12}</span></button>`:''}${lt(m)}<div class="vs"><div>${crest(m.home)}<b class="nm">${esc(T(m.home).ar)}</b></div><div class="vm"><strong class="n">${sh?sc(m.score):hm(m.c)}</strong><small class="${s==='live'?'lv':''}">${s==='up'?per(m.c):word(m,s)}</small></div><div>${crest(m.away)}<b class="nm">${esc(T(m.away).ar)}</b></div></div>${mv(m,s,1)?`<p class="mvp">${mv(m,s,1)}</p>`:''}${m.pens&&s==='ft'?`<p class="pk">ركلات الترجيح ${sc(m.pens)}</p>`:''}`+
     (m.v?`<div class="in"><i>${PIN}</i><span><small>الملعب</small><b>${esc(m.v)}</b></span></div>`:'')+
     `<h4>القنوات والمعلقون</h4><div class="tv">${C.map(c=>{if(c==='na')return'<div class="rw"><p>لم تُعلن القناة الناقلة.</p></div>';const x=D.channels[c],n=P&&p!=='app'&&x[3][p],app=x[4]===x[0];
-      return`<div class="rw"><div>${com[c]?`<span class="cw">${chip(c)}${mic(com[c])}</span>`:`${chip(c)}<p>${app?'مشاهدة عبر التطبيق':any||s==='ft'?esc(x[0]):'لم يُعلن المعلق'}</p>`}</div>${n?`<span class="no"><small>رقم القناة على ${esc(P[0])}</small><b class="n">${+n}</b></span>`:''}</div>`}).join('')}${m.cm?`<div class="rw"><span class="cw">${m.cm.map(mic).join('')}</span></div>`:''}</div><button type="button" class="dv">${P?`جهازك: ${esc(P[0])} · تغيير`:'اختر جهازك ليظهر رقم القناة عليه'}</button>`;show('mat')}
+      return`<div class="rw"><div>${com[c]?`<span class="cw">${chip(c)}${mic(com[c])}</span>`:`${chip(c)}${app?'<p>مشاهدة عبر التطبيق</p>':any||s==='ft'?'':'<p>لم يُعلن المعلق</p>'}`}</div>${n?`<span class="no"><small>رقم القناة على ${esc(P[0])}</small><b class="n">${+n}</b></span>`:''}</div>`}).join('')}${m.cm?`<div class="rw"><span class="cw">${m.cm.map(mic).join('')}</span></div>`:''}</div><button type="button" class="dv">${P?`جهازك: ${esc(P[0])} · تغيير`:'اختر جهازك ليظهر رقم القناة عليه'}</button>`;show('mat')}
 function show(id){if($('ov').hidden)back=document.activeElement;$('mat').hidden=id!=='mat';$('set').hidden=id!=='set';$('ov').hidden=false;document.body.style.overflow='hidden';$('box').scrollTop=0;$('box').setAttribute('aria-label',id==='mat'?'تفاصيل المباراة':'جهازي');$('box').focus({preventScroll:true});one($('box'))}
 function hide(){$('ov').hidden=true;document.body.style.overflow='';MI=HR=-1;back?.focus?.({preventScroll:true})}
 $('mat').onclick=e=>{if(e.target.closest('.x'))hide();else if(e.target.closest('.bk'))hour(HR);else if(e.target.closest('.dv'))setup()};
