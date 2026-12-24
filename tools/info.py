@@ -363,7 +363,7 @@ def enrich(out, prev):
     except Exception as e: print("جدول beIN:", repr(e))
     need = [m for m in M if not m.get("v")]; nol = {m["league"] for m in M if not out["leagues"][m["league"]]["logo"]}
     for l in list(nol):
-        if CL.get(l): out["leagues"][l]["logo"] = CL[l]; nol.discard(l)
+        if CL.get(l) and (not CL[l].startswith("cp") or comp_logo(CL[l][2:])): out["leagues"][l]["logo"] = CL[l]; nol.discard(l)   # اسم محفوظ بلا ملف: ينزل الحين
     blank = {k for k, t in T.items() if not t["logo"]}   # نادٍ بلا شعار من المصادر الثانية
     if True:
         G = games(day); t0 = dt.datetime.fromisoformat(day + "T00:00:00+04:00")
