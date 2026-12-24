@@ -73,7 +73,7 @@ CredentialsContext.prototype.bestEffortAppStoreAuthenticateAsync = async functio
     // the group itself: that is done once by hand on developer.apple.com, before the profiles are made.
     const { ensureBundleIdExistsWithNameAsync } = load("credentials/ios/appstore/ensureAppExists.js");
     const widget = exp.extra.eas.build.experimental.ios.appExtensions[0];
-    const ids = [["Jadwal", identifier, exp.ios.entitlements], ["Jadwal Widget", widget.bundleIdentifier, widget.entitlements]];
+    const ids = [["Jadwal", identifier, widget.entitlements], ["Jadwal Widget", widget.bundleIdentifier, widget.entitlements]];
     for (const [name, bundleIdentifier, entitlements] of ids) {
       await ensureBundleIdExistsWithNameAsync(this.appStore.authCtx, { name, bundleIdentifier }, { entitlements });
     }
