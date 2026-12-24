@@ -1,0 +1,10 @@
+name: iOS app identifiers
+on:
+  workflow_dispatch: {}
+jobs:
+  setup:
+    name: Register the app and widget identifiers
+    environment: production
+    steps:
+      - uses: eas/checkout
+      - run: echo "PROJECT ${{ app.id }}"; pwd; ls
