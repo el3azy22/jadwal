@@ -21,7 +21,7 @@
 <link rel="apple-touch-icon" href="a/apple-touch-icon.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="a/base.webp">
+<link rel="preload" as="image" href="a/base.webp?v=2">
 <style>
 :root{color-scheme:light;--em:#15607F;--deep:#0B3A50;--ink:#0B2431;--soft:#435C68;--paper:#CFE1EA;--line:#0b24311a;--ice:#BFE3F2;--red:#E0402C;
   --body:"Alexandria","Segoe UI",Tahoma,sans-serif;--num:"Playfair Display","Alexandria",Tahoma,sans-serif}
@@ -55,7 +55,7 @@ h1{font:700 clamp(22px,6vw,25px)/1.35 var(--body);letter-spacing:-.4px;white-spa
 #hero{--w:min(80vw,320px)}#hero>#watch{width:var(--w);max-width:none}
 #watch>img{position:absolute;width:120%;max-width:none;left:-10%;top:-32.5%;pointer-events:none;user-select:none}
 #base{-webkit-mask:linear-gradient(#0000 11.6%,#000 14%,#000 83%,#0000 92%),linear-gradient(to right,#0000,#000 5%,#000 95.3%,#0000);-webkit-mask-composite:source-in;mask:linear-gradient(#0000 11.6%,#000 14%,#000 83%,#0000 92%),linear-gradient(to right,#0000,#000 5%,#000 95.3%,#0000);mask-composite:intersect}
-#arc{position:absolute;inset:8.3%;border-radius:50%;background:conic-gradient(from -13deg,#0D4A66 26deg,#0000 0);-webkit-mask:radial-gradient(closest-side,#0000 97.2%,#000 97.7%);mask:radial-gradient(closest-side,#0000 97.2%,#000 97.7%);transition:rotate .6s cubic-bezier(.3,1.2,.4,1)}
+#arc{position:absolute;inset:8.3%;border-radius:50%;background:conic-gradient(from -13deg,#EAF8FF 26deg,#0000 0);-webkit-mask:radial-gradient(closest-side,#0000 97.2%,#000 97.7%);mask:radial-gradient(closest-side,#0000 97.2%,#000 97.7%);transition:rotate .6s cubic-bezier(.3,1.2,.4,1)}
 #sec{position:absolute;left:49.8%;top:9.6%;width:.4%;height:16%;background:linear-gradient(#0D4A66,#0d4a6600);transform-origin:50% 252.5%;animation:tour 60s linear infinite}
 @keyframes tour{to{transform:rotate(360deg)}}
 #hw{position:absolute;inset:0;filter:drop-shadow(.5cqw 1cqw .7cqw #0b2c3d80);pointer-events:none}
@@ -177,7 +177,7 @@ h4{font:700 16px/1.4 var(--body);margin:18px 0 8px}
     <button type="button" id="dev" aria-label="جهاز المشاهدة والتوقيت"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="12" rx="2"/><path d="M8 3l4 4 4-4"/></svg></button></header>
   <div id="days" role="tablist" aria-label="اليوم"></div>
   <p id="msg" role="status">جارٍ تحميل الجدول…</p>
-  <div id="watch"><img id="base" src="a/base.webp" alt=""><img id="marks" src="a/marks.webp" alt=""><div id="arc"></div><i id="sec" hidden></i><div id="hw"><img id="hand" src="a/hand.webp" alt=""></div><button type="button" id="hub" aria-label="تفاصيل المباراة المختارة"></button><div id="nodes"></div><div id="glare"></div></div>
+  <div id="watch"><img id="base" src="a/base.webp?v=2" alt=""><img id="marks" src="a/marks.webp?v=2" alt=""><div id="arc"></div><i id="sec" hidden></i><div id="hw"><img id="hand" src="a/hand.webp?v=2" alt=""></div><button type="button" id="hub" aria-label="تفاصيل المباراة المختارة"></button><div id="nodes"></div><div id="glare"></div></div>
   <div id="cap"><button type="button" id="prev" aria-label="المباراة السابقة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><div id="sel" aria-live="polite"></div><button type="button" id="next" aria-label="المباراة التالية"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button></div>
   <p id="now"></p>
 </section>
