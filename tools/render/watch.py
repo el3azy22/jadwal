@@ -1,4 +1,5 @@
 """ساعة «جدول المباريات» — مشهد Blender. التشغيل: python watch.py <layer> <pixels_per_case> <samples> <out.png>
+الشكل المعتمد في الصفحة: VAR=ice LUX=b (ميناء عميق، 24 ديسمبر 2026)، والعقرب من hand.js. الخط /tmp/w/num.ttf هو Playfair Display 600
 الطبقات: base (الساعة بدون علامات الساعات) / marks (العلامات والأرقام 12) / hand / disc / pillg / pilld / pillr"""
 import bpy,sys,math,bmesh,os
 from mathutils import Vector
@@ -7,10 +8,16 @@ V=dict(
  steel=dict(metal=(.86,.88,.90),sat=(.78,.80,.83),brush=(.74,.76,.79),dial=((.015,.34,.225),(.010,.205,.135),(.002,.045,.030)),hub=(.003,.062,.043),reh=(.012,.10,.072),bezel='dome',band='links',idx=None,num=None),
  black=dict(metal=(.055,.058,.064),sat=(.05,.052,.058),brush=(.060,.063,.070),dial=((.050,.054,.060),(.026,.028,.032),(.006,.007,.008)),hub=(.010,.011,.013),reh=(.02,.02,.022),bezel='insert',band='links',idx=(.90,.92,.95),num=(.90,.92,.95)),
  dress=dict(metal=(.90,.91,.93),sat=(.84,.85,.88),brush=(.80,.82,.85),dial=((.88,.87,.84),(.84,.83,.80),(.66,.65,.62)),hub=(.80,.79,.76),reh=(.80,.80,.78),bezel='thin',band='leather',idx=(.02,.10,.075),num=(.02,.08,.06)),
- ice=dict(metal=(.88,.90,.93),sat=(.82,.85,.89),brush=(.78,.81,.86),dial=((.66,.88,.97),(.50,.78,.92),(.20,.47,.64)),hub=(.40,.68,.84),reh=(.55,.78,.89),bezel='fluted',band='links',idx=None,num=(.02,.07,.13)))[os.environ.get('VAR','steel')]
+ ice=dict(metal=(.88,.90,.93),sat=(.82,.85,.89),brush=(.66,.70,.76),dial=((.66,.88,.97),(.50,.78,.92),(.20,.47,.64)),hub=(.40,.68,.84),reh=(.55,.78,.89),bezel='fluted',band='links',idx=None,num=(.02,.07,.13)))[os.environ.get('VAR','steel')]
+LUX=os.environ.get('LUX','b')
+K=dict(
+ a=dict(dial=((.60,.86,.96),(.42,.74,.90),(.13,.38,.55)),hub=(.36,.66,.84),reh=(.30,.55,.68),lobe=.30,ray=.38,gui=0,flute=.013),
+ b=dict(dial=((.56,.85,.97),(.33,.68,.88),(.035,.17,.30)),hub=(.30,.62,.82),reh=(.05,.17,.27),lobe=.55,ray=.42,gui=0,flute=.015),
+ c=dict(dial=((.62,.87,.96),(.40,.73,.89),(.06,.24,.38)),hub=(.34,.65,.83),reh=(.05,.17,.27),lobe=.40,ray=.10,gui=1,flute=.015))[LUX]
+if os.environ.get("VAR")=="ice":V.update(dial=K['dial'],hub=K['hub'],reh=K['reh'])
 L,PX,SP,OUT=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),sys.argv[4]
 bpy.ops.wm.read_factory_settings(use_empty=True)
-S=bpy.context.scene;S.render.engine='CYCLES';S.cycles.device='CPU';S.cycles.samples=SP;S.cycles.use_denoising=True;S.cycles.max_bounces=8
+S=bpy.context.scene;S.render.engine='CYCLES';S.cycles.device='CPU';S.cycles.samples=SP;S.cycles.use_denoising=True;S.cycles.max_bounces=6;S.cycles.use_adaptive_sampling=True;S.cycles.adaptive_threshold=.02
 S.render.film_transparent=True;S.render.image_settings.file_format='PNG';S.render.image_settings.color_mode='RGBA'
 S.view_settings.view_transform='Khronos PBR Neutral'
 S.view_settings.exposure=0
@@ -26,13 +33,18 @@ area((-2.2,2.8,3.6),1.5,120,(1,.98,.95),1.0);area((2.6,-2.6,3.2),1.0,48,(1,.95,.
 # سقف ضوئي متدرج فوق الكاميرا: ينعكس على المعدن المستوي
 def roof():
     me=bpy.data.meshes.new('rf');q=7;me.from_pydata([(-q,-q,7),(q,-q,7),(q,q,7),(-q,q,7)],[],[(0,1,2,3)]);o=bpy.data.objects.new('rf',me);S.collection.objects.link(o)
-    m=bpy.data.materials.new('rf');m.use_nodes=True;t=m.node_tree;t.nodes.clear();e=t.nodes.new('ShaderNodeEmission');u=t.nodes.new('ShaderNodeOutputMaterial');c=t.nodes.new('ShaderNodeTexCoord');p=t.nodes.new('ShaderNodeMapping');w=t.nodes.new('ShaderNodeTexWave');w.wave_profile='SIN';w.inputs['Scale'].default_value=.075;w.inputs['Distortion'].default_value=1.2;w.inputs['Detail'].default_value=0;p.inputs['Rotation'].default_value=(0,0,.62);k=t.nodes.new('ShaderNodeMapRange');k.inputs[3].default_value=.22;k.inputs[4].default_value=1.15
+    m=bpy.data.materials.new('rf');m.use_nodes=True;t=m.node_tree;t.nodes.clear();e=t.nodes.new('ShaderNodeEmission');u=t.nodes.new('ShaderNodeOutputMaterial');c=t.nodes.new('ShaderNodeTexCoord');p=t.nodes.new('ShaderNodeMapping');w=t.nodes.new('ShaderNodeTexWave');w.wave_profile='SIN';w.inputs['Scale'].default_value=.075;w.inputs['Distortion'].default_value=1.2;w.inputs['Detail'].default_value=0;p.inputs['Rotation'].default_value=(0,0,.62);k=t.nodes.new('ShaderNodeMapRange');k.inputs[3].default_value=.12;k.inputs[4].default_value=1.12
     t.links.new(c.outputs['Object'],p.inputs[0]);t.links.new(p.outputs[0],w.inputs['Vector']);t.links.new(w.outputs[1],k.inputs[0]);t.links.new(k.outputs[0],e.inputs[1]);t.links.new(e.outputs[0],u.inputs[0]);me.materials.append(m)
 roof()
 if os.environ.get('VAR')=='ice':   # جدار ضوئي ناعم حول الساعة: يفتّح انعكاسات البلاتين ويمنع السواد الحاد
     n=96;me=bpy.data.meshes.new('wl');me.from_pydata([(6*math.sin(2*math.pi*i/n),6*math.cos(2*math.pi*i/n),z) for i in range(n) for z in(-.35,6.8)],[],[(i*2,i*2+1,((i+1)%n)*2+1,((i+1)%n)*2) for i in range(n)]);o=bpy.data.objects.new('wl',me);S.collection.objects.link(o)
-    m=bpy.data.materials.new('wl');m.use_nodes=True;t=m.node_tree;t.nodes.clear();e=t.nodes.new('ShaderNodeEmission');u=t.nodes.new('ShaderNodeOutputMaterial');c=t.nodes.new('ShaderNodeTexCoord');x=t.nodes.new('ShaderNodeSeparateXYZ');a=t.nodes.new('ShaderNodeMath');a.operation='ARCTAN2';b=t.nodes.new('ShaderNodeMath');b.operation='MULTIPLY';b.inputs[1].default_value=3;q=t.nodes.new('ShaderNodeMath');q.operation='SINE';k=t.nodes.new('ShaderNodeMapRange');k.inputs[1].default_value=-1;k.inputs[3].default_value=.22;k.inputs[4].default_value=.95;e.inputs[0].default_value=(.93,.97,1,1)
+    m=bpy.data.materials.new('wl');m.use_nodes=True;t=m.node_tree;t.nodes.clear();e=t.nodes.new('ShaderNodeEmission');u=t.nodes.new('ShaderNodeOutputMaterial');c=t.nodes.new('ShaderNodeTexCoord');x=t.nodes.new('ShaderNodeSeparateXYZ');a=t.nodes.new('ShaderNodeMath');a.operation='ARCTAN2';b=t.nodes.new('ShaderNodeMath');b.operation='MULTIPLY';b.inputs[1].default_value=3;q=t.nodes.new('ShaderNodeMath');q.operation='SINE';q.use_clamp=False;k=t.nodes.new('ShaderNodeMapRange');k.inputs[1].default_value=-.55;k.inputs[2].default_value=.35;k.interpolation_type='SMOOTHSTEP';k.inputs[3].default_value=.17;k.inputs[4].default_value=1.50;e.inputs[0].default_value=(.93,.97,1,1)
     t.links.new(c.outputs['Object'],x.inputs[0]);t.links.new(x.outputs[0],a.inputs[0]);t.links.new(x.outputs[1],a.inputs[1]);t.links.new(a.outputs[0],b.inputs[0]);t.links.new(b.outputs[0],q.inputs[0]);t.links.new(q.outputs[0],k.inputs[0]);t.links.new(k.outputs[0],e.inputs[1]);t.links.new(e.outputs[0],u.inputs[0]);me.materials.append(m)
+def floor():
+    me=bpy.data.meshes.new('fl');q=6;me.from_pydata([(-q,-q,-.5),(q,-q,-.5),(q,q,-.5),(-q,q,-.5)],[],[(0,1,2,3)]);o=bpy.data.objects.new('fl',me);S.collection.objects.link(o)
+    m=bpy.data.materials.new('fl');m.use_nodes=True;t=m.node_tree;t.nodes.clear();e=t.nodes.new('ShaderNodeEmission');u=t.nodes.new('ShaderNodeOutputMaterial');e.inputs[0].default_value=(.42,.58,.70,1);e.inputs[1].default_value=.34;t.links.new(e.outputs[0],u.inputs[0]);me.materials.append(m)
+    o.visible_camera=False;o.visible_diffuse=False;o.visible_shadow=False
+floor()
 def mat(name,col,metal=0,rough=.4,**k):
     m=bpy.data.materials.new(name);m.use_nodes=True;b=m.node_tree.nodes['Principled BSDF']
     b.inputs['Base Color'].default_value=(*col,1);b.inputs['Metallic'].default_value=metal;b.inputs['Roughness'].default_value=rough
@@ -41,8 +53,8 @@ def mat(name,col,metal=0,rough=.4,**k):
 def noise_bump(m,scale,st,dist=.01,stretch=None,detail=6):
     t=m.node_tree;b=t.nodes['Principled BSDF'];n=t.nodes.new('ShaderNodeTexNoise');n.inputs['Scale'].default_value=scale;n.inputs['Detail'].default_value=detail;u=t.nodes.new('ShaderNodeBump');u.inputs['Strength'].default_value=st;u.inputs['Distance'].default_value=dist
     c=t.nodes.new('ShaderNodeTexCoord');t.links.new(c.outputs['Object'],n.inputs['Vector']);t.links.new(n.outputs[0],u.inputs['Height']);t.links.new(u.outputs[0],b.inputs['Normal']);return n,u
-GOLD=mat('gold',V['metal'],1,.10 if V['metal'][0]>.3 else .16);SAT=mat('satin',V['sat'],1,.30);IDX=mat('idx',V['idx'],1 if V['idx'][0]>.3 else .3,.12,Coat_Weight=.6) if V['idx'] else GOLD;NUM=mat('num',V['num'],1 if V['num'][0]>.3 else 0,.2) if V['num'] else GOLD;DARK=mat('dark',(.045,.047,.05),.6,.4)
-EN=mat('enamel',(.002,.085,.060),0,.30,Coat_Weight=.55,Coat_Roughness=.05)
+GOLD=mat('gold',V['metal'],1,.10 if V['metal'][0]>.3 else .16);SAT=mat('satin',V['sat'],1,.30);IDX=mat('idx',V['idx'],1 if V['idx'][0]>.3 else .3,.12,Coat_Weight=.6) if V['idx'] else GOLD;NUM=mat('num',V['num'],1 if V['num'][0]>.3 else 0,.2) if V['num'] else GOLD;DARK=mat('dark',(.10,.14,.17),.6,.45)
+PIP=mat('pip',(.86,.94,1),0,.4,Emission_Color=(.8,.93,1,1),Emission_Strength=.25);IDX=mat('idx2',(.93,.95,.98),.72,.16);EN=mat('enamel',(.002,.085,.060),0,.30,Coat_Weight=.55,Coat_Roughness=.05)
 PORC=mat('porc',(.93,.92,.90),0,.25,Coat_Weight=1,Coat_Roughness=.05)
 RED=mat('red',(.72,.035,.02),0,.25,Coat_Weight=1,Coat_Roughness=.04)
 INK=mat('ink',(.004,.035,.028),0,.25,Coat_Weight=1,Coat_Roughness=.04)
@@ -106,8 +118,9 @@ if L=='base':
     if V['bezel']=='thin':
         lathe('bezel',[(.972-.085*(j/N),-.072+.060*math.sin(math.pi*(.10+.86*j/N)/1.02)) for j in range(N+1)],GOLD,512)
     elif V['bezel']=='fluted':
-        nf=120;pf=[(.974,-.060),(.965,-.030),(.950,-.008),(.930,.006),(.908,.014),(.896,.014),(.887,.004)];am=[.2,.9,1,1,.9,.2,0]
-        lathe('bezel',pf,GOLD,nf*10,False,lambda a,j,r:-.0065*am[j]*abs(math.sin(a*nf/2)))
+        nf=120;lathe('rimo',rnd([(.976,-.072),(.974,-.040),(.962,-.032),(.956,-.050)],.006),GOLD,512)
+        lathe('bezel',[(.962,-.046),(.957,-.030),(.905,.012),(.900,.004)],GOLD,nf*2,False,lambda a,j,r:-[.2,1,1,.2][j]*K['flute']*(round(a*nf/math.pi)%2))
+        lathe('rimi',rnd([(.904,-.02),(.903,.014),(.892,.019),(.884,.012),(.882,-.02)],.005),GOLD,512)
     elif V['bezel']=='insert':
         lathe('bo',rnd([(.975,-.070),(.972,-.020),(.962,-.006),(.950,-.010)],.006),GOLD,512)
         CER=mat('cer',(.012,.013,.015),0,.12,Coat_Weight=1,Coat_Roughness=.02);lathe('ins',[(.950,-.010),(.920,.004),(.890,.014),(.884,.006)],CER,512)
@@ -121,14 +134,27 @@ if L=='base':
     DZ=-.076
     # ميناء زمردي شعاعي مدخّن الأطراف
     D=mat('dial',(.01,.20,.135),1,.34,Anisotropic=.9,Coat_Weight=1,Coat_Roughness=.02);t=D.node_tree;b=t.nodes['Principled BSDF'];tg=t.nodes.new('ShaderNodeTangent');tg.direction_type='RADIAL';tg.axis='Z';t.links.new(tg.outputs[0],b.inputs['Tangent']);b.inputs['Anisotropic Rotation'].default_value=.25
-    c=t.nodes.new('ShaderNodeTexCoord');ln=t.nodes.new('ShaderNodeVectorMath');ln.operation='LENGTH';rp=t.nodes.new('ShaderNodeValToRGB');e=rp.color_ramp.elements;e[0].position=.40;e[0].color=(*V['dial'][0],1);e[1].position=.86;e[1].color=(*V['dial'][2],1);q=e.new(.64);q.color=(*V['dial'][1],1)
+    c=t.nodes.new('ShaderNodeTexCoord');ln=t.nodes.new('ShaderNodeVectorMath');ln.operation='LENGTH';rp=t.nodes.new('ShaderNodeValToRGB');e=rp.color_ramp.elements;e[0].position=.40;e[0].color=(*V['dial'][0],1);e[1].position=.875;e[1].color=(*V['dial'][2],1);q=e.new(.735);q.color=(*V['dial'][1],1)
     t.links.new(c.outputs['Object'],ln.inputs[0]);t.links.new(ln.outputs['Value'],rp.inputs[0])
     # خطوط شعاعية دقيقة جداً
-    sx=t.nodes.new('ShaderNodeSeparateXYZ');at=t.nodes.new('ShaderNodeMath');at.operation='ARCTAN2';ns=t.nodes.new('ShaderNodeTexNoise');ns.noise_dimensions='1D';ns.inputs['Scale'].default_value=95;ns.inputs['Detail'].default_value=4;mx=t.nodes.new('ShaderNodeMix');mx.data_type='RGBA';mx.blend_type='MULTIPLY';mx.inputs[0].default_value=.55;mr=t.nodes.new('ShaderNodeMapRange');mr.inputs[1].default_value=.3;mr.inputs[2].default_value=.7;mr.inputs[3].default_value=.62;mr.inputs[4].default_value=1.25
-    t.links.new(c.outputs['Object'],sx.inputs[0]);t.links.new(sx.outputs[0],at.inputs[0]);t.links.new(sx.outputs[1],at.inputs[1]);t.links.new(at.outputs[0],ns.inputs['W']);t.links.new(ns.outputs[0],mr.inputs[0]);t.links.new(rp.outputs[0],mx.inputs[6]);t.links.new(mr.outputs[0],mx.inputs[7]);t.links.new(mx.outputs[2],b.inputs['Base Color'])
+    sx=t.nodes.new('ShaderNodeSeparateXYZ');at=t.nodes.new('ShaderNodeMath');at.operation='ARCTAN2';ns=t.nodes.new('ShaderNodeTexNoise');ns.noise_dimensions='1D';ns.inputs['Scale'].default_value=95;ns.inputs['Detail'].default_value=4;mx=t.nodes.new('ShaderNodeMix');mx.data_type='RGBA';mx.blend_type='MULTIPLY';mx.inputs[0].default_value=.55;mr=t.nodes.new('ShaderNodeMapRange');mr.inputs[1].default_value=.3;mr.inputs[2].default_value=.7;mr.inputs[3].default_value=1-K['ray'];mr.inputs[4].default_value=1+K['ray']*.7
+    t.links.new(c.outputs['Object'],sx.inputs[0]);t.links.new(sx.outputs[0],at.inputs[0]);t.links.new(sx.outputs[1],at.inputs[1]);t.links.new(at.outputs[0],ns.inputs['W']);t.links.new(ns.outputs[0],mr.inputs[0]);t.links.new(rp.outputs[0],mx.inputs[6]);t.links.new(mr.outputs[0],mx.inputs[7]);lb=t.nodes.new('ShaderNodeMath');lb.operation='MULTIPLY_ADD';lb.inputs[1].default_value=2;lb.inputs[2].default_value=math.radians(90);sn=t.nodes.new('ShaderNodeMath');sn.operation='SINE';lr=t.nodes.new('ShaderNodeMapRange');lr.interpolation_type='SMOOTHERSTEP';lr.inputs[1].default_value=-1;lr.inputs[3].default_value=1-K['lobe']*.55;lr.inputs[4].default_value=1+K['lobe']*.45
+    lb.inputs[2].default_value=math.radians(90+80);t.links.new(at.outputs[0],lb.inputs[0]);t.links.new(lb.outputs[0],sn.inputs[0]);t.links.new(sn.outputs[0],lr.inputs[0]);m2=t.nodes.new('ShaderNodeMix');m2.data_type='RGBA';m2.blend_type='MULTIPLY';m2.inputs[0].default_value=1;m2.clamp_result=False;t.links.new(mx.outputs[2],m2.inputs[6]);t.links.new(lr.outputs[0],m2.inputs[7]);t.links.new(m2.outputs[2],b.inputs['Base Color'])
+    b.inputs['Metallic'].default_value=.55;b.inputs['Coat Weight'].default_value=.35
+    if K['gui']:
+        def M(op,*q):
+            n=t.nodes.new('ShaderNodeMath');n.operation=op
+            for i_,x in enumerate(q):
+                if hasattr(x,'links'):t.links.new(x,n.inputs[i_])
+                else:n.inputs[i_].default_value=x
+            return n.outputs[0]
+        rr=ln.outputs['Value'];A=at.outputs[0]
+        w1=M('SINE',M('ADD',M('MULTIPLY',A,72),M('MULTIPLY',rr,95)));w2=M('SINE',M('SUBTRACT',M('MULTIPLY',A,72),M('MULTIPLY',rr,95)))
+        hh=M('ABSOLUTE',M('MULTIPLY',w1,w2));bp=t.nodes.new('ShaderNodeBump');bp.inputs['Strength'].default_value=.55;bp.inputs['Distance'].default_value=.004;t.links.new(hh,bp.inputs['Height']);t.links.new(bp.outputs[0],b.inputs['Normal'])
+        m3=t.nodes.new('ShaderNodeMix');m3.data_type='RGBA';m3.blend_type='MULTIPLY';m3.inputs[0].default_value=1;m3.clamp_result=False;cr=t.nodes.new('ShaderNodeMapRange');cr.inputs[3].default_value=.80;cr.inputs[4].default_value=1.10;t.links.new(hh,cr.inputs[0]);t.links.new(m2.outputs[2],m3.inputs[6]);t.links.new(cr.outputs[0],m3.inputs[7]);t.links.new(m3.outputs[2],b.inputs['Base Color'])
     lathe('dial',[(.842,DZ),(.6,DZ),(.3,DZ),(.001,DZ)],D,512)
     for i in range(60):
-        a=math.radians(i*6);big=i%5==0;x,y=pol(a,.818);box(x,y,DZ+.001,.008 if big else .0038,.030 if big else .020,.004,-a,IDX if V['idx'] else NUM if V['num'] else SAT,0)
+        a=math.radians(i*6);big=i%5==0;x,y=pol(a,.818);box(x,y,DZ+.001,.008 if big else .0038,.030 if big else .020,.004,-a,NUM if LUX=='a' else PIP,0)
     # المركز: حلقة مصقولة ونقش غيوشيه دائري
     lathe('hr',rnd([(.486,DZ),(.485,-.040),(.474,-.030),(.462,-.034),(.456,-.085)],.005),GOLD,512)
     EN2=mat('en2',V['hub'],.85,.30,Coat_Weight=1,Coat_Roughness=.02)
@@ -162,7 +188,7 @@ if L=='base':
                 o_=xo(min(y,1.214));i_=.470+max(0,(y-1.15)/.07)**2*.05
                 o_=max(o_,i_+.02)
                 for h in range(nX+1):
-                    u=h/nX;x=i_+(o_-i_)*u;e_=min(u,1-u)*(o_-i_);ch=max(0,1-e_/.022)
+                    u=h/nX;x=i_+(o_-i_)*u;e_=min(u,1-u)*(o_-i_);ch=max(0,1-e_/.030)
                     vv.append((qx*x,qy*y,lugtop(x,y)-.020*ch**1.5-max(0,(y-1.17)/.05)**2*.035-(.16 if math.hypot(x,y)<.93 else 0)))
             for a_ in range(nY):
                 for h in range(nX):
@@ -190,8 +216,8 @@ if L=='base':
             y=.96;k=0
             while y<2.05:
                 W_=.458-.030*(y-.95);h=.150
-                link(0,y+.075,W_*.80,h-.010,GOLD,.016,sy)
-                for e in(-1,1):link(e*W_*.715,y,W_*.585,h-.010,BR,.004,sy)
+                link(0,y+.075,W_*.80,h-.004,GOLD,.022,sy)
+                for e in(-1,1):link(e*W_*.715,y,W_*.585,h-.004,BR,.006,sy)
                 y+=.152
     else:
         LE=mat('leather',(.018,.020,.022),0,.40,Coat_Weight=.15,Coat_Roughness=.35);noise_bump(LE,60,.35,.006,detail=8);TH=mat('thread',(.06,.065,.07),0,.7)
@@ -215,11 +241,11 @@ if L=='marks':
     DZ=-.076
     def baton(a,r,off,w,l):
         # مؤشر ذهبي بسطحين مائلين
-        h=.0062;v=[(-w,-l,0),(w,-l,0),(w,l,0),(-w,l,0),(0,-l+w*.9,h),(0,l-w*.9,h)];o=obj('bt',v,[(0,1,4),(1,2,5,4),(2,3,5),(3,0,4,5)],IDX);x,y=pol(a,r);o.location=(x+off*math.cos(a),y-off*math.sin(a),DZ+.004);o.rotation_euler=(0,0,-a)
+        h=.0085;w=w*.95;v=[(-w,-l,0),(w,-l,0),(w,l,0),(-w,l,0),(0,-l+w*.9,h),(0,l-w*.9,h)];o=obj('bt',v,[(0,1,4),(1,2,5,4),(2,3,5),(3,0,4,5)],IDX);x,y=pol(a,r);o.location=(x+off*math.cos(a),y-off*math.sin(a),DZ+.004);o.rotation_euler=(0,0,-a)
     for i in range(12):
         a=math.radians(i*30)
         for off in ((-.026,.026) if i==0 else (0,)):baton(a,.715,off,.0165,.078)
-        x,y=pol(a,.565);text(str(i or 12),x,y,.098,DZ+.004,NUM)
+        x,y=pol(a,.565);text(str(i or 12),x,y,.122,DZ+.004,NUM)
     catcher(DZ)
 VX,VY=1.2,1.65
 if L=='hand':
