@@ -17,10 +17,19 @@ const RW = 176, CX = 180, CY = 236;
 export function ShareCard({ m, d, w }: { m: Match; d: Day; w: number }) {
   const { now } = useApp(), k = w / 360, s = st(m, d.raw.built, now), sh = shown(m, s), T_ = d.raw.teams, coms = [...new Set([...chs(m, d.raw).map(c => m.com?.[c]), ...(m.cm ?? [])].filter(Boolean))] as string[];
   const W = s === 'ft' ? m.pens ?? m.score : null, lost = (i: 0 | 1) => !!W && W[i] < W[1 - i];
-  // قناتين ومعلقهن مب واحد: كل معلق تحت قناته
-  const list = chs(m, d.raw).filter(c => c !== 'na'), own = list.length === 2 && coms.length > 0 && !m.cm?.length && m.com?.[list[0]] !== m.com?.[list[1]];
+  const list = chs(m, d.raw).filter(c => c !== 'na'), n = list.length, by = list.map(c => m.com?.[c]), many = n > 3;
+  // المعلق تحت قناته. وفي النص إذا كان واحد على كل القنوات، أو ما نعرف قناته
+  const one = !coms.length ? '' : m.cm?.length || many ? coms.slice(0, 2).join('، ') : n > 1 && by.every(b => b === by[0]) ? coms[0] : '';
+  /** المساحة الزايدة للاسم عن قناته: يتوسع صوب اللي ما عنده اسم، والاسم القصير يتم في النص */
+  const room = (i: number) => {
+    const len = by[i]!.length, tight = 3, out = Math.min(n > 2 ? 34 : n > 1 ? 76 : 120, Math.max(tight, (len - 10) * 14));
+    const near = (j: number) => (by[j] ? tight : 56), a = i === 0 ? out : near(i - 1), b = i === n - 1 ? out : near(i + 1);
+    // ما في اسم يزاحمه: في نص قناته بالضبط
+    const free = !by[i - 1] && !by[i + 1] && (n < 3 || len < 19), q = n > 2 ? 34 : 56;
+    return { start: -(free ? q : a) * k, end: -(free ? q : b) * k };
+  };
   const at = (x: number, y: number, W_: number) => ({ position: 'absolute' as const, start: x * k, top: y * k, width: W_ * k });
-  const line = (n: 'pin' | 'mic', t: string, max: number, size = 12) => <View key={n + t} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 * k, maxWidth: max * k }}><Icon n={n} s={14 * k} c="#BFE3F2" /><T s={size * k} w={500} c={n === 'pin' ? '#DDF0F8' : '#fff'} fit style={{ flexShrink: 1 }}>{t}</T></View>;
+  const line = (n: 'pin' | 'mic', t: string, max: number | '100%', size = 12) => <View key={n + t} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 * k, maxWidth: typeof max === 'number' ? max * k : max }}><Icon n={n} s={14 * k} c="#BFE3F2" /><T s={size * k} w={500} c={n === 'pin' ? '#DDF0F8' : '#fff'} fit style={{ flexShrink: 1 }}>{t}</T></View>;
   const side = (i: 0 | 1) => { const t = T_[i ? m.away : m.home]; return (
     <View key={i} style={[at(i ? 180 : 68, 151, 112), { alignItems: 'center' }]}>
       <Crest3D t={t} s={76 * k} />
@@ -37,17 +46,17 @@ export function ShareCard({ m, d, w }: { m: Match; d: Day; w: number }) {
       </Fill>
       <View style={{ alignItems: 'center', paddingTop: 9 * k, paddingHorizontal: 16 * k, gap: 3 * k }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 * k }}><Image source={require('../assets/icon.png')} style={{ width: 27 * k, height: 27 * k, borderRadius: 7 * k }} /><T s={17 * k} w={700} c="#fff" lh={27 * k}>جدول المباريات</T></View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 * k, maxWidth: '100%' }}><LeagueLogo raw={d.raw} id={m.league} s={0.6 * k} /><T s={11 * k} w={500} c={ICE} lh={17 * k} fit style={{ flexShrink: 1 }}>{`${d.raw.leagues[m.league].ar}  ·  ${longDay(m.c.d)}`}</T></View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 * k, maxWidth: '100%' }}><LeagueLogo raw={d.raw} id={m.league} s={0.68 * k} /><T s={(d.raw.leagues[m.league].ar.length > 24 ? 11.5 : 12.5) * k} w={500} c={ICE} lh={19 * k} fit style={{ flexShrink: 1 }}>{`${d.raw.leagues[m.league].ar}  ·  ${longDay(m.c.d)}`}</T></View>
       </View>
       {side(0)}{side(1)}
       {sh ? <>{goals(0)}{goals(1)}
         <View style={[at(146, 256, 68), { height: 78 * k, alignItems: 'center', justifyContent: 'center' }]}>{s === 'live' ? <Status s={s} label={word(m, s)} size={11 * k} /> : <T s={(m.pens ? 10.5 : 12) * k} w={600} c={ICE} mid lh={16 * k}>{m.pens ? 'ركلات\nالترجيح' : word(m, s)}</T>}{m.pens && s === 'ft' ? <Score v={m.pens} s={15 * k} c="#fff" /> : null}</View></>
         : <View style={at(60, 254, 240)}><T num s={58 * k} lh={64 * k} c="#fff" mid>{hm(m.c)}</T><T s={11.5 * k} w={600} c={ICE} mid>{s === 'up' ? `${per(m.c)} ${tzName()}` : word(m, s)}</T></View>}
-      <View style={[at(12, 386, 336), { height: 71 * k, alignItems: 'center', justifyContent: 'center', gap: 5 * k }]}>
-        {own ? <View style={{ flexDirection: 'row', alignSelf: 'stretch' }}>{list.map((c, i) => <View key={c} style={{ flex: 1, minWidth: 0, alignItems: 'center', gap: 4 * k, paddingHorizontal: 6 * k, borderStartWidth: i ? 1 : 0, borderColor: '#ffffff33' }}><Chip x={d.raw.channels[c]} />{m.com?.[c] ? line('mic', m.com[c], 152) : null}</View>)}</View>
-          : <>{list.length > 0 && <Chips m={m} raw={d.raw} mid />}{coms.length > 0 && line('mic', coms.slice(0, 2).join('، '), 320)}</>}
-        {m.v ? line('pin', m.v, 320, 11) : null}
+      <View style={[at(12, many ? 378 : 385, 336), { alignItems: 'center' }]}>
+        {many ? <Chips m={m} raw={d.raw} mid /> : <View style={{ flexDirection: 'row', gap: 7 * k }}>{list.map((c, i) => <View key={c} style={{ minWidth: (n > 1 ? 80 : 0) * k, alignItems: 'center' }}><Chip x={d.raw.channels[c]} />{!one && by[i] ? <View style={[{ position: 'absolute', top: 26 + 5 * k, alignItems: 'center' }, room(i)]}>{line('mic', by[i]!, '100%', by[i]!.length > 20 && n > 1 ? 10.4 : 12)}</View> : null}</View>)}</View>}
+        {one ? <View style={{ marginTop: 5 * k }}>{line('mic', one, 330)}</View> : null}
       </View>
+      {m.v ? <View style={[at(12, 440, 336), { alignItems: 'center' }]}>{line('pin', m.v, 320, 11)}</View> : null}
       <T s={11 * k} w={500} c="#ffffffbf" mid style={{ position: 'absolute', start: 0, end: 0, bottom: 4 * k, writingDirection: 'ltr' }}>el3azy.com/jadwal</T>
     </View>
   );
