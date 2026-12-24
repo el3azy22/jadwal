@@ -1,0 +1,95 @@
+{
+  "expo": {
+    "name": "جدول المباريات",
+    "slug": "jadwal",
+    "scheme": "jadwal",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "icon": {
+        "light": "./assets/icon.png",
+        "dark": "./assets/icon-dark-1024.png",
+        "tinted": "./assets/icon-tinted-1024.png"
+      },
+      "supportsTablet": false,
+      "bundleIdentifier": "ae.el3azy.jadwal",
+      "buildNumber": "1",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleDevelopmentRegion": "ar",
+        "CFBundleLocalizations": [
+          "ar"
+        ]
+      }
+    },
+    "android": {
+      "package": "ae.el3azy.jadwal",
+      "adaptiveIcon": {
+        "backgroundColor": "#0B384D",
+        "foregroundImage": "./assets/icon.png"
+      }
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      [
+        "expo-localization",
+        {
+          "supportsRTL": true,
+          "forcesRTL": true
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#226E92",
+          "image": "./assets/icon.png",
+          "imageWidth": 120
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "enableRemoteNotifications": false
+        }
+      ],
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "لإضافة المباراة التي تختارها إلى تقويمك.",
+          "remindersPermission": false
+        }
+      ],
+      "expo-background-task",
+      "expo-font",
+      "expo-image",
+      "expo-sharing",
+      [
+        "expo-widgets",
+        {
+          "widgets": [
+            {
+              "name": "MatchWidget",
+              "displayName": "المباراة القادمة",
+              "description": "مباراة فريقك القادمة، موعدها وقناتها.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "accessoryRectangular"
+                ],
+                "initialLayout": "./src/MatchWidget.tsx"
+              }
+            }
+          ],
+          "groupIdentifier": "group.ae.el3azy.jadwal",
+          "bundleIdentifier": "ae.el3azy.jadwal.widget"
+        }
+      ]
+    ]
+  }
+}

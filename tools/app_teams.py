@@ -10,6 +10,35 @@ import build as B
 D = B.DATA
 SFX = {"Tun": "tunisia", "Alg": "algeria", "Mar": "morocco", "Egy": "egypt", "Jor": "jordan", "Irq": "iraq", "Qat": "qatar", "Kuw": "kuwait", "Bhr": "bahrain", "Oma": "oman", "Uae": "united arab emirates", "Ksa": "saudi arabia"}   # «Esperance Tunis (Tun)» في البطولات القارية
 
+def fits(names):
+    """توازن حجم الشعار داخل القرص (نفس حساب الصفحة، لكن جاهز للتطبيق): [التكبير، إزاحة س٪، إزاحة ص٪]"""
+    from PIL import Image
+    N = 64; f = B.load("app_fit.json", {}); src = B.DATA / "app_fit.json"
+    for g in sorted(names):
+        if g in f or not (B.CREST / g).exists(): continue
+        try: im = Image.open(B.CREST / g).convert("RGBA")
+        except OSError: continue
+        r = min(N / im.width, N / im.height); w, h = max(1, round(im.width * r)), max(1, round(im.height * r))
+        c = Image.new("L", (N, N)); c.paste(im.getchannel("A").resize((w, h)), ((N - w) // 2, (N - h) // 2)); a = c.tobytes()
+        P = [(i % N, i // N) for i, v in enumerate(a) if v > 60]
+        if not P: continue
+        xs, ys = [x for x, _ in P], [y for _, y in P]; cx, cy = (min(xs) + max(xs) + 1) / 2, (min(ys) + max(ys) + 1) / 2
+        R = max(((x + .5 - cx) ** 2 + (y + .5 - cy) ** 2) ** .5 for x, y in P)
+        k = min((.46 * N * N / len(P)) ** .5, .455 * N / R); f[g] = [round(k, 3), round((N / 2 - cx) / N * 100 * k, 1), round((N / 2 - cy) / N * 100 * k, 1)]
+    json.dump(f, open(src, "w"), sort_keys=True, separators=(",", ":"))
+    return {g: f[g] for g in sorted(names) if g in f}
+
+def whites(names):
+    """شعارات البطولات البيضاء ما تبان على المربع الأبيض، فالتطبيق يحطها على خلفية غامقة"""
+    from PIL import Image
+    out = []
+    for g in sorted(names):
+        p = B.CREST / (g + ".png")
+        if not p.exists(): continue
+        px = Image.open(p).convert("RGBA").resize((40, 40)).tobytes(); v = [px[i:i + 3] for i in range(0, len(px), 4) if px[i + 3] > 100]
+        if v and sum(min(c) > 225 for c in v) / len(v) > .7 and len(v) < 1300: out.append(g)
+    return out
+
 def main():
     clubs = B.load("clubs.json", []); seed = B.load("app_seed.json", {}); seen = B.load("app_seen.json", {})
     cols = B.load("colors_auto.json", {}); yk = {v[1]: v[2] for v in B.load("yk_teams.json", {}).values()}; fix = B.load("logo_fix.json", {})
@@ -87,7 +116,12 @@ def main():
         if {x for x in o["k"] if "@" in x or "(" in x} & keys or not o["cc"] and c in keys or B.norm_ar(o["n"]) in keys or (same.get((B.norm_ar(o["n"]), o["cc"])) or B.norm_ar(o["n"])) + "@" + o["cc"] in keys: continue
         k = [x for x in o["k"] if ("@" in x or ":" in x or "(" in x or x == c) and x not in keys]
         extra.append({"i": c, "n": o["n"], "g": crest(o["g"]), "k": k, "l": o["l"], **({"p": 1} if o["p"] else {}), **({"c": o["c"]} if o.get("c") else {})}); keys |= set(k)
-    res = {"sections": out, "extra": extra, "nt": seed["nt_leagues"]}
+    lgs = set()
+    logos = {t["g"] for t in clubs_ + extra} | {o["g"] for o in seen.values()}
+    for p in glob.glob(str(D / "day_*.json")) + [str(D / "today.json")]:
+        try: d = json.load(open(p)); logos |= {t.get("logo") for t in d["teams"].values()}; lgs |= {l.get("logo") for l in d["leagues"].values()}
+        except (OSError, ValueError): pass
+    res = {"fit": fits(logos - {"", None}), "dark": whites(lgs - {"", None}), "sections": out, "extra": extra, "nt": seed["nt_leagues"]}
     json.dump(res, open(D / "teams.json", "w"), ensure_ascii=False, separators=(",", ":"))
     for s in out: print(s["t"], [(l["t"], len(l["c"]), sum(not x.get("g") and not x.get("f") for x in l["c"])) for l in s["lists"]])
     print("بالبحث:", len(extra))

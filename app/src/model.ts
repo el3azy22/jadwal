@@ -1,0 +1,101 @@
+import { Clock, dO, loc } from './time';
+
+export type Team = { ar: string; logo?: string; color?: string; k: string[] };
+export type League = { ar: string; logo?: string; cup?: number };
+/** [الاسم، الشعار، خلفية غامقة، رقم القناة على كل جهاز، تطبيق المشاهدة] */
+export type Channel = [string, string | 0, number, Record<string, number>, string | 0];
+type RawMatch = {
+  id: string; home: string; away: string; league: string; mins: number; status: string; score: [number, number] | null; pens?: [number, number] | null;
+  channels: string[]; com?: Record<string, string>; cm?: string[]; v?: string; mv?: number | null; power: number;
+};
+export type Raw = {
+  date: string; built: string; teams: Record<string, Team>; leagues: Record<string, League>; channels: Record<string, Channel>;
+  providers: Record<string, [string, string]>; matches: RawMatch[];
+};
+export type Match = RawMatch & { t: number; c: Clock };
+export type Day = { raw: Raw; M: Match[]; ord: Match[]; H: Match[][] };
+export type State = 'up' | 'live' | 'wait' | 'ft' | 'pst';
+
+/** فريق يتابعه المستخدم أو من قائمة الاختيار */
+export type Pick = { i: string; n: string; g?: string; c?: string; k: string[]; f?: string; l?: string; p?: number };
+export type Fit = Record<string, [number, number, number]>;
+export type TeamList = { t: string; s: string; c: Pick[] };
+export type TeamsFile = { fit: Fit; dark?: string[]; sections: { id: string; t: string; lists: TeamList[] }[]; extra: Pick[]; nt: string[] };
+
+export function load(raw: Raw): Day {
+  const b = dO(raw.date).getTime() - 4 * 36e5;
+  const M = raw.matches.filter(m => raw.teams[m.home] && raw.teams[m.away] && raw.leagues[m.league])
+    .map(m => { const t = b + m.mins * 6e4; return { ...m, t, c: loc(t) }; });
+  const H: Match[][] = Array.from({ length: 12 }, () => []);
+  M.forEach(m => H[m.c.h % 12].push(m));
+  H.forEach(g => g.sort((a, z) => z.power - a.power || a.t - z.t));
+  return { raw, M, H, ord: [...M].sort((a, z) => a.t - z.t || z.power - a.power) };
+}
+/** up لم تبدأ، live جارية، wait انتهى وقتها والنتيجة النهائية ما وصلت، ft انتهت، pst مؤجلة (نفس قاعدة الصفحة) */
+export function st(m: Match, built: string, now = Date.now()): State {
+  if (m.status === 'PST') return 'pst';
+  if (m.status === 'FT') return 'ft';
+  const e = now - m.t, on = m.status === 'LIVE';
+  if (e < 0) return 'up';
+  return e < (on ? 165 : 125) * 6e4 && now - Date.parse(built) < (on ? 80 : 1e5) * 6e4 ? 'live' : 'wait';
+}
+export const word = (m: Match, s: State) => (s === 'ft' ? (m.pens ? 'بركلات الترجيح' : 'انتهت') : s === 'live' ? 'مباشر' : s === 'wait' ? 'بانتظار النتيجة' : s === 'pst' ? 'مؤجلة' : '');
+export const shown = (m: Match, s: State) => (s === 'ft' || s === 'live') && !!m.score;
+export function until(m: Match, now = Date.now()) {
+  const x = Math.ceil((m.t - now) / 6e4), h = Math.floor(x / 60);
+  return x >= 1440 ? '' : h ? `تبدأ بعد ${h} س ${x % 60} د` : `تبدأ بعد ${x} د`;
+}
+export function chs(m: Match, raw: Raw) {
+  const seen = new Set<string>();
+  return m.channels.filter(c => { const x = raw.channels[c]; if (!x || seen.has(x[0])) return false; seen.add(x[0]); return true; });
+}
+
+/** هل هذا طرف المباراة هو الفريق المختار؟ المنتخبات تطابق بطولات المنتخبات فقط، والأندية غيرها */
+export function same(p: Pick, side: string, m: Match, raw: Raw, nt: string[]) {
+  const T = raw.teams[side];
+  if (p.i.startsWith('nt:') !== nt.includes(m.league)) return false;
+  return p.i === side || p.k.includes(side) || T.k.some(k => p.k.includes(k));
+}
+export const mine = (picks: Pick[], m: Match, raw: Raw, nt: string[]) => picks.filter(p => same(p, m.home, m, raw, nt) || same(p, m.away, m, raw, nt));
+
+/** أقرب مباراة لفريقك (أو الجارية)، وإلا أقرب مباراة بتنلعب، وإلا أكبر مباراة في اليوم */
+export function best(d: Day, picks: Pick[], nt: string[], now = Date.now()): { m?: Match; my: boolean } {
+  const S = (m: Match) => st(m, d.raw.built, now);
+  const own = picks.length ? d.ord.filter(m => mine(picks, m, d.raw, nt).length) : [];
+  const my = own.find(m => S(m) === 'live') ?? own.find(m => S(m) === 'up');
+  if (my) return { m: my, my: true };
+  const up = d.ord.find(m => S(m) === 'up');
+  return { m: up ?? [...d.M].sort((a, z) => z.power - a.power || a.t - z.t)[0], my: false };
+}
+
+/** القنوات كعائلات: أبوظبي الرياضية 1 و2 = قناة وحدة في «قنواتي» */
+const FAM: Record<string, string> = { adsp: 'أبوظبي الرياضية', dxbs: 'دبي الرياضية', bein: 'beIN SPORTS', thm: 'ثمانية', shd: 'شاهد', mbca: 'MBC Action', ons: 'ON Sport', kas: 'الكأس' };
+export const famOf = (x: Channel) => (x[1] && FAM[x[1]] ? x[1] : x[0]);
+export function families(raw: Raw) {
+  const out: { id: string; n: string; logo: string | 0; dark: number }[] = [];
+  const add = (id: string, n: string, logo: string | 0, dark: number) => { if (!out.some(o => o.id === id)) out.push({ id, n, logo, dark }); };
+  const all = Object.entries(raw.channels).filter(([k]) => k !== 'na').map(([, v]) => v);
+  Object.keys(FAM).forEach(f => { const x = all.find(v => v[1] === f); if (x) add(f, FAM[f], f, x[2]); });
+  all.forEach(x => add(famOf(x), x[0], x[1], x[2]));
+  return out;
+}
+export const onMine = (m: Match, raw: Raw, fams: string[]) => m.channels.some(c => raw.channels[c] && fams.includes(famOf(raw.channels[c])));
+
+/** مجموعات الجدول: الوقت ثم البطولة */
+export function groups(ord: Match[]) {
+  const by = new Map<number, Map<string, Match[]>>();
+  ord.forEach(m => { const g = by.get(m.t) ?? new Map<string, Match[]>(); by.set(m.t, g); g.set(m.league, [...(g.get(m.league) ?? []), m]); });
+  return [...by].map(([t, g]) => ({ t, n: [...g.values()].flat().length, c: [...g.values()][0][0].c, live: [...g.values()].flat(), L: [...g].map(([id, x]) => ({ id, x })) }));
+}
+export const common = (x: Match[]) => x[0].channels.filter(c => x.every(m => m.channels.includes(c)));
+
+const norm = (s: string) => s.toLowerCase().replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').trim();
+/** البحث في كل القوائم: اللي يبدأ اسمه بالكلمة أول */
+export function search(f: TeamsFile, q: string): (Pick & { l: string })[] {
+  const x = norm(q);
+  if (!x) return [];
+  const all = [...f.sections.flatMap(s => s.lists.flatMap(l => l.c.map(c => ({ ...c, l: s.id === 'nt' ? 'منتخب' : l.s })))), ...f.extra.map(e => ({ ...e, l: e.l ?? '' }))];
+  const bare = (n: string) => norm(n).replace(/^ال/, '');
+  return all.map(t => { const n = norm(t.n), b = bare(t.n), y = x.replace(/^ال/, '') || x; return { t, r: n === x ? 0 : n.startsWith(x) || b.startsWith(y) ? 1 : n.includes(x) ? 2 : 9 }; })
+    .filter(o => o.r < 9).sort((a, z) => a.r - z.r).map(o => o.t).slice(0, 40);
+}
