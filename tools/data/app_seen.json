@@ -1567,6 +1567,20 @@
 "n": "إتحاد أمل تيزنيت",
 "p": 0
 },
+"fs:Annaba|algeria": {
+"c": "#FE0101",
+"cc": "algeria",
+"g": "wk8abe777f.png",
+"in": 1,
+"k": [
+"annaba@algeria",
+"fs:Annaba",
+"اتحاد عنابه@algeria"
+],
+"l": "الرابطة الجزائرية الثانية",
+"n": "اتحاد عنابة",
+"p": 1
+},
 "fs:Arouca|portugal": {
 "c": "#F2C604",
 "cc": "portugal",
@@ -1920,6 +1934,20 @@
 "n": "ضمك",
 "p": 0
 },
+"fs:Dayrout|egypt": {
+"c": null,
+"cc": "egypt",
+"g": "cm20475v1.png",
+"in": 1,
+"k": [
+"dayrout@egypt",
+"fs:Dayrout",
+"ديروط@egypt"
+],
+"l": "دوري الدرجة الثانية المصري",
+"n": "ديروط",
+"p": 1
+},
 "fs:Dhofar|oman": {
 "c": null,
 "cc": "oman",
@@ -2014,6 +2042,20 @@
 ],
 "l": "دوري المؤتمر الأوروبي",
 "n": "إغناتيا",
+"p": 1
+},
+"fs:El Bayadh|algeria": {
+"c": "#002D78",
+"cc": "algeria",
+"g": "cm17015v1.png",
+"in": 1,
+"k": [
+"el bayadh@algeria",
+"fs:El Bayadh",
+"مولوديه البيض@algeria"
+],
+"l": "الرابطة الجزائرية الثانية",
+"n": "مولودية البيض",
 "p": 1
 },
 "fs:El Biar|algeria": {
@@ -2636,6 +2678,20 @@
 "l": "الرابطة الجزائرية المحترفة الأولى",
 "n": "مولودية الجزائر",
 "p": 0
+},
+"fs:MSP Batna|algeria": {
+"c": null,
+"cc": "algeria",
+"g": "cm11090v4.png",
+"in": 1,
+"k": [
+"fs:MSP Batna",
+"msp batna@algeria",
+"مولوديه باتنه@algeria"
+],
+"l": "الرابطة الجزائرية الثانية",
+"n": "مولودية باتنة",
+"p": 1
 },
 "fs:Maghreb Fez (Mar)|morocco": {
 "c": "#FBFA01",
@@ -3391,6 +3447,20 @@
 "l": "الرابطة الجزائرية المحترفة الأولى",
 "n": "اتحاد العاصمة",
 "p": 0
+},
+"fs:USM Blida|algeria": {
+"c": "#199845",
+"cc": "algeria",
+"g": "cm8214v1.png",
+"in": 1,
+"k": [
+"fs:USM Blida",
+"usm blida@algeria",
+"اتحاد البليده@algeria"
+],
+"l": "الرابطة الجزائرية الثانية",
+"n": "اتحاد البليدة",
+"p": 1
 },
 "fs:Union Touarga|morocco": {
 "c": null,
