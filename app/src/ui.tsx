@@ -3,7 +3,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import React, { createContext, ReactNode, useContext, useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Modal, Platform, Pressable, ScrollView, StyleProp, StyleSheet, Text, TextStyle, useWindowDimensions, View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, Ellipse, Path, Rect } from 'react-native-svg';
+import Svg, { Circle, Ellipse, Path, Rect, SvgProps } from 'react-native-svg';
 import { BASE, C, CRESTS } from './config';
 import { Channel, chs, Fit, Match, Raw, State, Team } from './model';
 
@@ -175,6 +175,10 @@ export const Seg = <V extends string | number>({ v, set, opts }: { v: V; set: (v
     <Pressable key={k} onPress={() => set(k)} accessibilityRole="button" accessibilityState={{ selected: v === k }} style={[u.seg, v === k && { backgroundColor: C.em }]}><T s={13} w={600} c={v === k ? '#fff' : C.soft} mid n={1}>{l}</T></Pressable>
   ))}</View>
 );
+
+/** رسم يغطي كل خلفية العنصر. على الآيفون نسبة 100% لعنصر absolute تنحسب بدون الـ padding، فالرسم لازم يكون داخل View يغطي العنصر.
+ *  وكسور التدرجات لازم تبدأ بصفر (0.5 مب .5)، وإلا يقراها react-native-svg صفر على الجهاز. */
+export const Fill = (p: SvgProps) => <View pointerEvents="none" style={StyleSheet.absoluteFill}><Svg {...p} width="100%" height="100%" /></View>;
 
 /** صفحة داخلية: رأس أزرق وورقة فاتحة */
 export function Page({ title, sub, back, children, foot, bottom = 0 }: { title: string; sub: string; back?: () => void; children: ReactNode; foot?: ReactNode; bottom?: number }) {

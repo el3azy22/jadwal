@@ -7,7 +7,7 @@ import { useApp } from './app-context';
 import { C } from './config';
 import { best, common, Day, groups, Match, mine, onMine, shown, st, word } from './model';
 import { ap, Clock, cnt, DAYS, dO, hm, loc, longDay, per, shift, tzName } from './time';
-import { Btn, Chips, Icon, LeagueTag, Moved, Name, Score, START, Status, T, TeamCrest, u } from './ui';
+import { Btn, Chips, Fill, Icon, LeagueTag, Moved, Name, Score, START, Status, T, TeamCrest, u } from './ui';
 import { Watch } from './Watch';
 
 type Props = { cur: string; today: string; setCur: (d: string) => void; state: 'load' | 'ok' | 'none' | 'err'; off: boolean; refresh: () => Promise<void>; bottom: number };
@@ -65,8 +65,8 @@ export function LeagueCard({ d, x }: { d: Day; x: Match[] }) {
 
 const Mini = ({ c }: { c: Clock }) => (
   <Svg width={40} height={40} viewBox="0 0 48 48">
-    <Defs><SLG id="pl" x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor="#fff" /><Stop offset=".45" stopColor="#A9B6BD" /><Stop offset=".7" stopColor="#F4F7F9" /><Stop offset="1" stopColor="#8D9BA3" /></SLG>
-      <RadialGradient id="dl" cx=".35" cy=".3" r=".9"><Stop offset="0" stopColor="#D3F0FB" /><Stop offset="1" stopColor="#5CA5C4" /></RadialGradient></Defs>
+    <Defs><SLG id="pl" x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor="#fff" /><Stop offset="0.45" stopColor="#A9B6BD" /><Stop offset="0.7" stopColor="#F4F7F9" /><Stop offset="1" stopColor="#8D9BA3" /></SLG>
+      <RadialGradient id="dl" cx="0.35" cy="0.3" r="0.9"><Stop offset="0" stopColor="#D3F0FB" /><Stop offset="1" stopColor="#5CA5C4" /></RadialGradient></Defs>
     <Circle cx="24" cy="24" r="23" fill="url(#pl)" /><Circle cx="24" cy="24" r="19" fill="url(#dl)" />
     <Path d="M24 8v3M24 37v3M8 24h3M37 24h3" stroke="#0D4A66" strokeWidth={1.6} strokeLinecap="round" />
     <G transform={`rotate(${c.h * 30 + c.m / 2} 24 24)`}><Path d="M24 25V16" stroke="#08293A" strokeWidth={3} strokeLinecap="round" /></G>
@@ -81,10 +81,10 @@ function TopCard({ m, d, w }: { m: Match; d: Day; w: number }) {
   const col = (t: typeof A) => <View style={{ flex: 1, alignItems: 'center', gap: 7, minWidth: 0 }}><TeamCrest t={t} s={52} /><Name s={14} w={700}>{t.ar}</Name></View>;
   return (
     <Pressable onPress={() => sheet({ k: 'match', id: m.id })} accessibilityRole="button" style={[st_.top, { width: w }]}>
-      <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <Fill viewBox="0 0 100 100" preserveAspectRatio="none">
         <Defs>{[[A, 96, 'h'], [B, 4, 'a']].map(([t, x, k]) => <RadialGradient key={k as string} id={id + k} gradientUnits="userSpaceOnUse" cx={0} cy={0} r={1} gradientTransform={`translate(${x} 46) scale(58 78)`}><Stop offset="0" stopColor={hue((t as typeof A).color)} stopOpacity={0.62} /><Stop offset="1" stopColor={hue((t as typeof A).color)} stopOpacity={0} /></RadialGradient>)}</Defs>
         <Rect width={100} height={100} fill={`url(#${id}h)`} /><Rect width={100} height={100} fill={`url(#${id}a)`} />
-      </Svg>
+      </Fill>
       <LeagueTag raw={d.raw} id={m.league} mid />
       <View style={{ flexDirection: 'row', alignSelf: 'stretch' }}>
         {col(A)}
@@ -128,13 +128,13 @@ export function Home({ cur, today, setCur, state, off, refresh, bottom }: Props)
   );
   const hero = (
     <View style={{ paddingTop: top + 12, paddingHorizontal: 16, paddingBottom: 54, minHeight: d ? undefined : height - bottom }}>
-      <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
+      <Fill>
         <Defs>
-          <SLG id="hb" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#226E92" /><Stop offset=".48" stopColor="#26769A" /><Stop offset=".8" stopColor="#185672" /><Stop offset="1" stopColor="#104560" /></SLG>
-          <RadialGradient id="hg" gradientUnits="userSpaceOnUse" cx={0} cy={0} r={1} gradientTransform={`translate(${width / 2} ${top + 390}) scale(${width * 0.9} 300)`}><Stop offset="0" stopColor="#B9E4F4" /><Stop offset=".5" stopColor="#7DBFDB" /><Stop offset="1" stopColor="#7DBFDB" stopOpacity={0} /></RadialGradient>
+          <SLG id="hb" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#226E92" /><Stop offset="0.48" stopColor="#26769A" /><Stop offset="0.8" stopColor="#185672" /><Stop offset="1" stopColor="#104560" /></SLG>
+          <RadialGradient id="hg" gradientUnits="userSpaceOnUse" cx={0} cy={0} r={1} gradientTransform={`translate(${width / 2} ${top + 390}) scale(${width * 0.9} 300)`}><Stop offset="0" stopColor="#B9E4F4" /><Stop offset="0.5" stopColor="#7DBFDB" /><Stop offset="1" stopColor="#7DBFDB" stopOpacity={0} /></RadialGradient>
         </Defs>
         <Rect width="100%" height="100%" fill="url(#hb)" /><Rect width="100%" height="100%" fill="url(#hg)" />
-      </Svg>
+      </Fill>
       <View style={st_.hw}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
           <View style={{ flexShrink: 1 }}>

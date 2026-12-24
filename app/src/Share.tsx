@@ -2,12 +2,12 @@ import { Image } from 'expo-image';
 import * as Sharing from 'expo-sharing';
 import React, { ComponentRef, useRef, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import Svg, { Defs, LinearGradient as SLG, RadialGradient, Rect, Stop } from 'react-native-svg';
+import { Defs, LinearGradient as SLG, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { captureRef } from 'react-native-view-shot';
 import { useApp } from './app-context';
 import { chs, Day, Match, shown, st, word } from './model';
 import { hm, longDay, per, tzName } from './time';
-import { Btn, Chips, Name, Score, T, TeamCrest } from './ui';
+import { Btn, Chips, Fill, Name, Score, T, TeamCrest } from './ui';
 
 /** بطاقة 9:16 للستوري والواتساب */
 export function ShareCard({ m, d, w }: { m: Match; d: Day; w: number }) {
@@ -15,10 +15,10 @@ export function ShareCard({ m, d, w }: { m: Match; d: Day; w: number }) {
   const side = (t: string) => <View style={{ flex: 1, minWidth: 0, alignItems: 'center', gap: 12 * k }}><TeamCrest t={T_[t]} s={104 * k} /><Name s={21 * k} w={700} c="#fff">{T_[t].ar}</Name></View>;
   return (
     <View style={{ width: w, height: (w * 16) / 9, alignItems: 'center', overflow: 'hidden', paddingHorizontal: 26 * k, paddingTop: 72 * k, backgroundColor: '#185672' }}>
-      <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" viewBox="0 0 360 640"><Defs>
-        <SLG id="sb" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#226E92" /><Stop offset=".5" stopColor="#26769A" /><Stop offset="1" stopColor="#0B3A50" /></SLG>
+      <Fill viewBox="0 0 360 640"><Defs>
+        <SLG id="sb" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#226E92" /><Stop offset="0.5" stopColor="#26769A" /><Stop offset="1" stopColor="#0B3A50" /></SLG>
         <RadialGradient id="sg" gradientUnits="userSpaceOnUse" cx={0} cy={0} r={1} gradientTransform="translate(180 270) scale(300 260)"><Stop offset="0" stopColor="#8FCCE4" stopOpacity={0.85} /><Stop offset="1" stopColor="#7DBFDB" stopOpacity={0} /></RadialGradient>
-      </Defs><Rect width={360} height={640} fill="url(#sb)" /><Rect width={360} height={640} fill="url(#sg)" /></Svg>
+      </Defs><Rect width={360} height={640} fill="url(#sb)" /><Rect width={360} height={640} fill="url(#sg)" /></Fill>
       <T s={15 * k} c="#DDF0F8" mid>{longDay(m.c.d)}</T><T s={21 * k} w={700} c="#fff" mid fit style={{ alignSelf: 'stretch' }}>{d.raw.leagues[m.league].ar}</T>
       <View style={{ flexDirection: 'row', gap: 14 * k, marginTop: 46 * k, marginBottom: 30 * k }}>{side(m.home)}{side(m.away)}</View>
       {sh ? <Score v={m.score!} s={64 * k} c="#fff" /> : <T num s={64 * k} c="#fff" lh={76 * k} mid>{hm(m.c)}</T>}
