@@ -3,7 +3,7 @@
 // secret variables EXPO_ASC_API_KEY_PATH (file) and EXPO_ASC_ISSUER_ID, which it then saves as credentials.
 // EAS CLI only offers this through interactive prompts, and this project has no developer computer.
 // The key is read in memory only: nothing secret is printed or written to disk.
-// Usage: node scripts/ios-credentials.js <path to an installed eas-cli>
+// Usage: node scripts/ios-credentials.js <path to an installed eas-cli> [ids]
 const fs = require("fs");
 const path = require("path");
 
@@ -68,6 +68,18 @@ CredentialsContext.prototype.bestEffortAppStoreAuthenticateAsync = async functio
   await this.appStore.ensureAuthenticatedAsync({
     mode: AuthenticationMode.API_KEY, ascApiKey: found.ascApiKey, teamId, teamName: found.teamName, teamType: AppleTeamType.INDIVIDUAL,
   });
+  if (process.argv[3] === "ids") {
+    // Only register the app and the widget with their App Groups capability. Apple's API can't create or link
+    // the group itself: that is done once by hand on developer.apple.com, before the profiles are made.
+    const { ensureBundleIdExistsWithNameAsync } = load("credentials/ios/appstore/ensureAppExists.js");
+    const widget = exp.extra.eas.build.experimental.ios.appExtensions[0];
+    const ids = [["Jadwal", identifier, exp.ios.entitlements], ["Jadwal Widget", widget.bundleIdentifier, widget.entitlements]];
+    for (const [name, bundleIdentifier, entitlements] of ids) {
+      await ensureBundleIdExistsWithNameAsync(this.appStore.authCtx, { name, bundleIdentifier }, { entitlements });
+    }
+    console.log("IDS_READY");
+    process.exit(0);
+  }
 };
 
 require(require.resolve("@oclif/core", { paths: [cli] }))

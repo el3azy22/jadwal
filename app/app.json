@@ -90,6 +90,12 @@
           "bundleIdentifier": "ae.el3azy.jadwal.widget"
         }
       ]
-    ]
+    ],
+    "owner": "el3azy22",
+    "extra": {
+      "eas": {
+        "projectId": "f3d80755-20c5-4cc7-84bc-3467bd71f3f3"
+      }
+    }
   }
 }
