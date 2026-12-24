@@ -1,0 +1,12 @@
+name: iOS status at Apple
+on:
+  workflow_dispatch: {}
+jobs:
+  status:
+    name: Read the app and build status
+    environment: production
+    env:
+      EXPO_ASC_KEY_ID: 743K9AZHY5 # the key's public ID, not a secret
+    steps:
+      - uses: eas/checkout
+      - run: node scripts/ios-status.js
