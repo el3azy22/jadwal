@@ -5,12 +5,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, G, Line, LinearGradient as SLG, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { useApp } from './app-context';
 import { C } from './config';
-import { best, common, Day, groups, Match, mine, onMine, shown, st, word } from './model';
+import { best, common, Day, groups, Match, mine, onMine, over, shown, st, word } from './model';
 import { ap, Clock, cnt, DAYS, dO, hm, loc, longDay, per, shift, tzName } from './time';
 import { Btn, Chips, Fill, Icon, LeagueTag, Moved, Name, Score, START, Status, T, TeamCrest, u } from './ui';
 import { Watch } from './Watch';
 
-type Props = { cur: string; today: string; setCur: (d: string) => void; state: 'load' | 'ok' | 'none' | 'err'; off: boolean; refresh: () => Promise<void>; bottom: number };
+type Props = { cur: string; today: string; /** عقب نص الليل ومباريات السهرة بعدها ما خلصت */ night: boolean; setCur: (d: string) => void; state: 'load' | 'ok' | 'none' | 'err'; off: boolean; refresh: () => Promise<void>; bottom: number };
 
 export const moved = (m: Match, s: string, full?: boolean) => (m.mv != null && s === 'up' ? (full ? 'تغيّر الموعد، كان ' + hm(loc(m.t + (m.mv - m.mins) * 6e4)) : 'تغيّر الموعد') : '');
 
@@ -98,13 +98,18 @@ function TopCard({ m, d, w }: { m: Match; d: Day; w: number }) {
   );
 }
 
-export function Home({ cur, today, setCur, state, off, refresh, bottom }: Props) {
-  const { S, set, day: d, nt, now, sheet, page } = useApp();
+export function Home({ cur, today, night, setCur, state, off, refresh, bottom }: Props) {
+  const { S, set, day: d, days, nt, now, sheet, page } = useApp();
   const { width, height } = useWindowDimensions(), { top } = useSafeAreaInsets();
   const w = Math.min(width * 0.8, 320), [sel, setSel] = useState<string | null>(null), [pull, setPull] = useState(false);
   const auto = useMemo(() => (d ? best(d, S.teams, nt, now) : { my: false, m: undefined }), [d, S.teams, nt, now]);
   useEffect(() => setSel(null), [cur]);
-  const m = d?.M.find(x => x.id === sel) ?? auto.m;
+  // خلصت مباريات اليوم: الساعة تعرض أول مباراة ياية من جدول الغد، والمباريات المنتهية باقية بالأسهم
+  const next = useMemo(() => {
+    const n = d && cur === today && over(d, now) ? days.find(x => x.raw.date === shift(cur, 1)) : undefined, b = n && best(n, S.teams, nt, now);
+    return n && b?.m && st(b.m, n.raw.built, now) === 'up' ? { d: n, m: b.m, my: b.my } : null;
+  }, [d, days, cur, today, S.teams, nt, now]);
+  const ring = d ? (next ? [...d.ord, next.m] : d.ord) : [], m = ring.find(x => x.id === sel) ?? next?.m ?? auto.m, md = next && m === next.m ? next.d : d;
   const list = useRef<ScrollViewInstance>(null), pos = useRef<Record<number, number>>({}), listY = useRef(0);
   const G_ = useMemo(() => (d ? groups(S.onlyMine && S.chans.length ? d.ord.filter(x => onMine(x, d.raw, S.chans)) : d.ord) : []), [d, S.onlyMine, S.chans]);
   const first = G_[0]?.t ?? 0, [at, setAt] = useState(first), [stuck, setStuck] = useState(false), nShown = G_.reduce((a, g) => a + g.n, 0);
@@ -118,11 +123,12 @@ export function Home({ cur, today, setCur, state, off, refresh, bottom }: Props)
     if (on !== stuck) setStuck(on);
   };
   const go = (t: number) => list.current?.scrollTo({ y: (pos.current[t] ?? 0) + listY.current - RAIL + 4, animated: true });
-  const step = (n: number) => { if (!d || !m) return; const i = d.ord.indexOf(m); setSel(d.ord[(i + n + d.ord.length) % d.ord.length].id); };
-  const s = d && m ? st(m, d.raw.built, now) : 'up';
+  const step = (n: number) => { if (!d || !m) return; const i = ring.indexOf(m); setSel(ring[(i + n + ring.length) % ring.length].id); };
+  const s = md && m ? st(m, md.raw.built, now) : 'up';
   const mineToday = useMemo(() => (d ? d.ord.filter(x => mine(S.teams, x, d.raw, nt).length) : []), [d, S.teams, nt]);
   const tops = useMemo(() => (d ? [...d.M].sort((a, b) => b.power - a.power || a.t - b.t).slice(0, 3) : []), [d]);
-  const dayName = cur < today ? 'أمس' : cur > today ? 'الغد' : 'اليوم', dd = dO(cur), cardW = Math.min(width * 0.74, 290);
+  const tabs = night ? ['أول أمس', 'الليلة', 'اليوم'] : ['أمس', 'اليوم', 'غداً'], tab = tabs[cur < today ? 0 : cur > today ? 2 : 1], dayName = tab === 'غداً' ? 'الغد' : tab, dd = dO(cur), cardW = Math.min(width * 0.74, 290);
+  const nd = loc(now).d, tag = next && m === next.m ? `${next.my ? 'مباراة فريقك القادمة' : 'المباراة القادمة'} · ${m.c.d === nd ? 'اليوم ' : m.c.d === shift(nd, 1) ? 'غداً ' : ''}${DAYS[dO(m.c.d).getUTCDay()]}` : auto.my && auto.m === m && cur === today ? `مباراة فريقك ${tab}` : '';
   const strip = (x: Match[]) => (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -16 }} contentContainerStyle={{ gap: 10, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 22 }} snapToInterval={cardW + 10} decelerationRate="fast">{x.map(z => <TopCard key={z.id} m={z} d={d!} w={x.length === 1 ? Math.min(width - 32, 640) : cardW} />)}</ScrollView>
   );
@@ -139,7 +145,7 @@ export function Home({ cur, today, setCur, state, off, refresh, bottom }: Props)
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
           <View style={{ flexShrink: 1 }}>
             <T s={Math.max(22, Math.min(25, width * 0.06))} w={700} c="#fff" lh={34}>جدول المباريات</T>
-            <T s={13} c={C.sky} lh={21}>{`${longDay(cur)} ${dd.getUTCFullYear()}${d?.M.length ? ' · ' + cnt(d.M.length) : ''}`}</T>
+            <T s={13} c={C.sky} lh={21}>{`${night && cur === today ? 'سهرة ' : ''}${longDay(cur)} ${dd.getUTCFullYear()}${d?.M.length ? ' · ' + cnt(d.M.length) : ''}`}</T>
             <Pressable onPress={() => sheet({ k: 'device' })} hitSlop={6} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 28 }}><Icon n="clock" s={15} c={C.sky} /><T s={12.5} c={C.sky}>المواعيد <T s={12.5} c={C.sky} style={{ textDecorationLine: 'underline', textDecorationColor: '#ffffff70' }}>{tzName()}</T></T></Pressable>
           </View>
           <Pressable onPress={() => sheet({ k: 'device' })} accessibilityRole="button" accessibilityLabel="جهاز المشاهدة والتوقيت" style={st_.dev}><Icon n="tv" s={19} c="#fff" /></Pressable>
@@ -150,26 +156,26 @@ export function Home({ cur, today, setCur, state, off, refresh, bottom }: Props)
             return (
               <Pressable key={n} onPress={() => setCur(x)} accessibilityRole="tab" accessibilityState={{ selected: on }} style={{ flex: 1, minHeight: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9 }}>
                 <T num s={on ? 23 : 19} c={on ? '#fff' : '#E1F1F8'}>{o.getUTCDate()}</T>
-                <View><T s={12} w={on ? 700 : 600} c={on ? '#fff' : '#E1F1F8'} lh={16}>{['أمس', 'اليوم', 'غداً'][n + 1]}</T><T s={12} c={on ? '#fff' : '#E1F1F8'} lh={16}>{DAYS[o.getUTCDay()]}</T></View>
+                <View><T s={12} w={on ? 700 : 600} c={on ? '#fff' : '#E1F1F8'} lh={16}>{tabs[n + 1]}</T><T s={12} c={on ? '#fff' : '#E1F1F8'} lh={16}>{DAYS[o.getUTCDay()]}</T></View>
                 {on && <View style={{ position: 'absolute', bottom: -1, start: '12%', end: '12%', height: 3, borderRadius: 3, backgroundColor: '#fff' }} />}
               </Pressable>
             );
           })}
         </View>
-        {d && m ? (
+        {d && m && md ? (
           <>
-            <Watch d={d} m={m} w={w} now={now} step={step} onHub={() => sheet({ k: 'match', id: m.id })}
+            <Watch d={d} md={md} m={m} w={w} now={now} step={step} onHub={() => sheet({ k: 'match', id: m.id })}
               onHour={h => { const g = d.H[h]; if (!g.includes(m)) setSel(g[0].id); if (g.length > 1) sheet({ k: 'hour', h }); else if (g.includes(m)) sheet({ k: 'match', id: m.id }); }} />
             <View style={st_.cap}>
               <LinearGradient colors={['#175673b0', '#0e4560c0']} style={[StyleSheet.absoluteFill, { borderRadius: 22 }]} />
               <Pressable onPress={() => step(-1)} accessibilityRole="button" accessibilityLabel="المباراة السابقة" style={st_.nav}><Icon n="right" s={19} c="#fff" w={2.5} /></Pressable>
-              <Pressable onPress={() => sheet({ k: 'match', id: m.id })} accessibilityRole="button" accessibilityLabel={`تفاصيل المباراة: ${d.raw.teams[m.home].ar} × ${d.raw.teams[m.away].ar}`} style={({ pressed }) => ({ flex: 1, minWidth: 0, alignItems: 'center', opacity: pressed ? 0.75 : 1 })}>
-                {auto.my && auto.m === m && cur === today && <View style={{ backgroundColor: '#fff', borderRadius: 99, paddingHorizontal: 11, marginBottom: 7 }}><T s={12} w={700} c={C.em} lh={21}>مباراة فريقك اليوم</T></View>}
-                <LeagueTag raw={d.raw} id={m.league} c="#fff" mid />
-                <T s={18} w={700} c="#fff" mid fit style={{ marginTop: 4, marginBottom: 7, alignSelf: 'stretch' }}>{d.raw.teams[m.home].ar}<T s={18} w={500} c={C.ice}>{'  ×  '}</T>{d.raw.teams[m.away].ar}</T>
+              <Pressable onPress={() => sheet({ k: 'match', id: m.id })} accessibilityRole="button" accessibilityLabel={`تفاصيل المباراة: ${md.raw.teams[m.home].ar} × ${md.raw.teams[m.away].ar}`} style={({ pressed }) => ({ flex: 1, minWidth: 0, alignItems: 'center', opacity: pressed ? 0.75 : 1 })}>
+                {!!tag && <View style={{ backgroundColor: '#fff', borderRadius: 99, paddingHorizontal: 11, marginBottom: 7 }}><T s={12} w={700} c={C.em} lh={21}>{tag}</T></View>}
+                <LeagueTag raw={md.raw} id={m.league} c="#fff" mid />
+                <T s={18} w={700} c="#fff" mid fit style={{ marginTop: 4, marginBottom: 7, alignSelf: 'stretch' }}>{md.raw.teams[m.home].ar}<T s={18} w={500} c={C.ice}>{'  ×  '}</T>{md.raw.teams[m.away].ar}</T>
                 {m.pens && s === 'ft' ? <View style={{ marginBottom: 8 }}><Pens p={m.pens} c="#fff" /></View> : null}
                 {moved(m, s, true) ? <View style={{ marginBottom: 8 }}><Moved label={moved(m, s, true)} /></View> : null}
-                <Chips m={m} raw={d.raw} mid dim="#ffffffc0" />
+                <Chips m={m} raw={md.raw} mid dim="#ffffffc0" />
                 <View style={st_.more}><Icon n="pin" s={17} w={2} /><T s={13.5} w={700} c={C.em} lh={20}>تفاصيل المباراة</T><Icon n="left" s={14} w={2.8} /></View>
               </Pressable>
               <Pressable onPress={() => step(1)} accessibilityRole="button" accessibilityLabel="المباراة التالية" style={st_.nav}><Icon n="left" s={19} c="#fff" w={2.5} /></Pressable>
@@ -210,7 +216,7 @@ export function Home({ cur, today, setCur, state, off, refresh, bottom }: Props)
         <View style={{ paddingHorizontal: 16 }} onLayout={e => { listY.current = e.nativeEvent.layout.y; }}>
           <View style={[u.wide, { paddingStart: 20 }]}>
             <View style={{ position: 'absolute', start: 0, top: 34, bottom: 30, width: 9 }}><Svg width={9} height="100%"><Line x1={4.5} y1={0} x2={4.5} y2={20000} stroke="#6F97A9" strokeWidth={9} strokeDasharray="1 8" /></Svg></View>
-            {!G_.length && <View style={{ paddingVertical: 40 }}><T s={15} mid c={C.soft}>{`لا توجد مباريات على قنواتك ${dayName === 'الغد' ? 'غداً' : dayName}.`}</T></View>}
+            {!G_.length && <View style={{ paddingVertical: 40 }}><T s={15} mid c={C.soft}>{`لا توجد مباريات على قنواتك ${tab}.`}</T></View>}
             {G_.map(g => (
               <View key={g.t} style={{ paddingTop: 18 }} onLayout={e => { pos.current[g.t] = e.nativeEvent.layout.y; }}>
                 <View style={{ position: 'absolute', start: -20, top: 29, width: 15, height: 4, borderRadius: 2, backgroundColor: '#0F4660', boxShadow: `0 0 0 4px ${C.paper}` }} />

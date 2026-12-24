@@ -43,8 +43,10 @@ export const word = (m: Match, s: State) => (s === 'ft' ? (m.pens ? 'بركلا�
 export const shown = (m: Match, s: State) => (s === 'ft' || s === 'live') && !!m.score;
 export function until(m: Match, now = Date.now()) {
   const x = Math.ceil((m.t - now) / 6e4), h = Math.floor(x / 60);
-  return x >= 1440 ? '' : h ? `تبدأ بعد ${h} س ${x % 60} د` : `تبدأ بعد ${x} د`;
+  return x >= 1440 ? '' : h ? `باقي ${h} س${x % 60 ? ` ${x % 60} د` : ''}` : `باقي ${x} د`;
 }
+/** خلصت كل مباريات اليوم؟ اللي تتأخر نتيجتها أكثر من 4 ساعات ما نترياها */
+export const over = (d: Day, now = Date.now()) => d.M.every(m => { const s = st(m, d.raw.built, now); return s === 'ft' || s === 'pst' || (s === 'wait' && now - m.t > 4 * 36e5); });
 export function chs(m: Match, raw: Raw) {
   const seen = new Set<string>();
   return m.channels.filter(c => { const x = raw.channels[c]; if (!x || seen.has(x[0])) return false; seen.add(x[0]); return true; });
@@ -64,8 +66,22 @@ export function best(d: Day, picks: Pick[], nt: string[], now = Date.now()): { m
   const own = picks.length ? d.ord.filter(m => mine(picks, m, d.raw, nt).length) : [];
   const my = own.find(m => S(m) === 'live') ?? own.find(m => S(m) === 'up');
   if (my) return { m: my, my: true };
-  const up = d.ord.find(m => S(m) === 'up');
+  const up = d.ord.find(m => S(m) === 'up') ?? d.ord.find(m => S(m) === 'live');
   return { m: up ?? [...d.M].sort((a, z) => z.power - a.power || a.t - z.t)[0], my: false };
+}
+
+/** وين تنشاف المباراة عند صاحب الجهاز. نقول المتوفر المؤكد من بياناتنا بس: رقم القناة على الجهاز، أو قنوات beIN على جهازها، أو تطبيق القناة. وغير جذي ما نقول شي */
+export function where(m: Match, raw: Raw, prov: string): { ok: boolean; t: string } | null {
+  const L = chs(m, raw).filter(c => c !== 'na').map(c => raw.channels[c]), P = raw.providers[prov];
+  if (!P || !L.length) return null;
+  const has = prov === 'app' ? [] : L.filter(x => x[3][prov] || (prov === 'bein' && x[1] === 'bein'));
+  if (has.length && has.length < L.length) return { ok: true, t: `${has.map(x => x[0]).join(' و')} متوفرة على جهازك` };
+  if (has.length) {
+    const t = L.length === 1 ? 'القناة متوفرة' : L.length === 2 ? 'القناتان متوفرتان' : 'القنوات متوفرة';
+    return { ok: true, t: `${t} على ${P[0]}` };
+  }
+  const apps = [...new Set(L.filter(x => x[4] && x[4] !== x[0]).map(x => x[4] as string))];
+  return apps.length ? { ok: prov === 'app', t: `${apps.length > 1 ? 'المشاهدة عبر تطبيقات' : 'المشاهدة عبر تطبيق'} ${apps.join(' و')}` } : null;
 }
 
 /** القنوات كعائلات: أبوظبي الرياضية 1 و2 = قناة وحدة في «قنواتي» */

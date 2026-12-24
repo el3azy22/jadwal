@@ -14,7 +14,7 @@ import { AppCtx, Ctx, PageState, SheetState } from './src/app-context';
 import { startBackground } from './src/background';
 import { C } from './src/config';
 import { Home } from './src/Home';
-import { Day, load, Match, Raw, st, TeamsFile } from './src/model';
+import { Day, load, Match, over, Raw, st, TeamsFile } from './src/model';
 import * as N from './src/notify';
 import { sync } from './src/refresh';
 import { wants } from './src/reminders';
@@ -22,7 +22,7 @@ import { Channels, Reminders, SettingsScreen } from './src/Screens';
 import { DeviceSheet, HourSheet, MatchSheet, ShareView } from './src/Sheets';
 import { cachedTeams, dropOldDays, fetchDay, fetchTeams, readSettings, refreshPicks, Settings, writeSettings } from './src/store';
 import { TeamsPage } from './src/Teams';
-import { realDay, setZone, shift } from './src/time';
+import { loc, realDay, setZone, shift } from './src/time';
 import { DarkCtx, Dir, FitCtx, Icon, IconName, Sheet, T } from './src/ui';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -56,6 +56,9 @@ function Main({ initial }: { initial: Settings }) {
   // نفس الأيام تنبني من جديد لو تغيّر التوقيت المختار
   const built = useMemo(() => Object.fromEntries(Object.entries(raws).map(([k, v]) => [k, load(v.raw)])) as Record<string, Day>, [raws, S.tz]);
   const day = built[cur] ?? null, days = useMemo(() => [today, shift(today, 1)].map(d => built[d]).filter(Boolean), [built, today]), nt = useMemo(() => teams?.nt ?? [], [teams]);
+  // اليوم في بياناتنا يتبدل 4 فجراً لأن مباريات عقب نص الليل من سهرة اليوم اللي قبله. فعقب نص الليل: «الليلة» لين تخلص المباريات، وبعدها ننتقل لليوم اليديد
+  const late = loc(now).d > today, tmr = shift(today, 1), rolled = late && !!built[tmr]?.M.length && !!built[today] && over(built[today], now), shownDay = rolled ? tmr : today, was = useRef(shownDay);
+  useEffect(() => { const p = was.current; was.current = shownDay; if (p !== shownDay) setCur(c => (c === p ? shownDay : c)); }, [shownDay]);
   useEffect(() => { if (!days.length) return; const id = setTimeout(() => sync(S, days, teams), 400); return () => clearTimeout(id); }, [S, days, teams, perm]);
 
   // النتائج: كل دقيقتين وقت المباريات، وكل 5 دقائق في غير وقتها، وفور الرجوع للتطبيق
@@ -109,7 +112,7 @@ function Main({ initial }: { initial: Settings }) {
       <View style={{ flex: 1, backgroundColor: C.paper }}>
         <StatusBar style="light" />
         {!S.onb ? <TeamsPage first done={doneFirst} /> : page === 'teams' ? <TeamsPage back={() => { setPage(null); if (S.teams.length && perm === 'ask') ask(); }} /> : page === 'chans' ? <Channels back={() => setPage(null)} /> : <>
-          <View style={{ flex: 1, display: tab === 'home' ? 'flex' : 'none' }}><Home cur={cur} today={today} setCur={d => { setCur(d); if (!raws[d]) pull([d], today); }} off={!!raws[cur]?.off} refresh={refresh} bottom={barH} state={day ? (day.M.length ? 'ok' : 'none') : miss[cur] ? 'err' : 'load'} /></View>
+          <View style={{ flex: 1, display: tab === 'home' ? 'flex' : 'none' }}><Home cur={cur} today={shownDay} night={late && !rolled} setCur={d => { setCur(d); if (!raws[d]) pull([d], today); }} off={!!raws[cur]?.off} refresh={refresh} bottom={barH} state={day ? (day.M.length ? 'ok' : 'none') : miss[cur] ? 'err' : 'load'} /></View>
           {tab === 'bell' && <Reminders bottom={barH} perm={perm} ask={ask} />}
           {tab === 'set' && <SettingsScreen bottom={barH} />}
           <View accessibilityRole="tablist" style={{ position: 'absolute', bottom: 0, start: 0, end: 0, height: barH, paddingTop: 6, flexDirection: 'row', backgroundColor: '#F5FAFD', borderTopWidth: 1, borderColor: C.line }}>

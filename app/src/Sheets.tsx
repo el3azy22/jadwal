@@ -4,7 +4,7 @@ import { addToCalendar } from './calendar';
 import { useApp } from './app-context';
 import { C } from './config';
 import { MatchRow, moved, Pens } from './Home';
-import { chs, common, Day, Match, shown, st, word } from './model';
+import { chs, common, Day, Match, shown, st, where, word } from './model';
 import { ShareView } from './Share';
 import { cnt, hm, per, TZ } from './time';
 import { Btn, Card, Chip, H, Icon, LeagueTag, Moved, Chips, Name, Row, Score, Status, T, TeamCrest } from './ui';
@@ -16,7 +16,7 @@ const Back = ({ label, go }: { label: string; go: () => void }) => <Pressable on
 /** تفاصيل المباراة: الملعب، القنوات والمعلقون، التقويم والمشاركة */
 export function MatchSheet({ m, d, hour }: { m: Match; d: Day; hour?: number }) {
   const { S, now, sheet, bell, belled } = useApp(), [note, setNote] = useState('');
-  const s = st(m, d.raw.built, now), sh = shown(m, s), T_ = d.raw.teams, com = m.com ?? {}, P = S.prov ? d.raw.providers[S.prov] : undefined, any = Object.keys(com).length > 0 || !!m.cm?.length, mv = moved(m, s, true);
+  const s = st(m, d.raw.built, now), sh = shown(m, s), T_ = d.raw.teams, com = m.com ?? {}, P = S.prov ? d.raw.providers[S.prov] : undefined, any = Object.keys(com).length > 0 || !!m.cm?.length, mv = moved(m, s, true), at = P ? where(m, d.raw, S.prov!) : null;
   const side = (k: string) => <View style={{ flex: 1, minWidth: 0, alignItems: 'center', gap: 8 }}><TeamCrest t={T_[k]} s={64} /><Name s={16} w={700}>{T_[k].ar}</Name></View>;
   const on = belled(m);
   return (
@@ -41,13 +41,15 @@ export function MatchSheet({ m, d, hour }: { m: Match; d: Day; hour?: number }) 
               <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
                 <Chip x={x} />{com[c] ? <Mic n={com[c]} /> : x[4] === x[0] ? <T s={14} c={C.soft}>مشاهدة عبر التطبيق</T> : any || s === 'ft' ? null : <T s={14} c={C.soft}>لم يُعلن المعلق</T>}
               </View>
-              {!!n && <View style={{ alignItems: 'center', maxWidth: '46%' }}><T s={12} c={C.soft} lh={17} mid>{`رقم القناة على ${P![0]}`}</T><T num s={21} c={C.em}>{n}</T></View>}
+              {!!n && <View style={{ alignItems: 'center', maxWidth: '46%' }}><T s={12} c={C.soft} lh={17} mid>رقم القناة</T><T num s={21} c={C.em}>{n}</T></View>}
             </Row>
           );
         })}
         {m.cm?.length ? <Row><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>{m.cm.map(n => <Mic key={n} n={n} />)}</View></Row> : null}
       </Card>
-      <Pressable onPress={() => sheet({ k: 'device', from: { k: 'match', id: m.id, hour } })} accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center' }}><T s={13.5} w={600} c={C.em} mid>{P ? `جهازك: ${P[0]} · تغيير` : 'اختر جهازك ليظهر رقم القناة عليه'}</T></Pressable>
+      {P && !at ? <View style={{ height: 14 }} /> : <Pressable onPress={() => sheet({ k: 'device', from: { k: 'match', id: m.id, hour } })} accessibilityRole="button" accessibilityLabel={at ? `${at.t}، تغيير الجهاز` : undefined} style={{ minHeight: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7 }}>
+        {at ? <><View style={{ width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: at.ok ? '#1E7F5C' : '#DDEEF6' }}><Icon n={at.ok ? 'check' : 'tv'} s={13} w={at.ok ? 3 : 2} c={at.ok ? '#fff' : C.em} /></View><T s={13.5} w={600} style={{ flexShrink: 1 }}>{at.t}</T><T s={13} w={600} c={C.em} style={{ textDecorationLine: 'underline' }}>تغيير</T></> : <T s={13.5} w={600} c={C.em} mid>اختر جهازك ليظهر رقم القناة عليه</T>}
+      </Pressable>}
       {s === 'up' && <Btn label={on ? 'التنبيه مفعّل · إلغاء' : 'ذكّرني قبل المباراة'} icon="bell" ghost={on} onPress={() => bell(m)} style={{ marginBottom: 10 }} />}
       <View style={{ flexDirection: 'row', gap: 10 }}>
         {s === 'up' && <Btn label="أضف للتقويم" icon="cal" ghost style={{ flex: 1 }} onPress={async () => setNote(await addToCalendar(m, d))} />}
