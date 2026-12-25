@@ -1,6 +1,6 @@
 export const BASE = 'https://el3azy.com/jadwal/';
 export const PRIVACY = BASE + 'privacy.html';
-/** false = دوائر بألوان الأندية وأول حرف، وأسماء القنوات والبطولات مكتوبة. نسخة بديلة لو رفضت أبل الشعارات: نسخة 10 مبنية بها. الصفحة ما تتأثر */
+/** false = دوائر بألوان الأندية وأول حرف، وأسماء القنوات والبطولات مكتوبة. نسخة بديلة لو رفضت أبل الشعارات. الصفحة ما تتأثر */
 export const CRESTS = true;
 export const TASK = 'jadwal-refresh';
 
