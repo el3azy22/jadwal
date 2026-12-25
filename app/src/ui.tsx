@@ -4,7 +4,7 @@ import React, { createContext, ReactNode, useContext, useEffect, useRef, useStat
 import { Animated, Easing, Modal, Platform, Pressable, ScrollView, StyleProp, StyleSheet, Text, TextStyle, useWindowDimensions, View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, Ellipse, Path, RadialGradient, Rect, Stop, SvgProps } from 'react-native-svg';
-import { BASE, C, CRESTS } from './config';
+import { BAR, BASE, C, CRESTS } from './config';
 import { Channel, chs, Fit, Match, Raw, State, Team } from './model';
 
 const web = Platform.OS === 'web';
@@ -65,7 +65,16 @@ export const FitCtx = createContext<Fit>({});
 export const DarkCtx = createContext<string[]>([]);
 const flag = (f: string) => (f === 'GB-ENG' ? '\u{1F3F4}\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}' : [...f].map(x => String.fromCodePoint(0x1f1a5 + x.charCodeAt(0))).join(''));
 const letter = (n: string) => n.replace(/^ال/, '')[0] ?? '';
-const hex = (c?: string) => (/^#[0-9a-f]{6}$/i.test(c ?? '') ? c! : '#0B6A57');
+const hex = (c?: string) => (/^#[0-9a-f]{6}$/i.test(c ?? '') ? c! : C.em);
+/** لون الفريق بنفس الدرجة لكل الفرق: الصبغة من شعاره، والقوة والغمق موحدة، عشان ما يصرخ لون جنب لون. وبدون لون أو أبيض وأسود: رمادي مزرق */
+export function tone(c?: string) {
+  if (!/^#[0-9a-f]{6}$/i.test(c ?? '')) return '#5B7583';
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(c!.slice(i, i + 2), 16) / 255), M = Math.max(r, g, b), n = Math.min(r, g, b), k = M - n, l = (M + n) / 2, s = k ? k / (1 - Math.abs(2 * l - 1)) : 0;
+  if (k < 0.12) return '#5B7583';
+  const h = 60 * (M === r ? ((g - b) / k + 6) % 6 : M === g ? (b - r) / k + 2 : (r - g) / k + 4), warm = h > 20 && h < 70;
+  const S = Math.min(s, warm ? 0.8 : 0.7), L = warm ? Math.min(0.54, Math.max(0.48, l)) : Math.min(0.46, Math.max(0.36, l)), a = S * Math.min(L, 1 - L);
+  return '#' + [0, 8, 4].map(i => { const q = (i + h / 30) % 12; return Math.round(255 * (L - a * Math.max(-1, Math.min(q - 3, 9 - q, 1)))).toString(16).padStart(2, '0'); }).join('');
+}
 const light = (h: string) => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); return 0.299 * r + 0.587 * g + 0.114 * b > 165; };
 /** شعار الفريق على القرص المعدني؛ المنتخب في الاختيار بعلمه؛ وبدون شعار أول حرف */
 export function Crest({ s, n, logo, color, f }: { s: number; n: string; logo?: string; color?: string; f?: string }) {
@@ -116,7 +125,7 @@ export const TeamCrest = ({ t, s }: { t: Team; s: number }) => <Crest s={s} n={t
 
 export function LeagueLogo({ raw, id, s = 1 }: { raw: Raw; id: string; s?: number }) {
   const dark = useContext(DarkCtx), l = raw.leagues[id], [bad, setBad] = useState(false), box = u.lg.width * s;
-  return <View style={[u.lg, { width: box, height: box, borderRadius: u.lg.borderRadius * s }, CRESTS && !bad && !!l.logo && dark.includes(l.logo) && { backgroundColor: '#12303F' }]}>{CRESTS && l.logo && !bad ? <Image source={`${BASE}c/${l.logo}.png`} onError={() => setBad(true)} style={{ width: 21 * s, height: 21 * s }} contentFit="contain" cachePolicy="disk" /> : <Icon n="cup" s={18 * s} />}</View>;
+  return <View style={[u.lg, { width: box, height: box, borderRadius: u.lg.borderRadius * s }, CRESTS && !bad && !!l.logo && dark.includes(l.logo) && { backgroundColor: C.deep }]}>{CRESTS && l.logo && !bad ? <Image source={`${BASE}c/${l.logo}.png`} onError={() => setBad(true)} style={{ width: 21 * s, height: 21 * s }} contentFit="contain" cachePolicy="disk" /> : <Icon n="cup" s={18 * s} />}</View>;
 }
 /** البطولة: شعار + اسم */
 export const LeagueTag = ({ raw, id, c = C.ink, s = 13.5, mid }: { raw: Raw; id: string; c?: string; s?: number; mid?: boolean }) => (
@@ -149,7 +158,7 @@ export function Chip({ x, na, dim }: { x?: Channel; na?: boolean; dim?: string }
   const logo = CRESTS ? x[1] : 0, own = ownLogo(x[0], x[1]), self = logo && SELF.test(logo), n = /((?:XTRA |الفرنسية |الإنجليزية )?\d)$/.exec(x[0]);
   const lab = own ? own[4] : !self ? x[0] : n ? n[1] : x[0].endsWith('Max') ? 'Max' : '', dark = own ? own[3] : !!logo && !!x[2];
   return (
-    <View accessible accessibilityLabel={x[0]} style={[u.chip, dark ? { backgroundColor: '#12222B', borderColor: '#12222B' } : null]}>
+    <View accessible accessibilityLabel={x[0]} style={[u.chip, dark ? { backgroundColor: C.deep, borderColor: C.deep } : null]}>
       {own ? <OwnLogo o={own} h={own[2]} /> : logo ? <ChLogo id={logo} h={16} max={54} /> : null}
       {lab ? <T s={12} w={self ? 700 : 600} c={dark ? '#fff' : C.ink} lh={17}>{lab}</T> : null}
     </View>
@@ -194,13 +203,13 @@ export function Toggle({ on, set, label }: { on: boolean; set: (v: boolean) => v
 export const Card = ({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) => <View style={[u.card, style]}>{children}</View>;
 export const Row = ({ children, first, onPress, style, label }: { children: ReactNode; first?: boolean; onPress?: () => void; style?: StyleProp<ViewStyle>; label?: string }) => (
   <Pressable onPress={onPress} disabled={!onPress} accessibilityRole={onPress ? 'button' : undefined} accessibilityLabel={label}
-    style={({ pressed }) => [u.row, !first && { borderTopWidth: 1, borderColor: C.line }, pressed && { backgroundColor: '#e4f1f7' }, style]}>{children}</Pressable>
+    style={({ pressed }) => [u.row, !first && { borderTopWidth: 1, borderColor: C.line }, pressed && { backgroundColor: C.press }, style]}>{children}</Pressable>
 );
 export function Btn({ label, onPress, icon, ghost, style }: { label: string; onPress: () => void; icon?: IconName; ghost?: boolean; style?: StyleProp<ViewStyle> }) {
   const c = ghost ? C.em : '#fff';
   return (
     <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [u.btn, ghost && u.ghost, pressed && { opacity: 0.85 }, style]}>
-      {!ghost && <LinearGradient colors={['#1F7496', '#115270']} style={StyleSheet.absoluteFill} />}
+      {!ghost && <LinearGradient colors={BAR} style={StyleSheet.absoluteFill} />}
       {icon && <Icon n={icon} s={19} c={c} />}<T s={15} w={600} c={c}>{label}</T>
     </Pressable>
   );
@@ -247,7 +256,7 @@ export function Sheet({ open, close, children }: { open: boolean; close: () => v
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: '#06232fc4', opacity: a }]}><Pressable style={{ flex: 1 }} onPress={close} accessibilityLabel="إغلاق" /></Animated.View>
       <Animated.View pointerEvents="box-none" style={{ flex: 1, justifyContent: 'flex-end', alignItems: 'center', transform: [{ translateY: a.interpolate({ inputRange: [0, 1], outputRange: [height, 0] }) }] }}>
         <View style={{ width: '100%', maxWidth: 480, maxHeight: height - top - 24, borderTopLeftRadius: 30, borderTopRightRadius: 30, overflow: 'hidden', backgroundColor: C.paper }}>
-          <LinearGradient colors={['#E3F1F8', C.paper]} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 260 }} />
+          <LinearGradient colors={[C.press, C.paper]} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 260 }} />
           <ScrollView contentContainerStyle={{ padding: 18, paddingTop: 20, paddingBottom: bottom + 22 }}>{last.current}</ScrollView>
           <Pressable onPress={close} accessibilityRole="button" accessibilityLabel="إغلاق" style={{ position: 'absolute', top: 10, end: 8, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Icon n="x" s={18} c={C.soft} /></Pressable>
         </View>
@@ -268,5 +277,5 @@ export const u = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingHorizontal: 14, paddingVertical: 11, minHeight: 58 },
   btn: { minHeight: 52, borderRadius: 16, overflow: 'hidden', flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14 },
   ghost: { backgroundColor: '#fff', borderWidth: 1, borderColor: '#15607f47' },
-  seg: { flex: 1, minHeight: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: '#EEF5F9', paddingHorizontal: 4 },
+  seg: { flex: 1, minHeight: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: C.mist, paddingHorizontal: 4 },
 });

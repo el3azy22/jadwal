@@ -115,8 +115,8 @@ function Main({ initial }: { initial: Settings }) {
           <View style={{ flex: 1, display: tab === 'home' ? 'flex' : 'none' }}><Home cur={cur} today={shownDay} night={late && !rolled} setCur={d => { setCur(d); if (!raws[d]) pull([d], today); }} off={!!raws[cur]?.off} refresh={refresh} bottom={barH} state={day ? (day.M.length ? 'ok' : 'none') : miss[cur] ? 'err' : 'load'} /></View>
           {tab === 'bell' && <Reminders bottom={barH} perm={perm} ask={ask} />}
           {tab === 'set' && <SettingsScreen bottom={barH} />}
-          <View accessibilityRole="tablist" style={{ position: 'absolute', bottom: 0, start: 0, end: 0, height: barH, paddingTop: 6, flexDirection: 'row', backgroundColor: '#F5FAFD', borderTopWidth: 1, borderColor: C.line }}>
-            {TABS.map(([k, l, i]) => <Pressable key={k} onPress={() => setTab(k)} accessibilityRole="tab" accessibilityState={{ selected: tab === k }} style={{ flex: 1, alignItems: 'center', gap: 2 }}><Icon n={i} s={23} c={tab === k ? C.em : '#6B8492'} /><T s={11.5} w={tab === k ? 700 : 500} c={tab === k ? C.em : '#6B8492'} lh={17}>{l}</T></Pressable>)}
+          <View accessibilityRole="tablist" style={{ position: 'absolute', bottom: 0, start: 0, end: 0, height: barH, paddingTop: 6, flexDirection: 'row', backgroundColor: C.pale, borderTopWidth: 1, borderColor: C.line }}>
+            {TABS.map(([k, l, i]) => <Pressable key={k} onPress={() => setTab(k)} accessibilityRole="tab" accessibilityState={{ selected: tab === k }} style={{ flex: 1, alignItems: 'center', gap: 2 }}><Icon n={i} s={23} c={tab === k ? C.em : C.soft} /><T s={11.5} w={tab === k ? 700 : 500} c={tab === k ? C.em : C.soft} lh={17}>{l}</T></Pressable>)}
           </View>
         </>}
         <Sheet open={!!sheet} close={close}>

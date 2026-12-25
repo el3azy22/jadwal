@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { addToCalendar } from './calendar';
 import { useApp } from './app-context';
-import { C } from './config';
+import { BAR, C } from './config';
 import { ChFoot, MatchRow, moved, Pens } from './Home';
 import { chs, Day, Match, sameCh, shown, st, where, word } from './model';
 import { ShareView } from './Share';
@@ -10,7 +10,7 @@ import { cnt, hm, per, TZ } from './time';
 import { Btn, Card, Chip, H, Icon, LeagueTag, Moved, Name, Row, Score, Status, T, TeamCrest } from './ui';
 import { LinearGradient } from 'expo-linear-gradient';
 
-const Mic = ({ n }: { n: string }) => <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 }}><View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: '#E3F1F8', alignItems: 'center', justifyContent: 'center' }}><Icon n="mic" s={15} /></View><T s={14} w={700} style={{ flexShrink: 1 }}>{n}</T></View>;
+const Mic = ({ n }: { n: string }) => <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 }}><View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: C.mist, alignItems: 'center', justifyContent: 'center' }}><Icon n="mic" s={15} /></View><T s={14} w={700} style={{ flexShrink: 1 }}>{n}</T></View>;
 const Back = ({ label, go }: { label: string; go: () => void }) => <Pressable onPress={go} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 40, marginTop: -8, alignSelf: 'flex-start' }}><Icon n="right" s={16} w={2.5} /><T s={14} w={600} c={C.em}>{label}</T></Pressable>;
 
 /** تفاصيل المباراة: الملعب، القنوات والمعلقون، التقويم والمشاركة */
@@ -30,7 +30,7 @@ export function MatchSheet({ m, d, hour }: { m: Match; d: Day; hour?: number }) 
       </View>
       {mv ? <View style={{ marginTop: -6, marginBottom: 14 }}><Moved label={mv} /></View> : null}
       {m.pens && s === 'ft' ? <View style={{ marginBottom: 14 }}><Pens p={m.pens} /></View> : null}
-      {!!m.v && <Card><View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12 }}><View style={{ width: 42, height: 42, borderRadius: 13, backgroundColor: '#DDEEF6', alignItems: 'center', justifyContent: 'center' }}><Icon n="pin" s={25} w={1.8} /></View><View style={{ flex: 1 }}><T s={12.5} c={C.soft} lh={18}>الملعب</T><T s={15.5} w={700} lh={23}>{m.v}</T></View></View></Card>}
+      {!!m.v && <Card><View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12 }}><View style={{ width: 42, height: 42, borderRadius: 13, backgroundColor: C.mist, alignItems: 'center', justifyContent: 'center' }}><Icon n="pin" s={25} w={1.8} /></View><View style={{ flex: 1 }}><T s={12.5} c={C.soft} lh={18}>الملعب</T><T s={15.5} w={700} lh={23}>{m.v}</T></View></View></Card>}
       <H>القنوات والمعلقون</H>
       <Card>
         {chs(m, d.raw).map((c, i) => {
@@ -48,7 +48,7 @@ export function MatchSheet({ m, d, hour }: { m: Match; d: Day; hour?: number }) 
         {m.cm?.length ? <Row><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>{m.cm.map(n => <Mic key={n} n={n} />)}</View></Row> : null}
       </Card>
       {P && !at ? <View style={{ height: 14 }} /> : <Pressable onPress={() => sheet({ k: 'device', from: { k: 'match', id: m.id, hour } })} accessibilityRole="button" accessibilityLabel={at ? `${at.t}، تغيير الجهاز` : undefined} style={{ minHeight: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7 }}>
-        {at ? <><View style={{ width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: at.ok ? '#1E7F5C' : '#DDEEF6' }}><Icon n={at.ok ? 'check' : 'tv'} s={13} w={at.ok ? 3 : 2} c={at.ok ? '#fff' : C.em} /></View><T s={13.5} w={600} style={{ flexShrink: 1 }}>{at.t}</T><T s={13} w={600} c={C.em} style={{ textDecorationLine: 'underline' }}>تغيير</T></> : <T s={13.5} w={600} c={C.em} mid>اختر جهازك ليظهر رقم القناة عليه</T>}
+        {at ? <><View style={{ width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: at.ok ? C.em : C.mist }}><Icon n={at.ok ? 'check' : 'tv'} s={13} w={at.ok ? 3 : 2} c={at.ok ? '#fff' : C.em} /></View><T s={13.5} w={600} style={{ flexShrink: 1 }}>{at.t}</T><T s={13} w={600} c={C.em} style={{ textDecorationLine: 'underline' }}>تغيير</T></> : <T s={13.5} w={600} c={C.em} mid>اختر جهازك ليظهر رقم القناة عليه</T>}
       </Pressable>}
       {s === 'up' && <Btn label={on ? 'التنبيه مفعّل · إلغاء' : 'ذكّرني قبل المباراة'} icon="bell" ghost={on} onPress={() => bell(m)} style={{ marginBottom: 10 }} />}
       <View style={{ flexDirection: 'row', gap: 10 }}>
@@ -67,7 +67,7 @@ export function HourSheet({ h, d }: { h: number; d: Day }) {
       <T s={18} w={700} mid>{`مباريات الساعة ${h || 12}${one ? ' ' + per(g[0].c) : ''}`}</T><T s={12.5} c={C.soft} mid style={{ marginBottom: 14 }}>{`${cnt(g.length)} · اختر المباراة لمعرفة الملعب والمعلق`}</T>
       {L.map(x => { const same = sameCh(x); return (
         <View key={x[0].league} style={{ borderRadius: 18, backgroundColor: '#fff', marginBottom: 10, overflow: 'hidden' }}>
-          <LinearGradient colors={['#1B6887', '#10465F']} start={{ x: 1, y: 0 }} end={{ x: 0, y: 0 }} style={{ paddingVertical: 8, paddingHorizontal: 11 }}><LeagueTag raw={d.raw} id={x[0].league} c="#fff" /></LinearGradient>
+          <LinearGradient colors={BAR} start={{ x: 1, y: 0 }} end={{ x: 0, y: 0 }} style={{ paddingVertical: 8, paddingHorizontal: 11 }}><LeagueTag raw={d.raw} id={x[0].league} c="#fff" /></LinearGradient>
           {x.map((m, i) => <MatchRow key={m.id} m={m} d={d} first={!i} foot={!same} time open={() => sheet({ k: 'match', id: m.id, hour: h })} />)}
           {same && <ChFoot m={x[0]} d={d} />}
         </View>); })}
@@ -85,7 +85,7 @@ export function DeviceSheet({ d, done }: { d: Day | null; done: () => void }) {
   return (
     <View>
       <T s={18} w={700} style={{ paddingEnd: 40 }}>على أي جهاز تشاهد؟</T><T s={12.5} c={C.soft} style={{ marginTop: 2, marginBottom: 14 }}>يظهر رقم القناة على جهازك داخل تفاصيل كل مباراة.</T>
-      <Card>{Object.entries(d?.raw.providers ?? {}).map(([k, v], i) => <Row key={k} first={!i} onPress={() => set({ prov: k })} style={S.prov === k && { backgroundColor: '#E4F1F7' }}><View style={{ flex: 1 }}><T s={15} w={600}>{v[0]}</T><T s={13} c={C.soft}>{v[1]}</T></View><Radio on={S.prov === k} /></Row>)}</Card>
+      <Card>{Object.entries(d?.raw.providers ?? {}).map(([k, v], i) => <Row key={k} first={!i} onPress={() => set({ prov: k })} style={S.prov === k && { backgroundColor: C.press }}><View style={{ flex: 1 }}><T s={15} w={600}>{v[0]}</T><T s={13} c={C.soft}>{v[1]}</T></View><Radio on={S.prov === k} /></Row>)}</Card>
       <H>توقيت المباريات</H>
       <Card><Row first onPress={() => setZones(true)}><T s={15} w={600}>{S.tz ? TZ[S.tz] : 'تلقائي حسب جهازك'}</T><Icon n="left" s={17} c={C.soft} /></Row></Card>
       <Btn label="تم" onPress={done} style={{ marginTop: 18 }} />

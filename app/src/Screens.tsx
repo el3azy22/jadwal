@@ -40,7 +40,7 @@ export function Channels({ back }: { back: () => void }) {
     <Page title="قنواتي" sub="اختر القنوات المتوفرة عندك، ونعرض لك مبارياتها." back={back} foot={<Btn label="عرض مباريات قنواتي" onPress={() => { set({ onlyMine: S.chans.length > 0 }); back(); }} />}>
       <Card>{F.map((f, i) => { const on = S.chans.includes(f.id), go = (v: boolean) => { const chans = v ? [...S.chans, f.id] : S.chans.filter(x => x !== f.id); set({ chans, onlyMine: chans.length ? S.onlyMine : false }); }, own = ownLogo(f.n, f.logo || 0), dark = own ? own[3] : f.dark; return (
         <Row key={f.id} first={!i} onPress={() => go(!on)}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 11, flex: 1 }}>
-          <View style={{ width: 74, height: 34, borderRadius: 9, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: dark ? '#12222B' : C.line, backgroundColor: dark ? '#12222B' : '#fff' }}>{own ? <OwnLogo o={own} h={own[1] > 2 ? 18 : 26} /> : CRESTS && f.logo ? <ChLogo id={f.logo} h={20} max={60} /> : <Icon n="tv" s={18} c={f.dark ? '#fff' : C.soft} />}</View>
+          <View style={{ width: 74, height: 34, borderRadius: 9, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: dark ? C.deep : C.line, backgroundColor: dark ? C.deep : '#fff' }}>{own ? <OwnLogo o={own} h={own[1] > 2 ? 18 : 26} /> : CRESTS && f.logo ? <ChLogo id={f.logo} h={20} max={60} /> : <Icon n="tv" s={18} c={f.dark ? '#fff' : C.soft} />}</View>
           <T s={15} w={600} style={{ flex: 1 }} n={1}>{f.n}</T></View><Toggle on={on} set={go} label={f.n} /></Row>); })}</Card>
     </Page>
   );
