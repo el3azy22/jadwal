@@ -263,14 +263,41 @@ def ys_code(t, out):
     c = "z" + hashlib.md5(who(t).encode()).hexdigest()[:6]
     out["channels"].setdefault(c, [t, "", 0, {}, ""])
     return c
+def ys_rows(s):
+    """[(رابط، أرض، ضيف، دقيقة البداية بتوقيت الصفحة أو None للجارية والمنتهية)]"""
+    out = []
+    for b in re.split(r'<div class="mb-row-shell">', s)[1:]:
+        x = re.search(r'<a\s[^>]*?href="(https://www\.ysscores\.com/ar/match/\d+/[^"]+?)"[^>]*?home_name="([^"]*)"\s+away_name="([^"]*)"', b)
+        if not x: continue
+        t = re.search(r'class="match-date">\s*(\d\d?):(\d\d)\s*(?:<i[^>]*>\s*([صم]))?', b)
+        mn = (int(t.group(1)) % 12 + (12 if t.group(3) == "م" else 0)) * 60 + int(t.group(2)) if t and t.group(3) else None
+        out.append((x.group(1), html.unescape(x.group(2)), html.unescape(x.group(3)), mn))
+    return out
+def ys_pick(ours, rows):
+    """ours: [(مفتاح، دقيقة، أرض، ضيف)] ← {مفتاح: رابط}. كل رابط لمباراة وحدة. توقيت الصفحة يتغير حسب مكان الجهاز، فنعرف الفرق من المباريات المتطابقة بالاسم.
+    اسمان متشابهان في دوريين (حطين × الطليعة في سوريا والسعودية): الوقت يفصل بينهما، وبلا وقت نتركهما"""
+    c = [(sim(o[2], r[1]) + sim(o[3], r[2]), min(sim(o[2], r[1]), sim(o[3], r[2])), i, j) for i, o in enumerate(ours) for j, r in enumerate(rows)]
+    c = [x for x in c if x[1] >= .65 and x[0] >= 1.65]
+    df = [(ours[i][1] - rows[j][3]) % 1440 for t, _, i, j in c if t == 2 and rows[j][3] is not None]
+    off = max(set(df), key=df.count) if df else None
+    def late(i, j):
+        if off is None or rows[j][3] is None: return None
+        x = (ours[i][1] - rows[j][3] - off) % 1440; return min(x, 1440 - x)
+    c = sorted(((t, -(late(i, j) or 0), i, j) for t, _, i, j in c if (late(i, j) or 0) <= 30), reverse=True)
+    out, ui, uj = {}, set(), set()
+    for t, l, i, j in c:
+        if i in ui or j in uj: continue
+        if any(x[3] == j and x[2] != i and x[2] not in ui and x[:2] == (t, l) for x in c): uj.add(j); continue   # مباراتان بنفس التشابه والوقت: ما نخمّن
+        ui.add(i); uj.add(j); out[ours[i][0]] = rows[j][0]
+    return out
 def ys_list():
-    """مباريات اليوم من صفحة YSscores: [(رابط، أرض، ضيف)]"""
+    """مباريات اليوم من صفحة YSscores"""
     s = S.get(YS + "fixtures", cache=S.SRC / "ys_fixtures.html", ttl=600)
-    return [(u, html.unescape(h), html.unescape(a)) for u, h, a in re.findall(r'<a\s[^>]*?href="(https://www\.ysscores\.com/ar/match/\d+/[^"]+?)"[^>]*?home_name="([^"]*)"\s+away_name="([^"]*)"', s)]
+    return ys_rows(s)
 def ys_league(path):
     """مباريات بطولة من صفحتها في YSscores (الجولة الحالية والجايات): تغطي باكر وأمس بعد، وصفحة اليوم لليوم فقط"""
     s = S.get(YS + path, cache=S.SRC / ("ys_l" + re.sub(r"\D", "", path) + ".html"), ttl=3000)
-    return [(u, html.unescape(h), html.unescape(a)) for u, h, a in re.findall(r'<a\s[^>]*?href="(https://www\.ysscores\.com/ar/match/\d+/[^"]+?)"[^>]*?home_name="([^"]*)"\s+away_name="([^"]*)"', s)]
+    return ys_rows(s)
 # بطولات قنواتها تختلف من مباراة لمباراة: القنوات من المصدر فقط. إذا ما ذكرها يطلع «لم تُعلن القناة» بلا قناة ثابتة
 YS_ONLY = {"301": "championship/9468/UAE-Pro-League"}
 def ys_info(url):
@@ -310,16 +337,16 @@ def ys_apply(out, seen=None):
     for l in {m["league"] for m in M} & set(YS_ONLY):
         try: more[l] = ys_league(YS_ONLY[l])
         except Exception as e: print("YSscores", l, repr(e))
+    url = {}
+    for l in {m["league"] for m in M if m["league"] in more} | {None}:
+        url.update(ys_pick([(m["id"], m["mins"], T[m["home"]]["ar"], T[m["away"]]["ar"]) for m in M if (m["league"] == l if l else m["league"] not in more)], more[l] if l else rows))
     for m in M:
         com = dict(m.get("com") or {}); real = [c for c in m["channels"] if c not in ("na", "tod")]; only = m["league"] in YS_ONLY
         if m["status"] == "FT" and real and all(c in com for c in real): continue
-        h, a = T[m["home"]]["ar"], T[m["away"]]["ar"]
-        sc = [(min(sim(h, r[1]), sim(a, r[2])), r) for r in more.get(m["league"], rows)]; sc = [x for x in sc if x[0] >= .75]
         info = []
-        if sc:
-            url = max(sc, key=lambda x: x[0])[1][0]
-            try: info = ys_info(url)
-            except Exception as e: print("YSscores", url, repr(e))
+        if m["id"] in url:
+            try: info = ys_info(url[m["id"]])
+            except Exception as e: print("YSscores", url[m["id"]], repr(e))
         rd = [(ys_code(t, out), k.strip()) for t, k in info]; rd = [x for x in rd if x[0]]
         src = list(dict.fromkeys(c for c, _ in rd)); others = seen.get(m["id"], [])
         if not src and not others: continue
