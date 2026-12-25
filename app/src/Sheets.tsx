@@ -68,7 +68,7 @@ export function HourSheet({ h, d }: { h: number; d: Day }) {
       {L.map(x => { const same = sameCh(x); return (
         <View key={x[0].league} style={{ borderRadius: 18, backgroundColor: '#fff', marginBottom: 10, overflow: 'hidden' }}>
           <LinearGradient colors={['#1B6887', '#10465F']} start={{ x: 1, y: 0 }} end={{ x: 0, y: 0 }} style={{ paddingVertical: 8, paddingHorizontal: 11 }}><LeagueTag raw={d.raw} id={x[0].league} c="#fff" /></LinearGradient>
-          {x.map((m, i) => <MatchRow key={m.id} m={m} d={d} first={!i} foot={!same} open={() => sheet({ k: 'match', id: m.id, hour: h })} />)}
+          {x.map((m, i) => <MatchRow key={m.id} m={m} d={d} first={!i} foot={!same} time open={() => sheet({ k: 'match', id: m.id, hour: h })} />)}
           {same && <ChFoot m={x[0]} d={d} />}
         </View>); })}
     </View>
