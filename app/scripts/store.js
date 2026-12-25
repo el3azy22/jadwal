@@ -57,7 +57,7 @@ module.exports = async ({ token, identifier, push }) => {
   await step("description, keywords, links", () => patch("appStoreVersionLocalizations", pl.id, L.page));
   await step("version", () => patch("appStoreVersions", version.id, L.version));
   await step("categories", () => patch("appInfos", info.id, undefined, { primaryCategory: rel("appCategories", L.categories[0]), ...(L.categories[1] ? { secondaryCategory: rel("appCategories", L.categories[1]) } : {}) }));
-  await step("content rights", () => patch("apps", app.id, { contentRightsDeclaration: L.contentRights }));
+  if (L.contentRights) await step("content rights", () => patch("apps", app.id, { contentRightsDeclaration: L.contentRights }));
   await step("age rating", async () => patch("ageRatingDeclarations", (await get(`appInfos/${info.id}/ageRatingDeclaration`)).id, L.age));
   await step("review notes", async () => {
     const d = await get(`appStoreVersions/${version.id}/appStoreReviewDetail`);
