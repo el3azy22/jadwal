@@ -28,6 +28,8 @@ export function ShareCard({ m, d, w }: { m: Match; d: Day; w: number }) {
     const free = !by[i - 1] && !by[i + 1] && (n < 3 || len < 19), q = n > 2 ? 34 : 56;
     return { start: -(free ? q : a) * k, end: -(free ? q : b) * k };
   };
+  // ثلاث قنوات واسم معلق طويل في النص: ثلاث خانات متساوية وخط واحد، بدون قص
+  const even = n === 3 && !one && (by[1]?.length ?? 0) > 12;
   const at = (x: number, y: number, W_: number) => ({ position: 'absolute' as const, start: x * k, top: y * k, width: W_ * k });
   const line = (n: 'pin' | 'mic', t: string, max: number | '100%', size = 12) => <View key={n + t} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 * k, maxWidth: typeof max === 'number' ? max * k : max }}><Icon n={n} s={14 * k} c="#BFE3F2" /><T s={size * k} w={500} c={n === 'pin' ? '#DDF0F8' : '#fff'} fit style={{ flexShrink: 1 }}>{t}</T></View>;
   const side = (i: 0 | 1) => { const t = T_[i ? m.away : m.home]; return (
@@ -53,7 +55,7 @@ export function ShareCard({ m, d, w }: { m: Match; d: Day; w: number }) {
         <View style={[at(146, 256, 68), { height: 78 * k, alignItems: 'center', justifyContent: 'center' }]}>{s === 'live' ? <Status s={s} label={word(m, s)} size={11 * k} /> : <T s={(m.pens ? 10.5 : 12) * k} w={600} c={ICE} mid lh={16 * k}>{m.pens ? 'ركلات\nالترجيح' : word(m, s)}</T>}{m.pens && s === 'ft' ? <Score v={m.pens} s={15 * k} c="#fff" /> : null}</View></>
         : <View style={at(60, 254, 240)}><T num s={58 * k} lh={64 * k} c="#fff" mid>{hm(m.c)}</T><T s={11.5 * k} w={600} c={ICE} mid>{s === 'up' ? `${per(m.c)} ${tzName()}` : word(m, s)}</T></View>}
       <View style={[at(12, many ? 378 : 385, 336), { alignItems: 'center' }]}>
-        {many ? <Chips m={m} raw={d.raw} mid /> : <View style={{ flexDirection: 'row', gap: 7 * k }}>{list.map((c, i) => <View key={c} style={{ minWidth: (n > 1 ? 80 : 0) * k, alignItems: 'center' }}><Chip x={d.raw.channels[c]} />{!one && by[i] ? <View style={[{ position: 'absolute', top: 26 + 5 * k, alignItems: 'center' }, room(i)]}>{line('mic', by[i]!, '100%', by[i]!.length > 20 && n > 1 ? 10.4 : 12)}</View> : null}</View>)}</View>}
+        {many ? <Chips m={m} raw={d.raw} mid /> : <View style={{ flexDirection: 'row', gap: (even ? 3 : 7) * k }}>{list.map((c, i) => <View key={c} style={{ minWidth: (n > 1 ? 80 : 0) * k, width: even ? 110 * k : undefined, alignItems: 'center' }}><Chip x={d.raw.channels[c]} />{!one && by[i] ? <View style={[{ position: 'absolute', top: 26 + 5 * k, alignItems: 'center' }, even ? { start: 0, end: 0 } : room(i)]}>{line('mic', by[i]!, '100%', even ? 10 : by[i]!.length > 20 && n > 1 ? 10.4 : 12)}</View> : null}</View>)}</View>}
         {one ? <View style={{ marginTop: 5 * k }}>{line('mic', one, 330)}</View> : null}
       </View>
       {m.v ? <View style={[at(12, 440, 336), { alignItems: 'center' }]}>{line('pin', m.v, 320, 11)}</View> : null}

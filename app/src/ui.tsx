@@ -158,14 +158,14 @@ export function Chip({ x, na, dim }: { x?: Channel; na?: boolean; dim?: string }
   const logo = CRESTS ? x[1] : 0, own = ownLogo(x[0], x[1]), self = logo && SELF.test(logo), n = /((?:XTRA |الفرنسية |الإنجليزية )?\d)$/.exec(x[0]);
   const lab = own ? own[4] : !self ? x[0] : n ? n[1] : x[0].endsWith('Max') ? 'Max' : '', dark = own ? own[3] : !!logo && !!x[2];
   return (
-    <View accessible accessibilityLabel={x[0]} style={[u.chip, dark ? { backgroundColor: C.deep, borderColor: C.deep } : null]}>
+    <View accessible accessibilityLabel={x[0]} style={[u.chip, dark ? { backgroundColor: C.deep, borderColor: '#ffffff33' } : null]}>
       {own ? <OwnLogo o={own} h={own[2]} /> : logo ? <ChLogo id={logo} h={16} max={54} /> : null}
       {lab ? <T s={12} w={self ? 700 : 600} c={dark ? '#fff' : C.ink} lh={17}>{lab}</T> : null}
     </View>
   );
 }
-export const Chips = ({ m, raw, only, dim, mid }: { m: Match; raw: Raw; only?: string[]; dim?: string; mid?: boolean }) => (
-  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 5, justifyContent: mid ? 'center' : 'flex-end', flexShrink: 1 }}>
+export const Chips = ({ m, raw, only, dim, mid, start }: { m: Match; raw: Raw; only?: string[]; dim?: string; mid?: boolean; start?: boolean }) => (
+  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 5, justifyContent: mid ? 'center' : start ? 'flex-start' : 'flex-end', flexShrink: 1 }}>
     {(only ? chs({ ...m, channels: only }, raw) : chs(m, raw)).map(c => <Chip key={c} x={raw.channels[c]} na={c === 'na'} dim={dim} />)}
   </View>
 );

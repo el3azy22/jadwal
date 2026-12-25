@@ -23,9 +23,10 @@ export function Bell({ m, s = 32 }: { m: Match; s?: number }) {
   );
 }
 /** سطر «القنوات الناقلة»: واحد للبطاقة لو كل مبارياتها على نفس القنوات، وإلا تحت كل مباراة */
-export const ChFoot = ({ m, d }: { m: Match; d: Day }) => (
-  <View style={st_.pch}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><Icon n="tv" s={15} c={C.soft} /><T s={12} w={600} c={C.soft} n={1}>القنوات الناقلة</T></View><Chips m={m} raw={d.raw} /></View>
-);
+export function ChFoot({ m, d }: { m: Match; d: Day }) {
+  const many = m.channels.length > 2; // ثلاث قنوات وأكثر: العنوان فوق والقنوات في سطر تحته
+  return <View style={[st_.pch, many && { flexDirection: 'column', alignItems: 'flex-start', gap: 7, paddingBottom: 10 }]}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><Icon n="tv" s={15} c={C.soft} /><T s={12} w={600} c={C.soft} n={1}>القنوات الناقلة</T></View><Chips m={m} raw={d.raw} start={many} /></View>;
+}
 /** ضوء بلون كل فريق خلف شعاره: يميز مباريات فرقك */
 function Tint({ m, d }: { m: Match; d: Day }) {
   const id = 't' + m.id.replace(/[^a-zA-Z0-9]/g, ''), L = [[d.raw.teams[m.home].color, 96, 'h'], [d.raw.teams[m.away].color, 4, 'a']] as const;
