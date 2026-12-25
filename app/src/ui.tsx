@@ -153,14 +153,14 @@ const OWN: Record<string, Own> = {
 };
 export const ownLogo = (name: string, logo: string | 0): Own | undefined => (CRESTS && !logo ? OWN[name] : undefined);
 export const OwnLogo = ({ o, h }: { o: Own; h: number }) => <Image source={o[0]} contentFit="contain" style={{ width: h * o[1], height: h, borderRadius: 3 }} />;
-export function Chip({ x, na, dim }: { x?: Channel; na?: boolean; dim?: string }) {
+export function Chip({ x, na, dim, k = 1, wide }: { x?: Channel; na?: boolean; dim?: string; k?: number; wide?: number }) {
   if (na || !x) return <T s={12} w={500} c={dim ?? C.soft}>لم تُعلن القناة</T>;
   const logo = CRESTS ? x[1] : 0, own = ownLogo(x[0], x[1]), self = logo && SELF.test(logo), n = /((?:XTRA |الفرنسية |الإنجليزية )?\d)$/.exec(x[0]);
   const lab = own ? own[4] : !self ? x[0] : n ? n[1] : x[0].endsWith('Max') ? 'Max' : '', dark = own ? own[3] : !!logo && !!x[2];
   return (
-    <View accessible accessibilityLabel={x[0]} style={[u.chip, dark ? { backgroundColor: C.deep, borderColor: '#ffffff33' } : null]}>
-      {own ? <OwnLogo o={own} h={own[2]} /> : logo ? <ChLogo id={logo} h={16} max={54} /> : null}
-      {lab ? <T s={12} w={self ? 700 : 600} c={dark ? '#fff' : C.ink} lh={17}>{lab}</T> : null}
+    <View accessible accessibilityLabel={x[0]} style={[u.chip, (k !== 1 || !!wide) && { gap: 5 * k, minHeight: 26 * k, paddingVertical: 3 * k, paddingHorizontal: 8 * k, borderRadius: 8 * k, borderWidth: k, width: wide, justifyContent: 'center' }, dark ? { backgroundColor: C.deep, borderColor: '#ffffff33' } : null]}>
+      {own ? <OwnLogo o={own} h={own[2] * k} /> : logo ? <ChLogo id={logo} h={16 * k} max={54 * k} /> : null}
+      {lab ? <T s={12 * k} w={self ? 700 : 600} c={dark ? '#fff' : C.ink} lh={17 * k} n={wide ? 1 : undefined} fit={!!wide} style={wide ? { flexShrink: 1 } : undefined}>{lab}</T> : null}
     </View>
   );
 }
@@ -185,7 +185,7 @@ function Dot({ s }: { s: number }) {
 }
 export function Status({ s, label, size = 12, c = C.soft, w = 500 }: { s: State; label: string; size?: number; c?: string; w?: 500 | 600 }) {
   if (s !== 'live') return <T s={size} w={w} c={c} lh={Math.round(size * 1.5)} mid>{label}</T>;
-  return <View style={u.live}><Dot s={size * 0.42} /><T s={size} w={600} c="#fff" lh={Math.round(size * 1.5)}>{label}</T></View>;
+  return <View style={[u.live, { gap: size * 0.42, paddingHorizontal: size * 0.75 }]}><Dot s={size * 0.42} /><T s={size} w={600} c="#fff" lh={Math.round(size * 1.5)}>{label}</T></View>;
 }
 export const Moved = ({ label }: { label: string }) => <View style={u.moved}><T s={11.5} w={600} c="#7A3A06" lh={19}>{label}</T></View>;
 
