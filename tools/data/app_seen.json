@@ -1096,6 +1096,20 @@
 "n": "الاتفاق",
 "p": 0
 },
+"fs:Al Ittihad Aleppo|syria": {
+"c": "#D80210",
+"cc": "syria",
+"g": "cm6323v3.png",
+"in": 1,
+"k": [
+"fs:Al Ittihad Aleppo",
+"ittihad aleppo@syria",
+"اهلي حلب@syria"
+],
+"l": "الدوري السوري الممتاز",
+"n": "أهلي حلب",
+"p": 1
+},
 "fs:Al Jazeera Amman|jordan": {
 "c": "#DE1316",
 "cc": "jordan",
@@ -1123,6 +1137,20 @@
 "l": "دوري نجوم العراق",
 "n": "الكهرباء",
 "p": 0
+},
+"fs:Al Karamah|syria": {
+"c": null,
+"cc": "syria",
+"g": "cm8334v1.png",
+"in": 1,
+"k": [
+"fs:Al Karamah",
+"karamah@syria",
+"الكرامه@syria"
+],
+"l": "الدوري السوري الممتاز",
+"n": "الكرامة",
+"p": 1
 },
 "fs:Al Karkh|iraq": {
 "c": "#FDF003",
@@ -1211,7 +1239,7 @@
 "fs:Al Naft|iraq": {
 "c": "#05863A",
 "cc": "iraq",
-"g": "fle8239d22.png",
+"g": "cm11275v3.png",
 "in": 1,
 "k": [
 "fs:Al Naft",
@@ -1291,6 +1319,20 @@
 "n": "النصر",
 "p": 1
 },
+"fs:Al Nawaeir|syria": {
+"c": null,
+"cc": "syria",
+"g": "cm8337v2.png",
+"in": 1,
+"k": [
+"fs:Al Nawaeir",
+"nawaeir@syria",
+"النواعير@syria"
+],
+"l": "الدوري السوري الممتاز",
+"n": "النواعير",
+"p": 1
+},
 "fs:Al Qadisiya|kuwait": {
 "c": "#F8B512",
 "cc": "kuwait",
@@ -1331,6 +1373,20 @@
 "l": "دوري نجوم العراق",
 "n": "القوة الجوية",
 "p": 0
+},
+"fs:Al Qwarah|saudi arabia": {
+"c": null,
+"cc": "saudi arabia",
+"g": "",
+"in": 1,
+"k": [
+"fs:Al Qwarah",
+"qwarah@saudi arabia",
+"الطليعه@saudi arabia"
+],
+"l": "دوري الدرجة الثانية السعودي",
+"n": "الطليعة",
+"p": 1
 },
 "fs:Al Raed|saudi arabia": {
 "c": "#B61817",
@@ -1528,6 +1584,22 @@
 "n": "الشرطة",
 "p": 0
 },
+"fs:Al Shorta|syria": {
+"c": "#088837",
+"cc": "syria",
+"g": "cm8333v4.png",
+"in": 1,
+"k": [
+"fs:Al Shorta",
+"shorta@iraq",
+"shorta@syria",
+"الشرطه@iraq",
+"الشرطه@syria"
+],
+"l": "الدوري السوري الممتاز",
+"n": "الشرطة",
+"p": 1
+},
 "fs:Al Taee|saudi arabia": {
 "c": null,
 "cc": "saudi arabia",
@@ -1555,6 +1627,34 @@
 "l": "دوري نجوم العراق",
 "n": "الطلبة",
 "p": 0
+},
+"fs:Al Taliya|syria": {
+"c": null,
+"cc": "syria",
+"g": "cm8343v2.png",
+"in": 1,
+"k": [
+"fs:Al Taliya",
+"taliya@syria",
+"الطليعه@syria"
+],
+"l": "الدوري السوري الممتاز",
+"n": "الطليعة",
+"p": 1
+},
+"fs:Al Wahda|syria": {
+"c": "#901C49",
+"cc": "syria",
+"g": "cm8335v2.png",
+"in": 1,
+"k": [
+"fs:Al Wahda",
+"wahda@syria",
+"الوحده@syria"
+],
+"l": "الدوري السوري الممتاز",
+"n": "الوحدة",
+"p": 1
 },
 "fs:Al Wehdat|jordan": {
 "c": "#01A048",
@@ -2021,6 +2121,20 @@
 "n": "ضمك",
 "p": 0
 },
+"fs:Damascus Al Ahli|syria": {
+"c": "#19498A",
+"cc": "syria",
+"g": "cm8342v2.png",
+"in": 1,
+"k": [
+"damascus ahli@syria",
+"fs:Damascus Al Ahli",
+"دمشق الاهلي@syria"
+],
+"l": "الدوري السوري الممتاز",
+"n": "دمشق الأهلي",
+"p": 1
+},
 "fs:Dayrout|egypt": {
 "c": null,
 "cc": "egypt",
@@ -2352,6 +2466,20 @@
 "n": "فنجاء",
 "p": 0
 },
+"fs:Foutoua|syria": {
+"c": null,
+"cc": "syria",
+"g": "cm8336v9.png",
+"in": 1,
+"k": [
+"foutoua@syria",
+"fs:Foutoua",
+"الفتوه@syria"
+],
+"l": "الدوري السوري الممتاز",
+"n": "الفتوة",
+"p": 1
+},
 "fs:Freiburg": {
 "c": null,
 "cc": "",
@@ -2394,7 +2522,7 @@
 "fs:Ghaz Al Shamal|iraq": {
 "c": "#377863",
 "cc": "iraq",
-"g": "fla5b6d1f2.png",
+"g": "cm73672v5.png",
 "in": 1,
 "k": [
 "fs:Ghaz Al Shamal",
@@ -2497,6 +2625,48 @@
 ],
 "l": "دوري أبطال أفريقيا",
 "n": "حوريا",
+"p": 1
+},
+"fs:Horriya|syria": {
+"c": null,
+"cc": "syria",
+"g": "cm8771v2.png",
+"in": 1,
+"k": [
+"fs:Horriya",
+"horriya@syria",
+"الحريه@syria"
+],
+"l": "الدوري السوري الممتاز",
+"n": "الحرية",
+"p": 1
+},
+"fs:Hottain|saudi arabia": {
+"c": null,
+"cc": "saudi arabia",
+"g": "",
+"in": 1,
+"k": [
+"fs:Hottain",
+"hottain@saudi arabia",
+"حطين@saudi arabia"
+],
+"l": "دوري الدرجة الثانية السعودي",
+"n": "حطين",
+"p": 1
+},
+"fs:Hottin|syria": {
+"c": null,
+"cc": "syria",
+"g": "cm8339v4.png",
+"in": 1,
+"k": [
+"fs:Hottin",
+"hottin@syria",
+"حطين@syria"
+],
+"l": "الدوري السوري الممتاز",
+"n": "حطين",
 "p": 1
 },
 "fs:IR Tanger|morocco": {
