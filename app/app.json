@@ -15,7 +15,7 @@
       },
       "supportsTablet": false,
       "bundleIdentifier": "ae.el3azy.jadwal",
-      "buildNumber": "8",
+      "buildNumber": "9",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "CFBundleDevelopmentRegion": "ar",
