@@ -86,7 +86,7 @@ class Teams:
             if better and not S._small(CREST / better): logo = better
         if logo: LOGO_MEM[mk] = logo
         color = s.cfg["colors"].get(cid) or (s.yk.get(t["key"][3:], [None, None, None])[2] if t["key"].startswith("yk:") else None) or (s.yk[s.yk_ar[ar]][2] if cid.startswith("uae_") and ar in s.yk_ar else None)
-        if not color and logo: color = crest_color(logo)
+        if logo and cid not in s.cfg["colors"] and not (color and in_crest(color, logo)): color = crest_color(logo) or color   # لون الفريق لازم يكون من ألوان شعاره
         en = t.get("en") or next((k for k, v in s.ar_nm.items() if v == ar), "")
         s.out[cid] = {"ar": ar, "logo": logo, "color": color,
                       "k": team_keys(cid, ar, en, cc, not cc)}
@@ -94,27 +94,37 @@ class Teams:
 LOGO_FIX = load("logo_fix.json", {})
 LOGO_MEM = load("logo_mem.json", {})   # آخر شعار معروف لكل فريق (الاسم@البلد) — يغطي غياب أي مصدر
 COLOR_CACHE = load("colors_auto.json", {})
+def _hue(r, g, b):
+    import colorsys
+    h, l, _ = colorsys.rgb_to_hls(r / 255, g / 255, b / 255); hi = max(r, g, b); sat = (hi - min(r, g, b)) / max(1, hi)
+    return None if l > .88 or l < .09 or sat < .3 else (int(((h * 360 + 15) % 360) // 30), sat * (hi / 255) ** .5)
+def crest_hues(fn):
+    """ألوان الشعار مجمّعة حسب درجتها (بدون الأبيض والأسود والرمادي)"""
+    from PIL import Image
+    B = {}
+    for r, g, b, a in Image.open(CREST / fn).convert("RGBA").resize((64, 64)).getdata():
+        h = _hue(r, g, b) if a >= 200 else None
+        if h: B.setdefault(h[0], []).append((h[1], r, g, b))
+    return B
+def in_crest(col, fn):
+    """هل اللون من ألوان الشعار؟ (درجته أو الجارة، وتغطي جزءاً واضحاً). اللون المحايد أو الشعار غير الموجود: نبقيه"""
+    h = _hue(*(int(col[i:i + 2], 16) for i in (1, 3, 5)))
+    if not h or not (CREST / fn).exists(): return True
+    try: B = crest_hues(fn)
+    except Exception as e: print("color failed", fn, e); return True
+    n = sum(map(len, B.values()))
+    return n < 40 or sum(len(B.get((h[0] + d) % 12, ())) for d in (-1, 0, 1)) >= .1 * n
 def crest_color(fn):
-    """اللون الغالب في الشعار (بدون الأبيض والأسود والرمادي) — لخط لون الفريق في بطاقة المباراة"""
-    if fn in COLOR_CACHE: return COLOR_CACHE[fn]
+    """اللون الغالب في الشعار بدرجته القوية (وسيط أقوى 60%، مب المعدل الباهت)"""
+    if COLOR_CACHE.get(fn): return COLOR_CACHE[fn]
     if not (CREST / fn).exists(): return None   # منشور سابقاً لكن مب محلياً: لا نخزّن نتيجة فاضية
     col = None
     try:
-        from PIL import Image
-        import colorsys
-        im = Image.open(CREST / fn).convert("RGBA").resize((48, 48))
-        buckets = {}
-        for r, g, b, a in im.getdata():
-            if a < 200: continue
-            h, l, sat = colorsys.rgb_to_hls(r / 255, g / 255, b / 255)
-            if sat < 0.35 or l > 0.85 or l < 0.12: continue
-            key = (r // 32, g // 32, b // 32)
-            w = buckets.setdefault(key, [0, 0, 0, 0]); w[0] += r; w[1] += g; w[2] += b; w[3] += 1
-        if buckets:
-            r, g, b, n = max(buckets.values(), key=lambda v: v[3])
-            if n >= 25: col = "#%02X%02X%02X" % (r // n, g // n, b // n)
-    except Exception as e:
-        print("color failed", fn, e)
+        q = max(crest_hues(fn).values(), key=lambda v: sum(x[0] for x in v), default=[])
+        if len(q) >= 40:
+            q = sorted(q, reverse=True)[:max(20, int(len(q) * .6))]
+            col = "#%02X%02X%02X" % tuple(sorted(x[i] for x in q)[len(q) // 2] for i in (1, 2, 3))
+    except Exception as e: print("color failed", fn, e)
     COLOR_CACHE[fn] = col
     return col
 

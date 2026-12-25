@@ -42,7 +42,7 @@
 "p": 0
 },
 "10503|saudi arabia": {
-"c": null,
+"c": "#4C6C44",
 "cc": "saudi arabia",
 "g": "cm57363v1.png",
 "in": 1,
@@ -112,7 +112,7 @@
 "p": 0
 },
 "13819|egypt": {
-"c": "#E40015",
+"c": "#00BFE9",
 "cc": "egypt",
 "g": "cm8610v2.png",
 "in": 1,
@@ -167,7 +167,7 @@
 "p": 1
 },
 "22188|jordan": {
-"c": null,
+"c": "#C6B16D",
 "cc": "jordan",
 "g": "cm76783v2.png",
 "k": [
@@ -608,7 +608,7 @@
 "p": 0
 },
 "5331|oman": {
-"c": null,
+"c": "#00BAF2",
 "cc": "oman",
 "g": "cm14064v2.png",
 "k": [
@@ -836,7 +836,7 @@
 "p": 1
 },
 "fs:AS Marsa|tunisia": {
-"c": null,
+"c": "#F9EC23",
 "cc": "tunisia",
 "g": "cm8230v3.png",
 "in": 1,
@@ -850,7 +850,7 @@
 "p": 0
 },
 "fs:Aali Club|bahrain": {
-"c": null,
+"c": "#5F417E",
 "cc": "bahrain",
 "g": "cm71676v2.png",
 "in": 1,
@@ -891,7 +891,7 @@
 "p": 0
 },
 "fs:Ajax": {
-"c": null,
+"c": "#C51F3D",
 "cc": "",
 "g": "cm690v8.png",
 "k": [
@@ -904,7 +904,7 @@
 "p": 1
 },
 "fs:Al Ahli Manama|bahrain": {
-"c": null,
+"c": "#EFE939",
 "cc": "bahrain",
 "g": "cm17412v1.png",
 "in": 1,
@@ -986,7 +986,7 @@
 "p": 0
 },
 "fs:Al Buqaa|jordan": {
-"c": null,
+"c": "#409358",
 "cc": "jordan",
 "g": "cm8279v1.png",
 "in": 1,
@@ -1000,7 +1000,7 @@
 "p": 0
 },
 "fs:Al Fahaheel|kuwait": {
-"c": null,
+"c": "#EB1922",
 "cc": "kuwait",
 "g": "cm10552v1.png",
 "k": [
@@ -1083,7 +1083,7 @@
 "p": 0
 },
 "fs:Al Ittifaq|bahrain": {
-"c": null,
+"c": "#00A94F",
 "cc": "bahrain",
 "g": "cm14072v3.png",
 "in": 1,
@@ -1139,7 +1139,7 @@
 "p": 0
 },
 "fs:Al Karamah|syria": {
-"c": null,
+"c": "#F37330",
 "cc": "syria",
 "g": "cm8334v1.png",
 "in": 1,
@@ -1265,7 +1265,7 @@
 "p": 0
 },
 "fs:Al Najma|bahrain": {
-"c": "#146633",
+"c": "#020564",
 "cc": "bahrain",
 "g": "cm16937v2.png",
 "in": 1,
@@ -1320,7 +1320,7 @@
 "p": 1
 },
 "fs:Al Nawaeir|syria": {
-"c": null,
+"c": "#006AB4",
 "cc": "syria",
 "g": "cm8337v2.png",
 "in": 1,
@@ -1430,7 +1430,7 @@
 "p": 1
 },
 "fs:Al Riffa|bahrain": {
-"c": null,
+"c": "#1177BC",
 "cc": "bahrain",
 "g": "cm16935v1.png",
 "in": 1,
@@ -1444,7 +1444,7 @@
 "p": 0
 },
 "fs:Al Sadd": {
-"c": null,
+"c": "#826D4A",
 "cc": "",
 "g": "cm6992v3.png",
 "k": [
@@ -1499,7 +1499,7 @@
 "p": 0
 },
 "fs:Al Samail|oman": {
-"c": null,
+"c": "#00963F",
 "cc": "oman",
 "g": "cm23496v3.png",
 "in": 1,
@@ -1513,7 +1513,7 @@
 "p": 0
 },
 "fs:Al Saqer|saudi arabia": {
-"c": null,
+"c": "#DFB250",
 "cc": "saudi arabia",
 "g": "cm55669v2.png",
 "in": 1,
@@ -1541,7 +1541,7 @@
 "p": 0
 },
 "fs:Al Sekka|egypt": {
-"c": null,
+"c": "#FFFE03",
 "cc": "egypt",
 "g": "cm19463v5.png",
 "in": 1,
@@ -1555,7 +1555,7 @@
 "p": 1
 },
 "fs:Al Shabab|oman": {
-"c": null,
+"c": "#9D4B3B",
 "cc": "oman",
 "g": "esefc8aa7a.png",
 "in": 1,
@@ -1569,7 +1569,7 @@
 "p": 0
 },
 "fs:Al Shorta|iraq": {
-"c": "#088837",
+"c": "#941A21",
 "cc": "iraq",
 "g": "cm8333v4.png",
 "in": 1,
@@ -1585,7 +1585,7 @@
 "p": 0
 },
 "fs:Al Shorta|syria": {
-"c": "#088837",
+"c": "#941A21",
 "cc": "syria",
 "g": "cm8333v4.png",
 "in": 1,
@@ -1629,7 +1629,7 @@
 "p": 0
 },
 "fs:Al Taliya|syria": {
-"c": null,
+"c": "#C51230",
 "cc": "syria",
 "g": "cm8343v2.png",
 "in": 1,
@@ -1643,7 +1643,7 @@
 "p": 1
 },
 "fs:Al Wahda|syria": {
-"c": "#901C49",
+"c": "#FE8210",
 "cc": "syria",
 "g": "cm8335v2.png",
 "in": 1,
@@ -1685,7 +1685,7 @@
 "p": 0
 },
 "fs:Al Zulfi|saudi arabia": {
-"c": null,
+"c": "#EF902C",
 "cc": "saudi arabia",
 "g": "cm19111v2.png",
 "in": 1,
@@ -1795,7 +1795,7 @@
 "p": 0
 },
 "fs:Baladiyat El Mahalla|egypt": {
-"c": null,
+"c": "#E52520",
 "cc": "egypt",
 "g": "cm19491v6.png",
 "in": 1,
@@ -1972,7 +1972,7 @@
 "p": 0
 },
 "fs:CR Belouizdad (Alg)|algeria": {
-"c": null,
+"c": "#E32128",
 "cc": "algeria",
 "g": "cm8225v5.png",
 "k": [
@@ -2136,7 +2136,7 @@
 "p": 1
 },
 "fs:Dayrout|egypt": {
-"c": null,
+"c": "#CD0103",
 "cc": "egypt",
 "g": "cm20475v1.png",
 "in": 1,
@@ -2150,7 +2150,7 @@
 "p": 1
 },
 "fs:Dhofar|oman": {
-"c": null,
+"c": "#DF1B24",
 "cc": "oman",
 "g": "cm12190v4.png",
 "in": 1,
@@ -2192,7 +2192,7 @@
 "p": 0
 },
 "fs:Doqarah|jordan": {
-"c": null,
+"c": "#C6B16D",
 "cc": "jordan",
 "g": "cm76783v2.png",
 "in": 1,
@@ -2467,7 +2467,7 @@
 "p": 0
 },
 "fs:Foutoua|syria": {
-"c": null,
+"c": "#1E5FA7",
 "cc": "syria",
 "g": "cm8336v9.png",
 "in": 1,
@@ -2589,7 +2589,7 @@
 "p": 1
 },
 "fs:Hay Al Amir|jordan": {
-"c": null,
+"c": "#02A559",
 "cc": "jordan",
 "g": "cm97293v2.png",
 "k": [
@@ -2628,7 +2628,7 @@
 "p": 1
 },
 "fs:Horriya|syria": {
-"c": null,
+"c": "#09903C",
 "cc": "syria",
 "g": "cm8771v2.png",
 "in": 1,
@@ -2656,7 +2656,7 @@
 "p": 1
 },
 "fs:Hottin|syria": {
-"c": null,
+"c": "#225589",
 "cc": "syria",
 "g": "cm8339v4.png",
 "in": 1,
@@ -2697,7 +2697,7 @@
 "p": 1
 },
 "fs:Ibri|oman": {
-"c": null,
+"c": "#253481",
 "cc": "oman",
 "g": "cm22722v4.png",
 "in": 1,
@@ -2979,7 +2979,7 @@
 "p": 0
 },
 "fs:MSP Batna|algeria": {
-"c": null,
+"c": "#0D7F0D",
 "cc": "algeria",
 "g": "cm11090v4.png",
 "in": 1,
@@ -3020,7 +3020,7 @@
 "p": 0
 },
 "fs:Maleyeit Kafr El Zayiat|egypt": {
-"c": null,
+"c": "#FBDD00",
 "cc": "egypt",
 "g": "cm19481v2.png",
 "in": 1,
@@ -3034,7 +3034,7 @@
 "p": 1
 },
 "fs:Manama Club|bahrain": {
-"c": null,
+"c": "#00007E",
 "cc": "bahrain",
 "g": "cm16936v1.png",
 "in": 1,
@@ -3048,7 +3048,7 @@
 "p": 0
 },
 "fs:Maniema (Drc)": {
-"c": null,
+"c": "#F0EE16",
 "cc": "",
 "g": "cm50818v2.png",
 "k": [
@@ -3061,7 +3061,7 @@
 "p": 1
 },
 "fs:Megrine|tunisia": {
-"c": null,
+"c": "#A2131F",
 "cc": "tunisia",
 "g": "cm73172v2.png",
 "in": 1,
@@ -3075,7 +3075,7 @@
 "p": 0
 },
 "fs:Metlaoui|tunisia": {
-"c": "#E40512",
+"c": "#04823F",
 "cc": "tunisia",
 "g": "cm8240v2.png",
 "in": 1,
@@ -3155,7 +3155,7 @@
 "p": 1
 },
 "fs:Naft Missan|iraq": {
-"c": "#05863A",
+"c": "#792537",
 "cc": "iraq",
 "g": "cm8250v2.png",
 "in": 1,
@@ -3278,7 +3278,7 @@
 "p": 0
 },
 "fs:Oran|algeria": {
-"c": "#1C7338",
+"c": "#EE2E24",
 "cc": "algeria",
 "g": "cm8212n.png",
 "in": 1,
@@ -3345,7 +3345,7 @@
 "p": 1
 },
 "fs:Petro Atletico (Ang)": {
-"c": null,
+"c": "#F9E130",
 "cc": "",
 "g": "cm11284v2.png",
 "k": [
@@ -3398,7 +3398,7 @@
 "p": 1
 },
 "fs:Pyramids (Egy)|egypt": {
-"c": null,
+"c": "#19355C",
 "cc": "egypt",
 "g": "cm22143v2.png",
 "k": [
@@ -3656,7 +3656,7 @@
 "p": 0
 },
 "fs:Strasbourg|france": {
-"c": "#FCCD56",
+"c": "#009FE3",
 "cc": "france",
 "g": "cm479v5.png",
 "k": [
@@ -3669,7 +3669,7 @@
 "p": 1
 },
 "fs:Sur Club|oman": {
-"c": null,
+"c": "#256AB1",
 "cc": "oman",
 "g": "cm11578v2.png",
 "in": 1,
@@ -3697,7 +3697,7 @@
 "p": 1
 },
 "fs:Team FC|egypt": {
-"c": null,
+"c": "#C60304",
 "cc": "egypt",
 "g": "cm85756v3.png",
 "in": 1,
@@ -3725,7 +3725,7 @@
 "p": 0
 },
 "fs:Tersana|egypt": {
-"c": null,
+"c": "#221B57",
 "cc": "egypt",
 "g": "cm19470v1.png",
 "in": 1,
@@ -3819,7 +3819,7 @@
 "p": 1
 },
 "fs:Union Touarga|morocco": {
-"c": null,
+"c": "#F4B728",
 "cc": "morocco",
 "g": "cm14597v5.png",
 "in": 1,
@@ -4052,7 +4052,7 @@
 "p": 0
 },
 "uae_khorfakkan|united arab emirates": {
-"c": "#B22222",
+"c": "#189F47",
 "cc": "united arab emirates",
 "g": "uae_khorfakkan.png",
 "in": 1,
@@ -4289,7 +4289,7 @@
 "p": 0
 },
 "yk:إس في إلفيرسبيرج|germany": {
-"c": null,
+"c": "#D2BE8A",
 "cc": "germany",
 "g": "cm418v4.png",
 "in": 1,
@@ -4418,7 +4418,7 @@
 "p": 0
 },
 "yk:التعاون|saudi arabia": {
-"c": "#022868",
+"c": "#022A6B",
 "cc": "saudi arabia",
 "g": "cm8941v3.png",
 "in": 1,
@@ -4489,7 +4489,7 @@
 "p": 0
 },
 "yk:الفيصلي|saudi arabia": {
-"c": null,
+"c": "#790F18",
 "cc": "saudi arabia",
 "g": "cm8949v5.png",
 "in": 1,
@@ -4717,7 +4717,7 @@
 "p": 0
 },
 "yk:ر.سانتاندير|spain": {
-"c": null,
+"c": "#5C9A5F",
 "cc": "spain",
 "g": "es238fdf8d.png",
 "in": 1,
@@ -4772,7 +4772,7 @@
 "p": 1
 },
 "yk:ريال بيتيس|spain": {
-"c": "#8C911A",
+"c": "#008835",
 "cc": "spain",
 "g": "cm146v7.png",
 "in": 1,
@@ -5053,7 +5053,7 @@
 "p": 0
 },
 "yk:لايبزيج|germany": {
-"c": null,
+"c": "#DD0842",
 "cc": "germany",
 "g": "es9dcb036c.png",
 "in": 1,
