@@ -12,7 +12,7 @@ module.exports = async ({ token, identifier, push }) => {
     });
     if (allow.includes(res.status)) return null;
     const text = await res.text(), json = text ? JSON.parse(text) : {};
-    if (!res.ok) throw new Error(`Apple answered ${res.status} to ${method} ${url.split("?")[0]}: ${(json.errors || []).map((e) => `${e.code} ${e.detail || e.title}`).join(" | ")}`);
+    if (!res.ok) throw new Error(`Apple answered ${res.status} to ${method} ${url.split("?")[0]}: ${(json.errors || []).map((e) => `${e.code} ${e.detail || e.title}`).join(" | ")}` + Object.values((json.errors || [])[0]?.meta?.associatedErrors || {}).flat().map((e) => `\nMISSING ${e.code} ${e.detail || e.title}`).join(""));
     return json.data;
   };
   const get = (url) => call("GET", url, undefined, [404]);
@@ -24,6 +24,7 @@ module.exports = async ({ token, identifier, push }) => {
   if (!app) throw new Error("NO_APP");
   const info = (await get(`apps/${app.id}/appInfos`)).find((i) => (i.attributes.state || i.attributes.appStoreState) !== "READY_FOR_DISTRIBUTION");
   const version = (await get(`apps/${app.id}/appStoreVersions?limit=5`))[0];
+  const places = async () => (await get(`v2/appAvailabilities/${app.id}/territoryAvailabilities?limit=200&include=territory`)).map((t) => ({ id: t.id, available: t.attributes.available, code: t.relationships?.territory?.data?.id || JSON.parse(Buffer.from(t.id, "base64").toString()).t }));
   const show = async (title) => {
     console.log(`\n=== ${title}`);
     const a = (await get(`apps/${app.id}`)).attributes;
@@ -46,6 +47,12 @@ module.exports = async ({ token, identifier, push }) => {
     console.log("PRICE", (await get(`apps/${app.id}/appPriceSchedule`)) ? "set" : "none");
     const av = await get(`v1/apps/${app.id}/appAvailabilityV2`);
     console.log("AVAILABILITY", av ? JSON.stringify(av.attributes) : "none");
+    if (av) { const off = (await places()).filter((t) => !t.available).map((t) => t.code); console.log("AVAILABILITY off in", off.join(" ") || "nowhere"); }
+    // Apple's own list of what is missing: it only answers this when the version can't be added yet, so ask only while no build is chosen
+    if (!(await get(`appStoreVersions/${version.id}/build`))) {
+      const open = (await get(`reviewSubmissions?filter[app]=${app.id}&filter[platform]=IOS&filter[state]=READY_FOR_REVIEW`))[0] || (await post("reviewSubmissions", { platform: "IOS" }, { app: rel("apps", app.id) }));
+      await post("reviewSubmissionItems", undefined, { reviewSubmission: rel("reviewSubmissions", open.id), appStoreVersion: rel("appStoreVersions", version.id) }).then(() => console.log("MISSING nothing"), (e) => console.log(e.message));
+    }
   };
   if (!push) return show("Now");
 
@@ -78,6 +85,9 @@ module.exports = async ({ token, identifier, push }) => {
       data: { type: "appAvailabilities", attributes: { availableInNewTerritories: true }, relationships: { app: rel("apps", app.id), territoryAvailabilities: { data: all.map((t) => ({ type: "territoryAvailabilities", id: "${" + t + "}" })) } } },
       included: all.map((t) => ({ type: "territoryAvailabilities", id: "${" + t + "}", attributes: { available: true }, relationships: { territory: rel("territories", t) } })),
     });
+  });
+  await step("closed countries", async () => {
+    for (const t of await places()) { const want = !L.closed.includes(t.code); if (t.available !== want) await patch("territoryAvailabilities", t.id, { available: want }); }
   });
   const sets = await get(`appStoreVersionLocalizations/${pl.id}/appScreenshotSets`);
   for (const display of fs.readdirSync(dir).filter((d) => d.startsWith("APP_"))) await step("screenshots " + display, async () => {

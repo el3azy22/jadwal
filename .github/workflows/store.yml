@@ -31,4 +31,4 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-        run: node scripts/ios-credentials.js /tmp/cli/node_modules/eas-cli store "$(head -1 store/run.txt)" 2>&1 | grep -E '^(===|APP|VERSION|BUILD| uploaded|INFO|PAGE|SHOTS|CATEGORY|AGE|REVIEW|PRICE|AVAILABILITY|ok |FAIL|Apple answered|NO_|Error)' | sed -E 's/[^ "]+@[^ "]+/(email)/g' | cut -c1-6000
+        run: node scripts/ios-credentials.js /tmp/cli/node_modules/eas-cli store "$(head -1 store/run.txt)" 2>&1 | grep -E '^(===|APP|VERSION|BUILD| uploaded|INFO|PAGE|SHOTS|CATEGORY|AGE|REVIEW|PRICE|AVAILABILITY|MISSING|ok |FAIL|Apple answered|NO_|Error)' | sed -E 's/[^ "]+@[^ "]+/(email)/g' | cut -c1-6000

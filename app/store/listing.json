@@ -51,5 +51,8 @@
   },
   "free": true,
   "everywhere": true,
-  "build": "9"
+  "build": "9",
+  "closed": [
+    "CHN"
+  ]
 }
