@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, G, Line, LinearGradient as SLG, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { useApp } from './app-context';
 import { C } from './config';
-import { best, common, Day, groups, Match, mine, onMine, over, shown, st, word } from './model';
+import { best, Day, groups, Match, mine, onMine, over, sameCh, shown, st, word } from './model';
 import { ap, Clock, cnt, DAYS, dO, hm, loc, longDay, per, shift, tzName } from './time';
 import { Btn, Chips, Fill, Icon, LeagueTag, Moved, Name, Score, START, Status, T, TeamCrest, u } from './ui';
 import { Watch } from './Watch';
@@ -22,42 +22,46 @@ export function Bell({ m, s = 32 }: { m: Match; s?: number }) {
       style={{ width: s, height: s, borderRadius: s, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? C.em : '#EAF3F8' }}><Icon n="bell" s={s * 0.53} c={on ? '#fff' : '#5E7F8F'} /></Pressable>
   );
 }
+/** سطر «القنوات الناقلة»: واحد للبطاقة لو كل مبارياتها على نفس القنوات، وإلا تحت كل مباراة */
+export const ChFoot = ({ m, d }: { m: Match; d: Day }) => (
+  <View style={st_.pch}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><Icon n="tv" s={15} c={C.soft} /><T s={12} w={600} c={C.soft} n={1}>القنوات الناقلة</T></View><Chips m={m} raw={d.raw} /></View>
+);
 /** سطر مباراة: الشعار والاسم، الوقت أو النتيجة، والجرس */
-export function MatchRow({ m, d, own, first, open }: { m: Match; d: Day; own: string[]; first: boolean; open?: () => void }) {
-  const { sheet, now } = useApp(), s = st(m, d.raw.built, now), sh = shown(m, s), W = s === 'ft' ? m.pens ?? m.score : null, hc = own.length > 0;
+export function MatchRow({ m, d, foot, first, open }: { m: Match; d: Day; foot: boolean; first: boolean; open?: () => void }) {
+  const { sheet, now } = useApp(), s = st(m, d.raw.built, now), sh = shown(m, s), W = s === 'ft' ? m.pens ?? m.score : null;
   const side = (k: string, i: 0 | 1) => {
     const lost = !!W && W[i] < W[1 - i];
     return <View style={{ flex: 1, alignItems: 'center', gap: 4, minWidth: 0 }}><TeamCrest t={d.raw.teams[k]} s={38} /><Name w={lost ? 500 : 600} c={lost ? C.soft : C.ink}>{d.raw.teams[k].ar}</Name></View>;
   };
   const mv = moved(m, s);
   return (
-    <Pressable onPress={open ?? (() => sheet({ k: 'match', id: m.id }))} accessibilityRole="button" style={({ pressed }) => [{ paddingHorizontal: 8, paddingTop: 10, paddingBottom: 9 }, !first && { borderTopWidth: 1, borderColor: C.line }, pressed && { backgroundColor: '#e4f1f7' }]}>
+    <Pressable onPress={open ?? (() => sheet({ k: 'match', id: m.id }))} accessibilityRole="button" style={({ pressed }) => [!first && { borderTopWidth: 1, borderColor: C.line }, pressed && { backgroundColor: '#e4f1f7' }]}>
+      <View style={{ paddingHorizontal: 8, paddingTop: 10, paddingBottom: 9 }}>
       <View style={{ flexDirection: 'row', gap: 4 }}>
         {side(m.home, 0)}
-        <View style={hc ? { alignItems: 'center', maxWidth: '44%' } : { position: 'absolute', start: '32%', end: '32%', top: 0, minHeight: 38, alignItems: 'center', justifyContent: 'center' }}>
+        <View style={{ position: 'absolute', start: '32%', end: '32%', top: 0, minHeight: 38, alignItems: 'center', justifyContent: 'center' }}>
           {sh ? <Score v={m.score!} s={19} /> : <T num s={19} lh={23}>{hm(m.c)}</T>}
           {s === 'up' ? <T s={12} w={500} c={C.soft} lh={18}>{per(m.c)}</T> : m.pens && s === 'ft' ? null : <Status s={s} label={word(m, s)} />}
           {mv ? <Moved label={mv} /> : null}
-          {hc && <View style={{ marginTop: 4 }}><Chips m={m} raw={d.raw} only={own} mid /></View>}
         </View>
         {side(m.away, 1)}
       </View>
       {m.pens && s === 'ft' ? <Pens p={m.pens} /> : null}
       {s === 'up' && <View style={{ position: 'absolute', end: 8, top: 10 }}><Bell m={m} s={30} /></View>}
+      </View>
+      {foot && <ChFoot m={m} d={d} />}
     </Pressable>
   );
 }
 export const Pens = ({ p, c = C.soft }: { p: [number, number]; c?: string }) => <View style={{ flexDirection: 'row', gap: 6, justifyContent: 'center', alignItems: 'center' }}><T s={13} c={c}>ركلات الترجيح</T><Score v={p} s={15} c={c} /></View>;
 
 export function LeagueCard({ d, x }: { d: Day; x: Match[] }) {
-  const [all, setAll] = useState(false), com = common(x), v = all || x.length < 8 ? x : x.slice(0, 6), more = x.length - v.length;
+  const [all, setAll] = useState(false), same = sameCh(x), v = all || x.length < 8 ? x : x.slice(0, 6), more = x.length - v.length;
   return (
     <View style={st_.pl}>
       <LinearGradient colors={['#1B6887', '#10465F']} start={{ x: 1, y: 0 }} end={{ x: 0, y: 0 }} style={{ paddingVertical: 8, paddingHorizontal: 11 }}><LeagueTag raw={d.raw} id={x[0].league} c="#fff" /></LinearGradient>
-      {v.map((m, i) => <MatchRow key={m.id} m={m} d={d} first={!i} own={m.channels.filter(c => !com.includes(c))} />)}
-      {com.length > 0 && (
-        <View style={st_.pch}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><Icon n="tv" s={15} c={C.soft} /><T s={12} w={600} c={C.soft} n={1}>القنوات الناقلة</T></View><Chips m={x[0]} raw={d.raw} only={com} /></View>
-      )}
+      {v.map((m, i) => <MatchRow key={m.id} m={m} d={d} first={!i} foot={!same} />)}
+      {same && <ChFoot m={x[0]} d={d} />}
       {more > 0 && <Pressable onPress={() => setAll(true)} accessibilityRole="button" style={{ minHeight: 50, borderTopWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center' }}><T s={14} w={600} c={C.em}>{`عرض ${more} ${more > 10 ? 'مباراة أخرى' : 'مباريات أخرى'}`}</T></Pressable>}
     </View>
   );

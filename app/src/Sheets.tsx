@@ -3,11 +3,11 @@ import { Pressable, View } from 'react-native';
 import { addToCalendar } from './calendar';
 import { useApp } from './app-context';
 import { C } from './config';
-import { MatchRow, moved, Pens } from './Home';
-import { chs, common, Day, Match, shown, st, where, word } from './model';
+import { ChFoot, MatchRow, moved, Pens } from './Home';
+import { chs, Day, Match, sameCh, shown, st, where, word } from './model';
 import { ShareView } from './Share';
 import { cnt, hm, per, TZ } from './time';
-import { Btn, Card, Chip, H, Icon, LeagueTag, Moved, Chips, Name, Row, Score, Status, T, TeamCrest } from './ui';
+import { Btn, Card, Chip, H, Icon, LeagueTag, Moved, Name, Row, Score, Status, T, TeamCrest } from './ui';
 import { LinearGradient } from 'expo-linear-gradient';
 
 const Mic = ({ n }: { n: string }) => <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 }}><View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: '#E3F1F8', alignItems: 'center', justifyContent: 'center' }}><Icon n="mic" s={15} /></View><T s={14} w={700} style={{ flexShrink: 1 }}>{n}</T></View>;
@@ -65,11 +65,11 @@ export function HourSheet({ h, d }: { h: number; d: Day }) {
   return (
     <View>
       <T s={18} w={700} mid>{`مباريات الساعة ${h || 12}${one ? ' ' + per(g[0].c) : ''}`}</T><T s={12.5} c={C.soft} mid style={{ marginBottom: 14 }}>{`${cnt(g.length)} · اختر المباراة لمعرفة الملعب والمعلق`}</T>
-      {L.map(x => { const com = common(x); return (
+      {L.map(x => { const same = sameCh(x); return (
         <View key={x[0].league} style={{ borderRadius: 18, backgroundColor: '#fff', marginBottom: 10, overflow: 'hidden' }}>
           <LinearGradient colors={['#1B6887', '#10465F']} start={{ x: 1, y: 0 }} end={{ x: 0, y: 0 }} style={{ paddingVertical: 8, paddingHorizontal: 11 }}><LeagueTag raw={d.raw} id={x[0].league} c="#fff" /></LinearGradient>
-          {x.map((m, i) => <MatchRow key={m.id} m={m} d={d} first={!i} own={m.channels.filter(c => !com.includes(c))} open={() => sheet({ k: 'match', id: m.id, hour: h })} />)}
-          {com.length > 0 && <View style={{ padding: 8, borderTopWidth: 1, borderColor: C.line, backgroundColor: '#F5F9FB' }}><Chips m={x[0]} raw={d.raw} only={com} mid /></View>}
+          {x.map((m, i) => <MatchRow key={m.id} m={m} d={d} first={!i} foot={!same} open={() => sheet({ k: 'match', id: m.id, hour: h })} />)}
+          {same && <ChFoot m={x[0]} d={d} />}
         </View>); })}
     </View>
   );

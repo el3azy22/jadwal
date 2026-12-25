@@ -103,7 +103,8 @@ export function groups(ord: Match[]) {
   ord.forEach(m => { const g = by.get(m.t) ?? new Map<string, Match[]>(); by.set(m.t, g); g.set(m.league, [...(g.get(m.league) ?? []), m]); });
   return [...by].map(([t, g]) => ({ t, n: [...g.values()].flat().length, c: [...g.values()][0][0].c, live: [...g.values()].flat(), L: [...g].map(([id, x]) => ({ id, x })) }));
 }
-export const common = (x: Match[]) => x[0].channels.filter(c => x.every(m => m.channels.includes(c)));
+/** كل مباريات البطاقة على نفس القنوات؟ */
+export const sameCh = (x: Match[]) => x.every(m => m.channels.length === x[0].channels.length && m.channels.every(c => x[0].channels.includes(c)));
 
 const norm = (s: string) => s.toLowerCase().replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').trim();
 /** البحث في كل القوائم: اللي يبدأ اسمه بالكلمة أول */
