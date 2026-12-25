@@ -1,5 +1,5 @@
-# يقرا صفحة التطبيق في App Store Connect، أو يعبي مسودتها من app/store. ما يرسلها للمراجعة أبداً.
-# يشتغل يوم يتغير app/store/run.txt: فيه audit للقراءة أو push للتعبئة.
+# يقرا صفحة التطبيق في App Store Connect، أو يعبي مسودتها من app/store. ما يرسلها للمراجعة إلا بكلمة submit، وهذي بعد موافقة ابراهيم بس.
+# يشتغل يوم يتغير app/store/run.txt: فيه audit للقراءة أو push للتعبئة أو submit للإرسال.
 # المستودع عام: بيانات التواصل ما تنطبع، بس نقول موجودة أو ناقصة.
 name: store
 on:
@@ -31,4 +31,4 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-        run: node scripts/ios-credentials.js /tmp/cli/node_modules/eas-cli store "$(head -1 store/run.txt)" 2>&1 | grep -E '^(===|APP|VERSION|BUILD| uploaded|INFO|PAGE|SHOTS|CATEGORY|AGE|REVIEW|PRICE|AVAILABILITY|MISSING|ok |FAIL|Apple answered|NO_|Error)' | sed -E 's/[^ "]+@[^ "]+/(email)/g' | cut -c1-6000
+        run: node scripts/ios-credentials.js /tmp/cli/node_modules/eas-cli store "$(head -1 store/run.txt)" 2>&1 | grep -E '^(===|APP|VERSION|BUILD| uploaded|INFO|PAGE|SHOTS|CATEGORY|AGE|REVIEW|PRICE|AVAILABILITY|MISSING|SUBMITTED|ok |FAIL|Apple answered|NO_|Error)' | sed -E 's/[^ "]+@[^ "]+/(email)/g' | cut -c1-6000

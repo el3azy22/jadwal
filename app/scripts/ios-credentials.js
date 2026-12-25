@@ -3,7 +3,7 @@
 // secret variables EXPO_ASC_API_KEY_PATH (file) and EXPO_ASC_ISSUER_ID, which it then saves as credentials.
 // EAS CLI only offers this through interactive prompts, and this project has no developer computer.
 // The key is read in memory only: nothing secret is printed or written to disk.
-// Usage: node scripts/ios-credentials.js <path to an installed eas-cli> [ids | testflight | store [push]]
+// Usage: node scripts/ios-credentials.js <path to an installed eas-cli> [ids | testflight | store [push | submit]]
 const fs = require("fs");
 const path = require("path");
 
@@ -69,9 +69,9 @@ CredentialsContext.prototype.bestEffortAppStoreAuthenticateAsync = async functio
     mode: AuthenticationMode.API_KEY, ascApiKey: found.ascApiKey, teamId, teamName: found.teamName, teamType: AppleTeamType.INDIVIDUAL,
   });
   if (process.argv[3] === "store") {
-    // The App Store page: read it, or fill the draft from app/store. Never submits for review.
+    // The App Store page: read it, or fill the draft from app/store. Submits for review only with submit, which needs the owner's explicit yes.
     const token = await new Token({ key, keyId, issuerId, duration: 1100 }).getToken();
-    await require("./store.js")({ token, identifier, push: process.argv[4] === "push" });
+    await require("./store.js")({ token, identifier, mode: process.argv[4] });
     process.exit(0);
   }
   if (process.argv[3] === "testflight") {

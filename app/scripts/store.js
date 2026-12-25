@@ -1,11 +1,11 @@
 // The App Store page of the app: prints its state, and with push fills the draft from app/store/listing.json and
-// app/store/<display type>/*.png. It never submits for review. Contact details are only reported as set or missing,
+// app/store/<display type>/*.png. It sends the version to review only with submit. Contact details are only reported as set or missing,
 // because the log is public.
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 
-module.exports = async ({ token, identifier, push }) => {
+module.exports = async ({ token, identifier, mode }) => {
   const call = async (method, url, body, allow = []) => {
     const res = await fetch(url.startsWith("http") ? url : "https://api.appstoreconnect.apple.com/" + (/^v\d/.test(url) ? "" : "v1/") + url, {
       method, headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" }, body: body && JSON.stringify(body),
@@ -54,7 +54,14 @@ module.exports = async ({ token, identifier, push }) => {
       await post("reviewSubmissionItems", undefined, { reviewSubmission: rel("reviewSubmissions", open.id), appStoreVersion: rel("appStoreVersions", version.id) }).then(() => console.log("MISSING nothing"), (e) => console.log(e.message));
     }
   };
-  if (!push) return show("Now");
+  if (mode === "submit") {
+    // Only after the owner said yes to sending this version to Apple
+    const open = (await get(`reviewSubmissions?filter[app]=${app.id}&filter[platform]=IOS&filter[state]=READY_FOR_REVIEW`))[0] || (await post("reviewSubmissions", { platform: "IOS" }, { app: rel("apps", app.id) }));
+    if (!(await get(`reviewSubmissions/${open.id}/items`))?.length) await post("reviewSubmissionItems", undefined, { reviewSubmission: rel("reviewSubmissions", open.id), appStoreVersion: rel("appStoreVersions", version.id) });
+    console.log("SUBMITTED", (await patch("reviewSubmissions", open.id, { submitted: true })).attributes.state);
+    return show("After");
+  }
+  if (mode !== "push") return show("Now");
 
   const dir = path.join(__dirname, "../store"), L = JSON.parse(fs.readFileSync(path.join(dir, "listing.json"), "utf8"));
   const step = async (name, run) => { try { await run(); console.log("ok  ", name); } catch (e) { process.exitCode = 1; console.log("FAIL", name, e.message); } };
