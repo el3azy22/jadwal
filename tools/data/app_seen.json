@@ -2,7 +2,7 @@
 "1031|egypt": {
 "c": "#2D712B",
 "cc": "egypt",
-"g": "yk9c703866.png",
+"g": "cm8303v6.png",
 "in": 1,
 "k": [
 "1031",
@@ -30,7 +30,7 @@
 "1039|egypt": {
 "c": "#075008",
 "cc": "egypt",
-"g": "yk68b523d6.png",
+"g": "cm8306v3.png",
 "in": 1,
 "k": [
 "1039",
@@ -142,7 +142,7 @@
 "16431|egypt": {
 "c": "#147209",
 "cc": "egypt",
-"g": "fl75e4ddb5.png",
+"g": "cm50877v3.png",
 "in": 1,
 "k": [
 "16431",
@@ -334,7 +334,7 @@
 "2950|saudi arabia": {
 "c": "#083457",
 "cc": "saudi arabia",
-"g": "wk74e2df29.png",
+"g": "cm30662v2.png",
 "in": 1,
 "k": [
 "2950",
@@ -920,7 +920,7 @@
 "fs:Al Ahli SC|saudi arabia": {
 "c": "#197050",
 "cc": "saudi arabia",
-"g": "esd97d376f.png",
+"g": "cm8946v8.png",
 "k": [
 "ahli@saudi arabia",
 "fs:Al Ahli SC",
@@ -946,7 +946,7 @@
 "fs:Al Arabi Irbid|jordan": {
 "c": "#FE0404",
 "cc": "jordan",
-"g": "wkf1725522.png",
+"g": "cm8282v3.png",
 "in": 1,
 "k": [
 "arabi irbid@jordan",
@@ -1034,7 +1034,8 @@
 "k": [
 "Al Gharraf@iraq",
 "fs:Al Gharraf",
-"gharraf@iraq"
+"gharraf@iraq",
+"الغراف@iraq"
 ],
 "l": "دوري نجوم العراق",
 "n": "الغراف",
@@ -1098,7 +1099,7 @@
 "fs:Al Jazeera Amman|jordan": {
 "c": "#DE1316",
 "cc": "jordan",
-"g": "fl6aedf43b.png",
+"g": "cm8283v3.png",
 "in": 1,
 "k": [
 "fs:Al Jazeera Amman",
@@ -1112,7 +1113,7 @@
 "fs:Al Kahraba|iraq": {
 "c": "#FF6504",
 "cc": "iraq",
-"g": "fl9ba5dba1.png",
+"g": "cm11279v3.png",
 "in": 1,
 "k": [
 "fs:Al Kahraba",
@@ -1154,7 +1155,7 @@
 "fs:Al Kuwait|kuwait": {
 "c": "#E12229",
 "cc": "kuwait",
-"g": "wk25ee4be6.png",
+"g": "cm10290v2.png",
 "in": 1,
 "k": [
 "fs:Al Kuwait",
@@ -1182,7 +1183,7 @@
 "fs:Al Mosul|iraq": {
 "c": "#EA1B25",
 "cc": "iraq",
-"g": "fle5048fa1.png",
+"g": "cm67503v6.png",
 "in": 1,
 "k": [
 "fs:Al Mosul",
@@ -1252,7 +1253,7 @@
 "fs:Al Najma|saudi arabia": {
 "c": "#146633",
 "cc": "saudi arabia",
-"g": "esbcf30ec8.png",
+"g": "cm24240v2.png",
 "in": 1,
 "k": [
 "fs:Al Najma",
@@ -1280,7 +1281,7 @@
 "fs:Al Nassr|saudi arabia": {
 "c": "#FBD12C",
 "cc": "saudi arabia",
-"g": "esc9ab6f14.png",
+"g": "cm7549v18.png",
 "k": [
 "fs:Al Nassr",
 "nassr@saudi arabia",
@@ -1348,7 +1349,7 @@
 "fs:Al Ramtha|jordan": {
 "c": "#5051F6",
 "cc": "jordan",
-"g": "cm21863v1.png",
+"g": "cm8281v2.png",
 "in": 1,
 "k": [
 "fs:Al Ramtha",
@@ -1430,7 +1431,7 @@
 "fs:Al Salt|jordan": {
 "c": "#024599",
 "cc": "jordan",
-"g": "fl4775d5e4.png",
+"g": "cm15387v1.png",
 "in": 1,
 "k": [
 "fs:Al Salt",
@@ -1544,7 +1545,7 @@
 "fs:Al Talaba|iraq": {
 "c": "#4458A6",
 "cc": "iraq",
-"g": "fl16ed286e.png",
+"g": "cm8244v2.png",
 "in": 1,
 "k": [
 "fs:Al Talaba",
@@ -1558,7 +1559,7 @@
 "fs:Al Wehdat|jordan": {
 "c": "#01A048",
 "cc": "jordan",
-"g": "fld7bc9dbe.png",
+"g": "cm8275v2.png",
 "in": 1,
 "k": [
 "fs:Al Wehdat",
@@ -1614,7 +1615,7 @@
 "fs:Amal Tiznit|morocco": {
 "c": "#3D6ECE",
 "cc": "morocco",
-"g": "fl0c6e8565.png",
+"g": "cm30489v2.png",
 "in": 1,
 "k": [
 "amal tiznit@morocco",
@@ -1751,7 +1752,7 @@
 "fs:Berkane|morocco": {
 "c": "#F25219",
 "cc": "morocco",
-"g": "fl4c3b6a87.png",
+"g": "cm9974v4.png",
 "in": 1,
 "k": [
 "berkane@morocco",
@@ -1845,7 +1846,7 @@
 "fs:CA Bizertin|tunisia": {
 "c": "#FAAA29",
 "cc": "tunisia",
-"g": "cm8769v1.png",
+"g": "fld3643719.png",
 "in": 1,
 "k": [
 "ca bizertin@tunisia",
@@ -1900,7 +1901,7 @@
 "fs:CS Sfaxien|tunisia": {
 "c": null,
 "cc": "tunisia",
-"g": "fl2951aac8.png",
+"g": "cm8232v1.png",
 "in": 1,
 "k": [
 "cs sfaxien@tunisia",
@@ -2009,7 +2010,7 @@
 "fs:Damac|saudi arabia": {
 "c": "#930704",
 "cc": "saudi arabia",
-"g": "esc29f0175.png",
+"g": "cm24241v4.png",
 "in": 1,
 "k": [
 "damac@saudi arabia",
@@ -2065,7 +2066,7 @@
 "fs:Diyala|iraq": {
 "c": "#F97702",
 "cc": "iraq",
-"g": "fl556e804d.png",
+"g": "cm69086v3.png",
 "in": 1,
 "k": [
 "diyala@iraq",
@@ -2203,7 +2204,7 @@
 "fs:Erbil|iraq": {
 "c": "#FCCC01",
 "cc": "iraq",
-"g": "fl9c10ef08.png",
+"g": "cm8254v2.png",
 "in": 1,
 "k": [
 "erbil@iraq",
@@ -2662,7 +2663,7 @@
 "fs:Karbala|iraq": {
 "c": "#0E4B17",
 "cc": "iraq",
-"g": "fl594220fc.png",
+"g": "cm8243v3.png",
 "in": 1,
 "k": [
 "fs:Karbala",
@@ -2991,7 +2992,8 @@
 "k": [
 "Naft Missan@iraq",
 "fs:Naft Missan",
-"naft missan@iraq"
+"naft missan@iraq",
+"نفط ميسان@iraq"
 ],
 "l": "دوري نجوم العراق",
 "n": "نفط ميسان",
@@ -3365,7 +3367,7 @@
 "fs:Shabab Al Ordon|jordan": {
 "c": "#F20404",
 "cc": "jordan",
-"g": "flb85adb4c.png",
+"g": "cm8277v2.png",
 "in": 1,
 "k": [
 "fs:Shabab Al Ordon",
@@ -3689,7 +3691,7 @@
 "fs:Widad Temara|morocco": {
 "c": "#FE0405",
 "cc": "morocco",
-"g": "fl61b16d96.png",
+"g": "cm21192v2.png",
 "in": 1,
 "k": [
 "fs:Widad Temara",
@@ -3703,7 +3705,7 @@
 "fs:Wydad AC|morocco": {
 "c": "#DA282F",
 "cc": "morocco",
-"g": "esac132fd8.png",
+"g": "cm8326v3.png",
 "in": 1,
 "k": [
 "fs:Wydad AC",
@@ -3866,7 +3868,7 @@
 "p": 0
 },
 "uae_kalba|united arab emirates": {
-"c": "#FDEC01",
+"c": "#F2D21B",
 "cc": "united arab emirates",
 "g": "uae_kalba.png",
 "in": 1,
@@ -3935,7 +3937,7 @@
 "p": 0
 },
 "uae_sharjah|united arab emirates": {
-"c": "#3556A6",
+"c": "#21409A",
 "cc": "united arab emirates",
 "g": "uae_sharjah.png",
 "in": 1,
@@ -3946,7 +3948,7 @@
 "الشارقه@united arab emirates"
 ],
 "l": "دوري أدنوك للمحترفين",
-"n": "Al Sharjah",
+"n": "الشارقة",
 "p": 0
 },
 "uae_united|united arab emirates": {
@@ -4205,7 +4207,7 @@
 "yk:الأهلي|egypt": {
 "c": "#C92638",
 "cc": "egypt",
-"g": "ykdd198442.png",
+"g": "cm8200v20.png",
 "in": 1,
 "k": [
 "ahly@egypt",
@@ -4263,7 +4265,7 @@
 "yk:الجونة|egypt": {
 "c": "#1B2B57",
 "cc": "egypt",
-"g": "ykdd96759f.png",
+"g": "cm8308v1.png",
 "in": 1,
 "k": [
 "el gouna@egypt",
@@ -4305,7 +4307,7 @@
 "yk:الزمالك|egypt": {
 "c": "#D52A31",
 "cc": "egypt",
-"g": "fl4a21129d.png",
+"g": "cm8201v5.png",
 "in": 1,
 "k": [
 "yk:الزمالك",
@@ -4462,7 +4464,7 @@
 "yk:بيراميدز|egypt": {
 "c": "#193559",
 "cc": "egypt",
-"g": "flc2b7e755.png",
+"g": "cm22143v2.png",
 "in": 1,
 "k": [
 "pyramids@egypt",
@@ -4630,7 +4632,7 @@
 "yk:زد|egypt": {
 "c": "#027A59",
 "cc": "egypt",
-"g": "yk47a97ced.png",
+"g": "cm29732v3.png",
 "in": 1,
 "k": [
 "yk:زد",
@@ -4658,7 +4660,7 @@
 "yk:سموحة|egypt": {
 "c": "#28307A",
 "cc": "egypt",
-"g": "fl585d3f33.png",
+"g": "cm8309v2.png",
 "in": 1,
 "k": [
 "smouha@egypt",
@@ -4672,7 +4674,7 @@
 "yk:سيراميكا كليوباترا|egypt": {
 "c": "#CB5224",
 "cc": "egypt",
-"g": "yk36466ca0.png",
+"g": "cm50882v3.png",
 "in": 1,
 "k": [
 "ceramica cleopatra@egypt",
@@ -4941,7 +4943,7 @@
 "yk:م. السويس بتروجت|egypt": {
 "c": "#0E286F",
 "cc": "egypt",
-"g": "yk7394ddc4.png",
+"g": "cm8302v4.png",
 "in": 1,
 "k": [
 "petrojet@egypt",
