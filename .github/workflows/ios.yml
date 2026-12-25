@@ -49,12 +49,19 @@ jobs:
           log="$RUNNER_TEMP/build.log"
           # المجلد المؤقت الافتراضي /var رابط إلى /private/var، وMetro يضيع ملف الودجت بين المسارين
           export EAS_LOCAL_BUILD_WORKINGDIR="$(cd "$RUNNER_TEMP" && pwd -P)/eas"
-          mkdir -p "$EAS_LOCAL_BUILD_WORKINGDIR"
-          if ! eas build --local --platform ios --profile production --non-interactive --freeze-credentials --output "$RUNNER_TEMP/jadwal.ipa" >"$log" 2>&1; then
-            grep -iE 'error|failed|not found|unable|denied' "$log" | cut -c1-600 | tail -60
-            echo "--- after 'build commands failed'"; grep -A6 'build commands failed' "$log" | cut -c1-600 | tail -20
-            exit 1
-          fi
+          export EAS_LOCAL_BUILD_SKIP_CLEANUP=1
+          # سطور الخطأ بس، وبدون أي سطر فيه توقيع أو حساب
+          safe() { grep -viE 'sign|provision|keychain|identit|team|certificate|profile|password|token|secret|p12|\.p8|apple id|@' | cut -c1-400; }
+          for try in 1 2; do
+            rm -rf "$EAS_LOCAL_BUILD_WORKINGDIR"; mkdir -p "$EAS_LOCAL_BUILD_WORKINGDIR"
+            if eas build --local --platform ios --profile production --non-interactive --freeze-credentials --output "$RUNNER_TEMP/jadwal.ipa" >"$log" 2>&1; then break; fi
+            echo "=== try $try failed"
+            grep -iE 'error|failed|not found|unable|denied' "$log" | safe | tail -40 || true
+            echo "--- last fastlane lines"; grep 'RUN_FASTLANE' "$log" | safe | tail -30 || true
+            echo "--- xcode log"; find "$EAS_LOCAL_BUILD_WORKINGDIR" -path '*node_modules*' -prune -o -name '*.log' -print 2>/dev/null | while read -r f; do echo "# $(basename "$f")"; grep -nE 'error:|fatal|Killed|signal|No space|timed out|\*\* ' "$f" | safe | tail -25 || true; done
+            echo "--- machine"; df -h / | tail -1; sysctl -n hw.memsize hw.ncpu vm.swapusage
+          done
+          [ -f "$RUNNER_TEMP/jadwal.ipa" ] || exit 1
           ls -lh "$RUNNER_TEMP/jadwal.ipa"
       - name: Submit to TestFlight
         env:
