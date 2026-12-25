@@ -425,7 +425,7 @@ def enrich(out, prev):
             for sd in ("home", "away"):
                 k = m[sd]
                 if k in KEEP or k.startswith("uae_"): continue
-                fn = crest365(k, g[sd + "Competitor"], T[k]["logo"]) if sim(T[k]["ar"], g[sd + "Competitor"]["name"]) >= .6 or sim(T[m["away" if sd == "home" else "home"]]["ar"], g[("away" if sd == "home" else "home") + "Competitor"]["name"]) >= .9 else ""
+                fn = crest365(k, g[sd + "Competitor"], T[k]["logo"]) if sim(T[k]["ar"], g[sd + "Competitor"]["name"]) >= .6 or (sim(T[k]["ar"], g[sd + "Competitor"]["name"]) >= .4 and sim(T[m["away" if sd == "home" else "home"]]["ar"], g[("away" if sd == "home" else "home") + "Competitor"]["name"]) >= .9) else ""
                 if fn and fn != T[k]["logo"]: T[k]["logo"] = fn; blank.discard(k)
             for sd in ("home", "away"):
                 if m[sd] in blank and sim(T[m[sd]]["ar"], g[sd + "Competitor"]["name"]) >= .6:
