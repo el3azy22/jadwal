@@ -64,8 +64,8 @@ export const FitCtx = createContext<Fit>({});
 /** شعارات بطولات بيضاء تحتاج خلفية غامقة */
 export const DarkCtx = createContext<string[]>([]);
 const flag = (f: string) => (f === 'GB-ENG' ? '\u{1F3F4}\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}' : [...f].map(x => String.fromCodePoint(0x1f1a5 + x.charCodeAt(0))).join(''));
-const letter = (n: string) => n.replace(/^ال/, '')[0] ?? '';
-const hex = (c?: string) => (/^#[0-9a-f]{6}$/i.test(c ?? '') ? c! : C.em);
+export const letter = (n: string) => n.replace(/^ال/, '')[0] ?? '';
+export const hex = (c?: string) => (/^#[0-9a-f]{6}$/i.test(c ?? '') ? c! : C.em);
 /** لون الفريق بنفس الدرجة لكل الفرق: الصبغة من شعاره، والقوة والغمق موحدة، عشان ما يصرخ لون جنب لون. وبدون لون أو أبيض وأسود: رمادي مزرق */
 export function tone(c?: string) {
   if (!/^#[0-9a-f]{6}$/i.test(c ?? '')) return '#5B7583';
@@ -75,7 +75,7 @@ export function tone(c?: string) {
   const S = Math.min(s, warm ? 0.8 : 0.7), L = warm ? Math.min(0.54, Math.max(0.48, l)) : Math.min(0.46, Math.max(0.36, l)), a = S * Math.min(L, 1 - L);
   return '#' + [0, 8, 4].map(i => { const q = (i + h / 30) % 12; return Math.round(255 * (L - a * Math.max(-1, Math.min(q - 3, 9 - q, 1)))).toString(16).padStart(2, '0'); }).join('');
 }
-const light = (h: string) => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); return 0.299 * r + 0.587 * g + 0.114 * b > 165; };
+export const light = (h: string) => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); return 0.299 * r + 0.587 * g + 0.114 * b > 165; };
 /** شعار الفريق على القرص المعدني؛ المنتخب في الاختيار بعلمه؛ وبدون شعار أول حرف */
 export function Crest({ s, n, logo, color, f }: { s: number; n: string; logo?: string; color?: string; f?: string }) {
   const fits = useContext(FitCtx), [bad, setBad] = useState(false), k = logo ? fits[logo] : undefined;
@@ -108,8 +108,8 @@ export function Crest3D({ t, s }: { t: Team; s: number }) {
   const lay = (x: number, y: number, c: string) => <Image key={`${x}_${y}_${c}`} source={src} tintColor={c} contentFit="contain" cachePolicy="memory-disk" style={[box, { left: x * k, top: y * k }]} />;
   const glow = <Svg width={s * 1.5} height={s * 1.5} viewBox="0 0 100 100" style={{ position: 'absolute', left: -s * 0.25, top: -s * 0.17 }}><Defs><RadialGradient id="cs" cx="0.5" cy="0.5" r="0.5"><Stop offset="0.45" stopColor="#031824" stopOpacity={0.6} /><Stop offset="1" stopColor="#031824" stopOpacity={0} /></RadialGradient></Defs><Circle cx="50" cy="50" r="50" fill="url(#cs)" /></Svg>;
   if (!CRESTS || !t.logo || bad || SQUARE.includes(t.logo)) {
-    const d = s * 0.92, o = (s - d) / 2, disc = (y: number, c: string) => <View key={y} style={{ position: 'absolute', left: o + y * k, top: o + y * k, width: d, height: d, borderRadius: d, backgroundColor: c }} />;
-    return <View style={{ width: s, height: s, alignItems: 'center', justifyContent: 'center' }}>{glow}{[4, 3, 2, 1].map(i => disc(i, '#7F99A6'))}{disc(0, '#F4F9FB')}{SQUARE.includes(t.logo ?? '') && CRESTS && !bad ? <Image source={src} onError={() => setBad(true)} contentFit="contain" style={{ width: d * 0.68, height: d * 0.68 }} /> : <T s={s * 0.42} w={700} c={C.em} lh={s * 0.66} mid>{letter(t.ar)}</T>}</View>;
+    const bg = CRESTS ? '' : hex(t.color), d = s * 0.92, o = (s - d) / 2, disc = (y: number, c: string) => <View key={y} style={{ position: 'absolute', left: o + y * k, top: o + y * k, width: d, height: d, borderRadius: d, backgroundColor: c }} />;
+    return <View style={{ width: s, height: s, alignItems: 'center', justifyContent: 'center' }}>{glow}{[4, 3, 2, 1].map(i => disc(i, '#7F99A6'))}{disc(0, bg ? '#ffffff' : '#F4F9FB')}{!!bg && <View style={{ position: 'absolute', width: d * 0.92, height: d * 0.92, borderRadius: d, backgroundColor: bg }} />}{SQUARE.includes(t.logo ?? '') && CRESTS && !bad ? <Image source={src} onError={() => setBad(true)} contentFit="contain" style={{ width: d * 0.68, height: d * 0.68 }} /> : <T s={s * 0.42} w={700} c={!bg ? C.em : light(bg) ? C.ink : '#fff'} lh={s * 0.66} mid>{letter(t.ar)}</T>}</View>;
   }
   return (
     <View style={{ width: s, height: s, direction: 'ltr' }}>

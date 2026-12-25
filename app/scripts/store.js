@@ -68,6 +68,7 @@ module.exports = async ({ token, identifier, push }) => {
   await step("age rating", async () => patch("ageRatingDeclarations", (await get(`appInfos/${info.id}/ageRatingDeclaration`)).id, L.age));
   await step("review notes", async () => {
     const d = await get(`appStoreVersions/${version.id}/appStoreReviewDetail`);
+    if (d?.attributes.notes === L.review.notes) return;
     return d ? patch("appStoreReviewDetails", d.id, L.review) : post("appStoreReviewDetails", L.review, { appStoreVersion: rel("appStoreVersions", version.id) });
   });
   if (L.free) await step("free price", async () => {
