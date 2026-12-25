@@ -153,14 +153,20 @@ const OWN: Record<string, Own> = {
 };
 export const ownLogo = (name: string, logo: string | 0): Own | undefined => (CRESTS && !logo ? OWN[name] : undefined);
 export const OwnLogo = ({ o, h }: { o: Own; h: number }) => <Image source={o[0]} contentFit="contain" style={{ width: h * o[1], height: h, borderRadius: 3 }} />;
-export function Chip({ x, na, dim, k = 1, wide }: { x?: Channel; na?: boolean; dim?: string; k?: number; wide?: number }) {
+/** نسخ بيضا للشعارات الغامقة: [الصورة، العرض ÷ الارتفاع، الارتفاع]، من tools/light_logos.py */
+const LIGHT: Record<string, [number, number, number]> = {
+  kas: [require('../assets/ch/kas-light.png'), 160 / 29, 11], shd: [require('../assets/ch/shd-light.png'), 160 / 45, 14], ons: [require('../assets/ch/ons-light.png'), 160 / 76, 18],
+  thm: [require('../assets/ch/thm-light.png'), 140 / 160, 15], dz: [require('../assets/ch/dz-light.png'), 122 / 120, 19],
+};
+/** uni: شريحة موحدة بلون ومقاس واحد لكل القنوات (صورة المشاركة) */
+export function Chip({ x, na, dim, k = 1, wide, uni }: { x?: Channel; na?: boolean; dim?: string; k?: number; wide?: number; uni?: boolean }) {
   if (na || !x) return <T s={12} w={500} c={dim ?? C.soft}>لم تُعلن القناة</T>;
   const logo = CRESTS ? x[1] : 0, own = ownLogo(x[0], x[1]), self = logo && SELF.test(logo), n = /((?:XTRA |الفرنسية |الإنجليزية )?\d)$/.exec(x[0]);
-  const lab = own ? own[4] : !self ? x[0] : n ? n[1] : x[0].endsWith('Max') ? 'Max' : '', dark = own ? own[3] : !!logo && !!x[2];
+  const lab = own ? own[4] : !self ? x[0] : n ? n[1] : x[0].endsWith('Max') ? 'Max' : '', dark = uni || (own ? own[3] : !!logo && !!x[2]), li = uni ? LIGHT[x[0] === 'التلفزيون الجزائري' ? 'dz' : String(logo)] : undefined;
   return (
     <View accessible accessibilityLabel={x[0]} style={[u.chip, (k !== 1 || !!wide) && { gap: 5 * k, minHeight: 26 * k, paddingVertical: 3 * k, paddingHorizontal: 8 * k, borderRadius: 8 * k, borderWidth: k, width: wide, justifyContent: 'center' }, dark ? { backgroundColor: C.deep, borderColor: '#ffffff33' } : null]}>
-      {own ? <OwnLogo o={own} h={own[2] * k} /> : logo ? <ChLogo id={logo} h={16 * k} max={54 * k} /> : null}
-      {lab ? <T s={12 * k} w={self ? 700 : 600} c={dark ? '#fff' : C.ink} lh={17 * k} n={wide ? 1 : undefined} fit={!!wide} style={wide ? { flexShrink: 1 } : undefined}>{lab}</T> : null}
+      {li ? <Image source={li[0]} contentFit="contain" style={{ width: li[2] * li[1] * k, height: li[2] * k }} /> : own ? <OwnLogo o={own} h={own[2] * k} /> : logo ? <ChLogo id={logo} h={16 * k} max={54 * k} /> : null}
+      {lab ? <T s={12 * k * (uni ? Math.min(1, (own ? 14.5 : 18) / lab.length) : 1)} w={self ? 700 : 600} c={dark ? '#fff' : C.ink} lh={17 * k} n={wide ? 1 : undefined} fit={!!wide} style={wide ? { flexShrink: 1 } : undefined}>{lab}</T> : null}
     </View>
   );
 }
