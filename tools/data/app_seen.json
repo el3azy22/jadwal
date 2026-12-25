@@ -1265,7 +1265,7 @@
 "p": 0
 },
 "fs:Al Najma|bahrain": {
-"c": "#020564",
+"c": "#146633",
 "cc": "bahrain",
 "g": "cm16937v2.png",
 "in": 1,
@@ -1569,7 +1569,7 @@
 "p": 0
 },
 "fs:Al Shorta|iraq": {
-"c": "#941A21",
+"c": "#088837",
 "cc": "iraq",
 "g": "cm8333v4.png",
 "in": 1,
@@ -1585,7 +1585,7 @@
 "p": 0
 },
 "fs:Al Shorta|syria": {
-"c": "#941A21",
+"c": "#088837",
 "cc": "syria",
 "g": "cm8333v4.png",
 "in": 1,
@@ -1643,7 +1643,7 @@
 "p": 1
 },
 "fs:Al Wahda|syria": {
-"c": "#FE8210",
+"c": "#901C49",
 "cc": "syria",
 "g": "cm8335v2.png",
 "in": 1,
@@ -3155,7 +3155,7 @@
 "p": 1
 },
 "fs:Naft Missan|iraq": {
-"c": "#792537",
+"c": "#05863A",
 "cc": "iraq",
 "g": "cm8250v2.png",
 "in": 1,
