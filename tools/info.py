@@ -139,6 +139,33 @@ def pieces365(day):
         out.append((g[0], g[1], [x.strip() for x in re.split(r"\s+[–-]\s+|،|/|\s+و(?=[ء-ي]+ [ء-ي]+$)", k) if x.strip()]))
     return out
 
+MON = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"]
+def code365(t, out):
+    """قنوات 365 مكتوبة بالإنجليزي: نفس الرمز اللي يعطيه YSscores لنفس القناة. غير المعروفة نتركها"""
+    for pat, ar in ((r"iraqi?\s+syriac", "العراقية السريانية"), (r"iraqi?\s+sport", "العراقية الرياضية"), (r"moroc", "الرياضية المغربية"), (r"algeria", "التلفزيون الجزائري"), (r"kuwait", "الكويت الرياضية"), (r"oman", "عمان الرياضية"), (r"jordan", "الأردن الرياضية")):
+        if re.search(pat, t, re.I): return ys_code(ar, out)
+    c = ys_channel(t); return c if c in out["channels"] else ""
+def daily365(out):
+    """مقال 365 «القنوات الناقلة لمباريات اليوم …»: كل قنوات كل مباراة [(أرض، ضيف، [الرموز]، هل عرفنا كل القنوات)]"""
+    d = dt.date.fromisoformat(out["date"]); res = []
+    sm = S.get("https://www.365scores.com/ar/news/magazine/post-sitemap1.xml", cache=S.SRC / "sm365.xml", ttl=2400)
+    for u, lm in sorted(re.findall(r"<loc>([^<]+)</loc>\s*<lastmod>([^<]+)", sm), key=lambda x: x[1], reverse=True):
+        name = urllib.parse.unquote(u)
+        if lm[:10] < (d - dt.timedelta(1)).isoformat(): break
+        if "القنوات-الناقلة-لمباريات-اليوم" not in name: continue
+        pg = S.get(urllib.parse.quote(name, safe=":/"), cache=S.SRC / f"d365_{re.sub(chr(92) + 'D', '', lm)[:14]}.html", ttl=86400)
+        h1 = " ".join(re.sub(r"<[^>]+>", " ", "".join(re.findall(r"<h1.*?</h1>", pg, re.S)[:1])).split())
+        if not re.search(rf"\b{d.day} {MON[d.month - 1]} {d.year}", h1): continue
+        for tr in re.findall(r"<tr.*?</tr>", pg, re.S):
+            c = [" ".join(html.unescape(re.sub(r"<[^>]+>", " ", x)).split()) for x in re.findall(r"<t[dh].*?</t[dh]>", tr, re.S)]
+            g = re.split(r"\s+ضد\s+", c[0]) if len(c) == 3 else []
+            if len(g) != 2: continue
+            cs = [code365(x, out) for x in re.split(r"\s*(?:/|،|\+|\|)\s*", c[2]) if x]
+            ok = [x for x in dict.fromkeys(cs) if x]
+            if ok: res.append((g[0], g[1], ok, all(cs)))
+        break
+    return res
+
 def comp_logo(cid):
     n = f"cp{cid}"
     if S.has_crest(n + ".png", CREST): return n
@@ -330,10 +357,11 @@ def merge(chs, src, others):
         # نفس الشبكة برقم ثاني: نثق بمصدرنا (جدول beIN الرسمي) وما نضيف
     if any(c[0] in "bx" for c in keep) and "tod" not in keep: keep.append("tod")
     return keep or ["na"]
-def ys_apply(out, seen=None):
+def ys_apply(out, seen=None, extra=None):
     """كل القنوات الناقلة ومعلق كل قناة. نعيد القراءة كل ساعة لين تخلص المباراة، لأن المعلق والقناة يتغيرون في يومها.
-    seen: قنوات كل مباراة من المصادر الثانية في هاللفة {المباراة: [قائمة القنوات]}"""
-    T = out["teams"]; M = out["matches"]; rows = ys_list(); n = 0; more = {}; seen = seen or {}
+    seen: قنوات كل مباراة من المصادر الثانية في هاللفة {المباراة: [قائمة القنوات]}
+    extra: قنوات من مصدر ثاني قايمته ناقصة عندنا (فيها قناة ما عرفناها): نضيفها وما نمسح بسببها"""
+    T = out["teams"]; M = out["matches"]; rows = ys_list(); n = 0; more = {}; seen = seen or {}; extra = extra or {}
     for l in {m["league"] for m in M} & set(YS_ONLY):
         try: more[l] = ys_league(YS_ONLY[l])
         except Exception as e: print("YSscores", l, repr(e))
@@ -349,9 +377,13 @@ def ys_apply(out, seen=None):
             except Exception as e: print("YSscores", url[m["id"]], repr(e))
         rd = [(ys_code(t, out), k.strip()) for t, k in info]; rd = [x for x in rd if x[0]]
         src = list(dict.fromkeys(c for c, _ in rd)); others = seen.get(m["id"], [])
-        if not src and not others: continue
+        more1 = extra.get(m["id"], [])
+        if not src and not others and not more1: continue
         b = (list(m["channels"]), dict(com))
-        chs = merge(m["channels"], src, others) if src else merge(m["channels"], others[0], others[1:])
+        chs = merge(m["channels"], src, others) if src else m["channels"]
+        if not src:   # المصدر الأول ساكت: نضيف من الثاني وما نمسح
+            for o in others: chs = merge(chs, o, [])
+        if more1: chs = merge(chs, more1, [])
         said = {c: k for c, k in rd if known(k)}
         com = {c: k for c, k in com.items() if c in chs and not (who(k) in {who(x) for x in said.values()} and who(said.get(c, "")) != who(k))}   # المصدر يذكره على قناة غير هذي
         com.update({c: k for c, k in said.items() if c in chs and who(com.get(c, "")) != who(k)})   # معلق جديد أو تبدّل
@@ -371,7 +403,7 @@ def enrich(out, prev):
     except Exception as e: print("الأسماء العربية:", repr(e))
     for c, x in (prev or {}).get("channels", {}).items():
         if c[0] == "z": out["channels"].setdefault(c, x)   # قنوات انضافت من المصدر في لفة سابقة
-    seen = {}
+    seen, extra = {}, {}
     for m in M:
         o = old.get(m["id"], {})
         if o.get("cm"): m["cm"] = o["cm"]
@@ -408,7 +440,16 @@ def enrich(out, prev):
             place(m, p[2])
         print(f"معلقون من المصدر الثاني: {k}")
     except Exception as e: print("معلقو 365:", repr(e))
-    try: ys_apply(out, seen)
+    try:
+        D = daily365(out); k = 0; ids = {}
+        for flip in (0, 1):   # 365 يقلب الأرض والضيف أحياناً
+            rw = [(i, *(r[1::-1] if flip else r[:2]), None) for i, r in enumerate(D) if i not in ids.values()]
+            ids.update({m: i for m, i in ys_pick([o for o in ours if o[0] not in ids], rw).items()})
+        for mid, i in ids.items():
+            seen.setdefault(mid, []).append(D[i][2]) if D[i][3] else extra.setdefault(mid, []).extend(D[i][2]); k += 1
+        print(f"قنوات 365: {k} من {len(D)}")
+    except Exception as e: print("قنوات 365:", repr(e))
+    try: ys_apply(out, seen, extra)
     except Exception as e: print("YSscores:", repr(e))
     try: apply_guide(out, old)
     except Exception as e: print("جدول beIN:", repr(e))
