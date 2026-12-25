@@ -1,0 +1,107 @@
+// The App Store page of the app: prints its state, and with push fills the draft from app/store/listing.json and
+// app/store/<display type>/*.png. It never submits for review. Contact details are only reported as set or missing,
+// because the log is public.
+const fs = require("fs");
+const path = require("path");
+const crypto = require("crypto");
+
+module.exports = async ({ token, identifier, push }) => {
+  const call = async (method, url, body, allow = []) => {
+    const res = await fetch(url.startsWith("http") ? url : "https://api.appstoreconnect.apple.com/" + (/^v\d/.test(url) ? "" : "v1/") + url, {
+      method, headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" }, body: body && JSON.stringify(body),
+    });
+    if (allow.includes(res.status)) return null;
+    const text = await res.text(), json = text ? JSON.parse(text) : {};
+    if (!res.ok) throw new Error(`Apple answered ${res.status} to ${method} ${url.split("?")[0]}: ${(json.errors || []).map((e) => `${e.code} ${e.detail || e.title}`).join(" | ")}`);
+    return json.data;
+  };
+  const get = (url) => call("GET", url, undefined, [404]);
+  const patch = (type, id, attributes, relationships) => call("PATCH", `${type}/${id}`, { data: { type, id, attributes, relationships } });
+  const post = (type, attributes, relationships) => call("POST", type, { data: { type, attributes, relationships } });
+  const rel = (type, id) => ({ data: { type, id } });
+
+  const app = (await get(`apps?filter[bundleId]=${identifier}`)).find((a) => a.attributes.bundleId === identifier);
+  if (!app) throw new Error("NO_APP");
+  const info = (await get(`apps/${app.id}/appInfos`)).find((i) => (i.attributes.state || i.attributes.appStoreState) !== "READY_FOR_DISTRIBUTION");
+  const version = (await get(`apps/${app.id}/appStoreVersions?limit=5`))[0];
+  const show = async (title) => {
+    console.log(`\n=== ${title}`);
+    const a = (await get(`apps/${app.id}`)).attributes;
+    console.log("APP", JSON.stringify({ name: a.name, locale: a.primaryLocale, contentRights: a.contentRightsDeclaration }));
+    console.log("VERSION", JSON.stringify((await get(`appStoreVersions/${version.id}`)).attributes));
+    console.log("BUILD", (await get(`appStoreVersions/${version.id}/build`))?.attributes.version ?? "none");
+    for (const b of await get(`builds?filter[app]=${app.id}&sort=-uploadedDate&limit=3`)) console.log(" uploaded", b.attributes.version, b.attributes.processingState, b.attributes.usesNonExemptEncryption);
+    for (const l of await get(`appInfos/${info.id}/appInfoLocalizations`)) console.log("INFO", JSON.stringify(l.attributes));
+    for (const l of await get(`appStoreVersions/${version.id}/appStoreVersionLocalizations`)) {
+      console.log("PAGE", JSON.stringify(l.attributes));
+      for (const s of await get(`appStoreVersionLocalizations/${l.id}/appScreenshotSets`)) {
+        const shots = await get(`appScreenshotSets/${s.id}/appScreenshots`);
+        console.log("SHOTS", s.attributes.screenshotDisplayType, shots.map((x) => `${x.attributes.fileName}:${x.attributes.assetDeliveryState?.state}`).join(" "));
+      }
+    }
+    console.log("CATEGORY", (await get(`appInfos/${info.id}/primaryCategory`))?.id, (await get(`appInfos/${info.id}/secondaryCategory`))?.id);
+    console.log("AGE", JSON.stringify((await get(`appInfos/${info.id}/ageRatingDeclaration`))?.attributes));
+    const r = (await get(`appStoreVersions/${version.id}/appStoreReviewDetail`))?.attributes;
+    console.log("REVIEW", r ? Object.entries(r).map(([k, v]) => `${k}=${typeof v === "boolean" ? v : v ? "set" : "missing"}`).join(" ") : "none");
+    console.log("PRICE", (await get(`apps/${app.id}/appPriceSchedule`)) ? "set" : "none");
+    const av = await get(`v1/apps/${app.id}/appAvailabilityV2`);
+    console.log("AVAILABILITY", av ? JSON.stringify(av.attributes) : "none");
+  };
+  if (!push) return show("Now");
+
+  const dir = path.join(__dirname, "../store"), L = JSON.parse(fs.readFileSync(path.join(dir, "listing.json"), "utf8"));
+  const step = async (name, run) => { try { await run(); console.log("ok  ", name); } catch (e) { process.exitCode = 1; console.log("FAIL", name, e.message); } };
+  const infoLocs = await get(`appInfos/${info.id}/appInfoLocalizations`), pages = await get(`appStoreVersions/${version.id}/appStoreVersionLocalizations`);
+  const il = infoLocs.find((l) => l.attributes.locale === app.attributes.primaryLocale), pl = pages.find((l) => l.attributes.locale === app.attributes.primaryLocale);
+  await step("name, subtitle, privacy link", () => patch("appInfoLocalizations", il.id, L.info));
+  await step("description, keywords, links", () => patch("appStoreVersionLocalizations", pl.id, L.page));
+  await step("version", () => patch("appStoreVersions", version.id, L.version));
+  await step("categories", () => patch("appInfos", info.id, undefined, { primaryCategory: rel("appCategories", L.categories[0]), ...(L.categories[1] ? { secondaryCategory: rel("appCategories", L.categories[1]) } : {}) }));
+  await step("content rights", () => patch("apps", app.id, { contentRightsDeclaration: L.contentRights }));
+  await step("age rating", async () => patch("ageRatingDeclarations", (await get(`appInfos/${info.id}/ageRatingDeclaration`)).id, L.age));
+  await step("review notes", async () => {
+    const d = await get(`appStoreVersions/${version.id}/appStoreReviewDetail`);
+    return d ? patch("appStoreReviewDetails", d.id, L.review) : post("appStoreReviewDetails", L.review, { appStoreVersion: rel("appStoreVersions", version.id) });
+  });
+  if (L.free) await step("free price", async () => {
+    if (await get(`apps/${app.id}/appPriceSchedule`)) { const m = await get(`appPriceSchedules/${app.id}/manualPrices?limit=1`); if (m?.length) return; }
+    const free = (await get(`apps/${app.id}/appPricePoints?filter[territory]=USA&limit=5`)).find((p) => Number(p.attributes.customerPrice) === 0);
+    await call("POST", "appPriceSchedules", {
+      data: { type: "appPriceSchedules", relationships: { app: rel("apps", app.id), baseTerritory: rel("territories", "USA"), manualPrices: { data: [{ type: "appPrices", id: "${free}" }] } } },
+      included: [{ type: "appPrices", id: "${free}", attributes: { startDate: null }, relationships: { appPricePoint: rel("appPricePoints", free.id) } }],
+    });
+  });
+  if (L.everywhere) await step("availability", async () => {
+    if (await get(`v1/apps/${app.id}/appAvailabilityV2`)) return;
+    const all = (await get("territories?limit=200")).map((t) => t.id);
+    await call("POST", "v2/appAvailabilities", {
+      data: { type: "appAvailabilities", attributes: { availableInNewTerritories: true }, relationships: { app: rel("apps", app.id), territoryAvailabilities: { data: all.map((t) => ({ type: "territoryAvailabilities", id: "${" + t + "}" })) } } },
+      included: all.map((t) => ({ type: "territoryAvailabilities", id: "${" + t + "}", attributes: { available: true }, relationships: { territory: rel("territories", t) } })),
+    });
+  });
+  const sets = await get(`appStoreVersionLocalizations/${pl.id}/appScreenshotSets`);
+  for (const display of fs.readdirSync(dir).filter((d) => d.startsWith("APP_"))) await step("screenshots " + display, async () => {
+    const set = sets.find((s) => s.attributes.screenshotDisplayType === display) || (await post("appScreenshotSets", { screenshotDisplayType: display }, { appStoreVersionLocalization: rel("appStoreVersionLocalizations", pl.id) }));
+    const files = fs.readdirSync(path.join(dir, display)).filter((f) => /\.(png|jpg)$/.test(f)).sort().map((f) => { const data = fs.readFileSync(path.join(dir, display, f)); return { f, data, md5: crypto.createHash("md5").update(data).digest("hex") }; });
+    const old = await get(`appScreenshotSets/${set.id}/appScreenshots`);
+    if (old.length === files.length && files.every((x, i) => old[i].attributes.sourceFileChecksum === x.md5)) return;
+    for (const o of old) await call("DELETE", `appScreenshots/${o.id}`);
+    const ids = [];
+    for (const { f, data, md5 } of files) {
+      const shot = await post("appScreenshots", { fileName: f, fileSize: data.length }, { appScreenshotSet: rel("appScreenshotSets", set.id) });
+      for (const op of shot.attributes.uploadOperations) {
+        const res = await fetch(op.url, { method: op.method, headers: Object.fromEntries(op.requestHeaders.map((h) => [h.name, h.value])), body: data.subarray(op.offset, op.offset + op.length) });
+        if (!res.ok) throw new Error(`upload of ${f} answered ${res.status}`);
+      }
+      await patch("appScreenshots", shot.id, { uploaded: true, sourceFileChecksum: md5 }); ids.push(shot.id);
+    }
+    await call("PATCH", `appScreenshotSets/${set.id}/relationships/appScreenshots`, { data: ids.map((id) => ({ type: "appScreenshots", id })) });
+  });
+  if (L.build) await step("build " + L.build, async () => {
+    const b = (await get(`builds?filter[app]=${app.id}&filter[version]=${L.build}&limit=1`))[0];
+    if (!b || b.attributes.processingState !== "VALID") throw new Error("not ready yet");
+    await call("PATCH", `appStoreVersions/${version.id}/relationships/build`, rel("builds", b.id));
+  });
+  await new Promise((r) => setTimeout(r, 20000));
+  await show("After");
+};
