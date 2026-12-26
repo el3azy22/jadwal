@@ -112,7 +112,7 @@
 "p": 0
 },
 "13819|egypt": {
-"c": "#00BFE9",
+"c": "#E40015",
 "cc": "egypt",
 "g": "cm8610v2.png",
 "in": 1,
@@ -1948,7 +1948,7 @@
 "fs:Braga|portugal": {
 "c": "#D2232A",
 "cc": "portugal",
-"g": "cm895v5.png",
+"g": "cm895v1798032019.png",
 "in": 1,
 "k": [
 "braga@portugal",
@@ -3144,6 +3144,20 @@
 "n": "مانييما",
 "p": 1
 },
+"fs:Maritimo|portugal": {
+"c": "#00763A",
+"cc": "portugal",
+"g": "cm892v5.png",
+"in": 1,
+"k": [
+"fs:Maritimo",
+"maritimo@portugal",
+"ماريتيمو@portugal"
+],
+"l": "الدوري البرتغالي",
+"n": "ماريتيمو",
+"p": 0
+},
 "fs:Megrine|tunisia": {
 "c": "#A2131F",
 "cc": "tunisia",
@@ -3250,6 +3264,20 @@
 ],
 "l": "الرابطة التونسية المحترفة الأولى",
 "n": "الاتحاد المنستيري",
+"p": 0
+},
+"fs:Nacional|portugal": {
+"c": "#002F80",
+"cc": "portugal",
+"g": "cm894v1.png",
+"in": 1,
+"k": [
+"fs:Nacional",
+"nacional@portugal",
+"ناسيونال@portugal"
+],
+"l": "الدوري البرتغالي",
+"n": "ناسيونال",
 "p": 0
 },
 "fs:Naft Missan|iraq": {
