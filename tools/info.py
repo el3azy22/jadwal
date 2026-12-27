@@ -243,6 +243,8 @@ def apply_guide(out, old):
 # ---------- شعارات الأندية الحالية من 365scores (رقم النسخة يتغير مع كل شعار جديد، فالتحديث تلقائي) ----------
 KEEP = json.load(open(DATA / "logo_keep.json")) if (DATA / "logo_keep.json").exists() else {}   # شعار معتمد يدوياً: معرّف الفريق ← ملف. له الأولوية دائماً
 LV = DATA / "logo365.json"
+FIXED = {k: v for k, v in (json.load(open(DATA / "logo_fix.json")) if (DATA / "logo_fix.json").exists() else {}).items() if "@" in k}   # الاسم@البلد ← شعار مراجَع بالعين
+def fixed_crest(t): return next((FIXED[k] for k in t.get("k", []) if k in FIXED), "")
 def crest365(key, g, cur):
     """شعار 365 إذا كان واضحاً (200 بكسل فأكثر) أو إذا كان شعارنا مختلفاً عنه. وإلا نبقى على شعارنا لأنه أوضح"""
     mem = json.load(open(LV)) if LV.exists() else {}; fn = f"cm{g['id']}v{g.get('imageVersion', 1)}.png"
@@ -284,7 +286,7 @@ def ys_channel(t):
     return ""
 def ys_code(t, out):
     """رمز القناة. قناة معلنة ما هي في قائمتنا تنضاف باسمها كما في المصدر، بدل ما تختفي وتطلع «لم تُعلن القناة»"""
-    c = ys_channel(t); t = " ".join(re.sub(r"\bHD\b", " ", t).split())
+    c = ys_channel(t); t = " ".join(re.sub(r"\bHD\b|\{[^}]*\}|\([^)]*سات\)", " ", t).split())   # «تمازيغت {8}» و«الوطنية 2 (يوتل سات)»: الرقم والقمر مب من اسم القناة
     if c: return c if c in out["channels"] else ""
     if len(t) < 3 or len(t) > 32 or re.search(r"غير|يعلن|معلن|يحدد|لا توجد|لا يوجد", t) or not re.search(r"[ء-يA-Za-z]{3}", t): return ""
     c = "z" + hashlib.md5(who(t).encode()).hexdigest()[:6]
@@ -465,7 +467,7 @@ def enrich(out, prev):
             m, g = by[mid], th[i][0]
             for sd in ("home", "away"):
                 k = m[sd]
-                if k in KEEP or k.startswith("uae_"): continue
+                if k in KEEP or k.startswith("uae_") or fixed_crest(T[k]): continue
                 fn = crest365(k, g[sd + "Competitor"], T[k]["logo"]) if sim(T[k]["ar"], g[sd + "Competitor"]["name"]) >= .6 or (sim(T[k]["ar"], g[sd + "Competitor"]["name"]) >= .4 and sim(T[m["away" if sd == "home" else "home"]]["ar"], g[("away" if sd == "home" else "home") + "Competitor"]["name"]) >= .9) else ""
                 if fn and fn != T[k]["logo"]: T[k]["logo"] = fn; blank.discard(k)
             for sd in ("home", "away"):
@@ -481,7 +483,12 @@ def enrich(out, prev):
                 v = venue(g["id"])
                 if v: m["v"] = v
         for k, t in T.items():
-            if k in KEEP: t["logo"] = KEEP[k]; blank.discard(k)
+            fn = fixed_crest(t) or KEEP.get(k)
+            if fn and fn != t["logo"]: t["logo"], t["color"] = fn, None
+            if fn: blank.discard(k)
+            if t["logo"] and not t.get("color"):   # الشعار تغيّر بعد build.py: لونه من الشعار نفسه
+                import build
+                t["color"] = build.crest_color(t["logo"])
         json.dump(CL, open(LG, "w"), ensure_ascii=False, indent=0)
     if blank: print("أندية بلا شعار:", [T[k]["ar"] for k in blank])
     print(f"الملاعب: {sum(1 for m in M if m.get('v'))} من {len(M)}" + (f"، بطولات بلا شعار: {[out['leagues'][l]['ar'] for l in nol]}" if nol else ""))

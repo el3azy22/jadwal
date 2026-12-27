@@ -4,13 +4,13 @@ import { Image as RNImage, Linking, Pressable, RefreshControl, ScrollView, Scrol
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, G, Line, LinearGradient as SLG, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { useApp } from './app-context';
-import { C } from './config';
-import { best, common, Day, groups, Match, mine, onMine, shown, st, word } from './model';
+import { BAR, C } from './config';
+import { best, Day, groups, Match, mine, onMine, over, sameCh, shown, st, word } from './model';
 import { ap, Clock, cnt, DAYS, dO, hm, loc, longDay, per, shift, tzName } from './time';
-import { Btn, Chips, Icon, LeagueTag, Moved, Name, Score, START, Status, T, TeamCrest, u } from './ui';
+import { Btn, Chips, Fill, Icon, LeagueLogo, LeagueTag, Moved, Name, Score, START, Status, T, TeamCrest, tone, u } from './ui';
 import { Watch } from './Watch';
 
-type Props = { cur: string; today: string; setCur: (d: string) => void; state: 'load' | 'ok' | 'none' | 'err'; off: boolean; refresh: () => Promise<void>; bottom: number };
+type Props = { cur: string; today: string; /** عقب نص الليل ومباريات السهرة بعدها ما خلصت */ night: boolean; setCur: (d: string) => void; state: 'load' | 'ok' | 'none' | 'err'; off: boolean; refresh: () => Promise<void>; bottom: number };
 
 export const moved = (m: Match, s: string, full?: boolean) => (m.mv != null && s === 'up' ? (full ? 'تغيّر الموعد، كان ' + hm(loc(m.t + (m.mv - m.mins) * 6e4)) : 'تغيّر الموعد') : '');
 
@@ -19,45 +19,61 @@ export function Bell({ m, s = 32 }: { m: Match; s?: number }) {
   const { bell, belled } = useApp(), on = belled(m);
   return (
     <Pressable onPress={() => bell(m)} hitSlop={8} accessibilityRole="switch" accessibilityState={{ checked: on }} accessibilityLabel="ذكّرني قبل المباراة"
-      style={{ width: s, height: s, borderRadius: s, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? C.em : '#EAF3F8' }}><Icon n="bell" s={s * 0.53} c={on ? '#fff' : '#5E7F8F'} /></Pressable>
+      style={{ width: s, height: s, borderRadius: s, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? C.em : C.mist }}><Icon n="bell" s={s * 0.53} c={on ? '#fff' : C.soft} /></Pressable>
   );
 }
-/** سطر مباراة: الشعار والاسم، الوقت أو النتيجة، والجرس */
-export function MatchRow({ m, d, own, first, open }: { m: Match; d: Day; own: string[]; first: boolean; open?: () => void }) {
-  const { sheet, now } = useApp(), s = st(m, d.raw.built, now), sh = shown(m, s), W = s === 'ft' ? m.pens ?? m.score : null, hc = own.length > 0;
+/** سطر «القنوات الناقلة»: واحد للبطاقة لو كل مبارياتها على نفس القنوات، وإلا تحت كل مباراة */
+export function ChFoot({ m, d }: { m: Match; d: Day }) {
+  const many = m.channels.length > 2; // ثلاث قنوات وأكثر: العنوان فوق والقنوات في سطر تحته
+  return <View style={[st_.pch, many && { flexDirection: 'column', alignItems: 'flex-start', gap: 7, paddingBottom: 10 }]}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><Icon n="tv" s={15} c={C.soft} /><T s={12} w={600} c={C.soft} n={1}>القنوات الناقلة</T></View><Chips m={m} raw={d.raw} start={many} /></View>;
+}
+/** ضوء بلون كل فريق خلف شعاره: يميز مباريات فرقك */
+function Tint({ m, d }: { m: Match; d: Day }) {
+  const id = 't' + m.id.replace(/[^a-zA-Z0-9]/g, ''), L = [[d.raw.teams[m.home].color, 96, 'h'], [d.raw.teams[m.away].color, 4, 'a']] as const;
+  return (
+    <Fill viewBox="0 0 100 100" preserveAspectRatio="none">
+      <Defs>{L.map(([c, x, k]) => <RadialGradient key={k} id={id + k} gradientUnits="userSpaceOnUse" cx={0} cy={0} r={1} gradientTransform={`translate(${x} 46) scale(58 78)`}><Stop offset="0" stopColor={tone(c)} stopOpacity={0.62} /><Stop offset="1" stopColor={tone(c)} stopOpacity={0} /></RadialGradient>)}</Defs>
+      <Rect width={100} height={100} fill={`url(#${id}h)`} /><Rect width={100} height={100} fill={`url(#${id}a)`} />
+    </Fill>
+  );
+}
+/** سطر مباراة: الشعار والاسم، النتيجة، والجرس. الوقت ينكتب بس لو ما كان مكتوب فوقها (time) */
+export function MatchRow({ m, d, foot, first, time, open }: { m: Match; d: Day; foot: boolean; first: boolean; time?: boolean; open?: () => void }) {
+  const { S, nt, sheet, now } = useApp(), own = mine(S.teams, m, d.raw, nt).length > 0, s = st(m, d.raw.built, now), sh = shown(m, s), W = s === 'ft' ? m.pens ?? m.score : null;
   const side = (k: string, i: 0 | 1) => {
     const lost = !!W && W[i] < W[1 - i];
     return <View style={{ flex: 1, alignItems: 'center', gap: 4, minWidth: 0 }}><TeamCrest t={d.raw.teams[k]} s={38} /><Name w={lost ? 500 : 600} c={lost ? C.soft : C.ink}>{d.raw.teams[k].ar}</Name></View>;
   };
   const mv = moved(m, s);
   return (
-    <Pressable onPress={open ?? (() => sheet({ k: 'match', id: m.id }))} accessibilityRole="button" style={({ pressed }) => [{ paddingHorizontal: 8, paddingTop: 10, paddingBottom: 9 }, !first && { borderTopWidth: 1, borderColor: C.line }, pressed && { backgroundColor: '#e4f1f7' }]}>
+    <Pressable onPress={open ?? (() => sheet({ k: 'match', id: m.id }))} accessibilityRole="button" style={({ pressed }) => [!first && { borderTopWidth: 1, borderColor: C.line }, pressed && { backgroundColor: C.press }]}>
+      <View style={{ paddingHorizontal: 8, paddingTop: 10, paddingBottom: 9 }}>
+      {own && <Tint m={m} d={d} />}
       <View style={{ flexDirection: 'row', gap: 4 }}>
         {side(m.home, 0)}
-        <View style={hc ? { alignItems: 'center', maxWidth: '44%' } : { position: 'absolute', start: '32%', end: '32%', top: 0, minHeight: 38, alignItems: 'center', justifyContent: 'center' }}>
-          {sh ? <Score v={m.score!} s={19} /> : <T num s={19} lh={23}>{hm(m.c)}</T>}
-          {s === 'up' ? <T s={12} w={500} c={C.soft} lh={18}>{per(m.c)}</T> : m.pens && s === 'ft' ? null : <Status s={s} label={word(m, s)} />}
+        <View style={{ position: 'absolute', start: '32%', end: '32%', top: 0, minHeight: 38, alignItems: 'center', justifyContent: 'center' }}>
+          {sh ? <Score v={m.score!} s={19} /> : time ? <T num s={19} lh={23}>{hm(m.c)}</T> : s === 'up' ? <T s={17} c={C.soft} lh={26}>×</T> : null}
+          {s === 'up' ? (time ? <T s={12} w={500} c={C.soft} lh={18}>{per(m.c)}</T> : null) : m.pens && s === 'ft' ? null : <Status s={s} label={word(m, s)} />}
           {mv ? <Moved label={mv} /> : null}
-          {hc && <View style={{ marginTop: 4 }}><Chips m={m} raw={d.raw} only={own} mid /></View>}
         </View>
         {side(m.away, 1)}
       </View>
       {m.pens && s === 'ft' ? <Pens p={m.pens} /> : null}
       {s === 'up' && <View style={{ position: 'absolute', end: 8, top: 10 }}><Bell m={m} s={30} /></View>}
+      </View>
+      {foot && <ChFoot m={m} d={d} />}
     </Pressable>
   );
 }
 export const Pens = ({ p, c = C.soft }: { p: [number, number]; c?: string }) => <View style={{ flexDirection: 'row', gap: 6, justifyContent: 'center', alignItems: 'center' }}><T s={13} c={c}>ركلات الترجيح</T><Score v={p} s={15} c={c} /></View>;
 
 export function LeagueCard({ d, x }: { d: Day; x: Match[] }) {
-  const [all, setAll] = useState(false), com = common(x), v = all || x.length < 8 ? x : x.slice(0, 6), more = x.length - v.length;
+  const [all, setAll] = useState(false), same = sameCh(x), v = all || x.length < 8 ? x : x.slice(0, 6), more = x.length - v.length;
   return (
     <View style={st_.pl}>
-      <LinearGradient colors={['#1B6887', '#10465F']} start={{ x: 1, y: 0 }} end={{ x: 0, y: 0 }} style={{ paddingVertical: 8, paddingHorizontal: 11 }}><LeagueTag raw={d.raw} id={x[0].league} c="#fff" /></LinearGradient>
-      {v.map((m, i) => <MatchRow key={m.id} m={m} d={d} first={!i} own={m.channels.filter(c => !com.includes(c))} />)}
-      {com.length > 0 && (
-        <View style={st_.pch}><View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}><Icon n="tv" s={15} c={C.soft} /><T s={12} w={600} c={C.soft} n={1}>القنوات الناقلة</T></View><Chips m={x[0]} raw={d.raw} only={com} /></View>
-      )}
+      <LinearGradient colors={BAR} start={{ x: 1, y: 0 }} end={{ x: 0, y: 0 }} style={{ paddingVertical: 8, paddingHorizontal: 11 }}><LeagueTag raw={d.raw} id={x[0].league} c="#fff" /></LinearGradient>
+      {v.map((m, i) => <MatchRow key={m.id} m={m} d={d} first={!i} foot={!same} />)}
+      {same && <ChFoot m={x[0]} d={d} />}
       {more > 0 && <Pressable onPress={() => setAll(true)} accessibilityRole="button" style={{ minHeight: 50, borderTopWidth: 1, borderColor: C.line, alignItems: 'center', justifyContent: 'center' }}><T s={14} w={600} c={C.em}>{`عرض ${more} ${more > 10 ? 'مباراة أخرى' : 'مباريات أخرى'}`}</T></Pressable>}
     </View>
   );
@@ -65,8 +81,8 @@ export function LeagueCard({ d, x }: { d: Day; x: Match[] }) {
 
 const Mini = ({ c }: { c: Clock }) => (
   <Svg width={40} height={40} viewBox="0 0 48 48">
-    <Defs><SLG id="pl" x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor="#fff" /><Stop offset=".45" stopColor="#A9B6BD" /><Stop offset=".7" stopColor="#F4F7F9" /><Stop offset="1" stopColor="#8D9BA3" /></SLG>
-      <RadialGradient id="dl" cx=".35" cy=".3" r=".9"><Stop offset="0" stopColor="#D3F0FB" /><Stop offset="1" stopColor="#5CA5C4" /></RadialGradient></Defs>
+    <Defs><SLG id="pl" x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor="#fff" /><Stop offset="0.45" stopColor="#A9B6BD" /><Stop offset="0.7" stopColor="#F4F7F9" /><Stop offset="1" stopColor="#8D9BA3" /></SLG>
+      <RadialGradient id="dl" cx="0.35" cy="0.3" r="0.9"><Stop offset="0" stopColor="#D3F0FB" /><Stop offset="1" stopColor="#5CA5C4" /></RadialGradient></Defs>
     <Circle cx="24" cy="24" r="23" fill="url(#pl)" /><Circle cx="24" cy="24" r="19" fill="url(#dl)" />
     <Path d="M24 8v3M24 37v3M8 24h3M37 24h3" stroke="#0D4A66" strokeWidth={1.6} strokeLinecap="round" />
     <G transform={`rotate(${c.h * 30 + c.m / 2} 24 24)`}><Path d="M24 25V16" stroke="#08293A" strokeWidth={3} strokeLinecap="round" /></G>
@@ -74,17 +90,13 @@ const Mini = ({ c }: { c: Clock }) => (
     <Circle cx="24" cy="24" r="2" fill="#E0402C" />
   </Svg>
 );
-const hue = (c?: string) => (/^#[0-9a-f]{6}$/i.test(c ?? '') ? c! : '#0B6A57');
-/** بطاقة «أبرز المباريات»: لون كل فريق ضوء خلف شعاره */
-function TopCard({ m, d, w }: { m: Match; d: Day; w: number }) {
-  const { sheet, now } = useApp(), s = st(m, d.raw.built, now), sh = shown(m, s), A = d.raw.teams[m.home], B = d.raw.teams[m.away], id = m.id.replace(/[^a-zA-Z0-9]/g, '');
+/** بطاقة «فريقي»: كل المهم عن مباراة فريقك بلون الفريقين */
+function TeamCard({ m, d }: { m: Match; d: Day }) {
+  const { sheet, now } = useApp(), s = st(m, d.raw.built, now), sh = shown(m, s), A = d.raw.teams[m.home], B = d.raw.teams[m.away], mv = moved(m, s, true);
   const col = (t: typeof A) => <View style={{ flex: 1, alignItems: 'center', gap: 7, minWidth: 0 }}><TeamCrest t={t} s={52} /><Name s={14} w={700}>{t.ar}</Name></View>;
   return (
-    <Pressable onPress={() => sheet({ k: 'match', id: m.id })} accessibilityRole="button" style={[st_.top, { width: w }]}>
-      <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none">
-        <Defs>{[[A, 96, 'h'], [B, 4, 'a']].map(([t, x, k]) => <RadialGradient key={k as string} id={id + k} gradientUnits="userSpaceOnUse" cx={0} cy={0} r={1} gradientTransform={`translate(${x} 46) scale(58 78)`}><Stop offset="0" stopColor={hue((t as typeof A).color)} stopOpacity={0.62} /><Stop offset="1" stopColor={hue((t as typeof A).color)} stopOpacity={0} /></RadialGradient>)}</Defs>
-        <Rect width={100} height={100} fill={`url(#${id}h)`} /><Rect width={100} height={100} fill={`url(#${id}a)`} />
-      </Svg>
+    <Pressable onPress={() => sheet({ k: 'match', id: m.id })} accessibilityRole="button" style={({ pressed }) => [st_.top, pressed && { opacity: 0.85 }]}>
+      <Tint m={m} d={d} />
       <LeagueTag raw={d.raw} id={m.league} mid />
       <View style={{ flexDirection: 'row', alignSelf: 'stretch' }}>
         {col(A)}
@@ -93,53 +105,61 @@ function TopCard({ m, d, w }: { m: Match; d: Day; w: number }) {
         </View>
         {col(B)}
       </View>
+      {m.pens && s === 'ft' ? <Pens p={m.pens} /> : null}
+      {mv ? <Moved label={mv} /> : null}
       <Chips m={m} raw={d.raw} mid />
+      {s === 'up' && <View style={{ position: 'absolute', end: 10, top: 10 }}><Bell m={m} s={34} /></View>}
     </Pressable>
   );
 }
 
-export function Home({ cur, today, setCur, state, off, refresh, bottom }: Props) {
-  const { S, set, day: d, nt, now, sheet, page } = useApp();
+export function Home({ cur, today, night, setCur, state, off, refresh, bottom }: Props) {
+  const { S, set, day: d, days, nt, now, sheet, page } = useApp();
   const { width, height } = useWindowDimensions(), { top } = useSafeAreaInsets();
   const w = Math.min(width * 0.8, 320), [sel, setSel] = useState<string | null>(null), [pull, setPull] = useState(false);
-  const auto = useMemo(() => (d ? best(d, S.teams, nt, now) : { my: false, m: undefined }), [d, S.teams, nt, now]);
+  const auto = useMemo(() => (d ? best(d, [], nt, now) : { m: undefined }), [d, nt, now]);
   useEffect(() => setSel(null), [cur]);
-  const m = d?.M.find(x => x.id === sel) ?? auto.m;
+  // خلصت مباريات اليوم: الساعة تعرض أول مباراة ياية من جدول الغد، والمباريات المنتهية بالسحب على الساعة أو الضغط على وقتها
+  const next = useMemo(() => {
+    const n = d && cur === today && over(d, now) ? days.find(x => x.raw.date === shift(cur, 1)) : undefined, b = n && best(n, [], nt, now);
+    return n && b?.m && st(b.m, n.raw.built, now) === 'up' ? { d: n, m: b.m } : null;
+  }, [d, days, cur, today, nt, now]);
+  const ring = d ? (next ? [...d.ord, next.m] : d.ord) : [], m = ring.find(x => x.id === sel) ?? next?.m ?? auto.m, md = next && m === next.m ? next.d : d;
   const list = useRef<ScrollViewInstance>(null), pos = useRef<Record<number, number>>({}), listY = useRef(0);
   const G_ = useMemo(() => (d ? groups(S.onlyMine && S.chans.length ? d.ord.filter(x => onMine(x, d.raw, S.chans)) : d.ord) : []), [d, S.onlyMine, S.chans]);
   const first = G_[0]?.t ?? 0, [at, setAt] = useState(first), [stuck, setStuck] = useState(false), nShown = G_.reduce((a, g) => a + g.n, 0);
-  useEffect(() => { setAt(first); pos.current = {}; }, [first, cur]);
+  const mineToday = useMemo(() => (d ? d.ord.filter(x => mine(S.teams, x, d.raw, nt).length) : []), [d, S.teams, nt]);
+  // «فريقي» يفتح أول يوم يكون فريقك يلعب، وبدون فرق مختارة ما في أزرار
+  const [seg, setSeg] = useState<'all' | 'my' | null>(null), my = S.teams.length > 0 && (seg ?? (mineToday.length ? 'my' : 'all')) === 'my';
+  useEffect(() => setSeg(null), [cur]);
+  useEffect(() => { setAt(first); setStuck(false); pos.current = {}; }, [first, cur, my]);
   const RAIL = 50 + top;
   const spy = (y: number) => {
     let k = first;
     G_.forEach(g => { if ((pos.current[g.t] ?? 1e9) + listY.current - y < RAIL + 55) k = g.t; });
     if (k !== at) setAt(k);
-    const on = G_.length > 0 && y > listY.current - RAIL;
+    const on = !my && G_.length > 0 && y > listY.current - RAIL;
     if (on !== stuck) setStuck(on);
   };
   const go = (t: number) => list.current?.scrollTo({ y: (pos.current[t] ?? 0) + listY.current - RAIL + 4, animated: true });
-  const step = (n: number) => { if (!d || !m) return; const i = d.ord.indexOf(m); setSel(d.ord[(i + n + d.ord.length) % d.ord.length].id); };
-  const s = d && m ? st(m, d.raw.built, now) : 'up';
-  const mineToday = useMemo(() => (d ? d.ord.filter(x => mine(S.teams, x, d.raw, nt).length) : []), [d, S.teams, nt]);
-  const tops = useMemo(() => (d ? [...d.M].sort((a, b) => b.power - a.power || a.t - b.t).slice(0, 3) : []), [d]);
-  const dayName = cur < today ? 'أمس' : cur > today ? 'الغد' : 'اليوم', dd = dO(cur), cardW = Math.min(width * 0.74, 290);
-  const strip = (x: Match[]) => (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -16 }} contentContainerStyle={{ gap: 10, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 22 }} snapToInterval={cardW + 10} decelerationRate="fast">{x.map(z => <TopCard key={z.id} m={z} d={d!} w={x.length === 1 ? Math.min(width - 32, 640) : cardW} />)}</ScrollView>
-  );
+  const step = (n: number) => { if (!d || !m) return; const i = ring.indexOf(m); setSel(ring[(i + n + ring.length) % ring.length].id); };
+  const tabs = night ? ['أول أمس', 'الليلة', 'اليوم'] : ['أمس', 'اليوم', 'غداً'], tab = tabs[cur < today ? 0 : cur > today ? 2 : 1], dd = dO(cur);
+  // مباراة من يوم ثاني: يومها ينكتب جنب البطولة
+  const nd = loc(now).d, tag = next && m === next.m && m.c.d !== nd ? `${m.c.d === shift(nd, 1) ? 'غداً ' : ''}${DAYS[dO(m.c.d).getUTCDay()]} · ` : '';
   const hero = (
     <View style={{ paddingTop: top + 12, paddingHorizontal: 16, paddingBottom: 54, minHeight: d ? undefined : height - bottom }}>
-      <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
+      <Fill>
         <Defs>
-          <SLG id="hb" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#226E92" /><Stop offset=".48" stopColor="#26769A" /><Stop offset=".8" stopColor="#185672" /><Stop offset="1" stopColor="#104560" /></SLG>
-          <RadialGradient id="hg" gradientUnits="userSpaceOnUse" cx={0} cy={0} r={1} gradientTransform={`translate(${width / 2} ${top + 390}) scale(${width * 0.9} 300)`}><Stop offset="0" stopColor="#B9E4F4" /><Stop offset=".5" stopColor="#7DBFDB" /><Stop offset="1" stopColor="#7DBFDB" stopOpacity={0} /></RadialGradient>
+          <SLG id="hb" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#226E92" /><Stop offset="0.48" stopColor="#26769A" /><Stop offset="0.8" stopColor="#185672" /><Stop offset="1" stopColor="#104560" /></SLG>
+          <RadialGradient id="hg" gradientUnits="userSpaceOnUse" cx={0} cy={0} r={1} gradientTransform={`translate(${width / 2} ${top + 390}) scale(${width * 0.9} 300)`}><Stop offset="0" stopColor="#B9E4F4" /><Stop offset="0.5" stopColor="#7DBFDB" /><Stop offset="1" stopColor="#7DBFDB" stopOpacity={0} /></RadialGradient>
         </Defs>
         <Rect width="100%" height="100%" fill="url(#hb)" /><Rect width="100%" height="100%" fill="url(#hg)" />
-      </Svg>
+      </Fill>
       <View style={st_.hw}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
           <View style={{ flexShrink: 1 }}>
             <T s={Math.max(22, Math.min(25, width * 0.06))} w={700} c="#fff" lh={34}>جدول المباريات</T>
-            <T s={13} c={C.sky} lh={21}>{`${longDay(cur)} ${dd.getUTCFullYear()}${d?.M.length ? ' · ' + cnt(d.M.length) : ''}`}</T>
+            <T s={13} c={C.sky} lh={21}>{`${night && cur === today ? 'سهرة ' : ''}${longDay(cur)} ${dd.getUTCFullYear()}${d?.M.length ? ' · ' + cnt(d.M.length) : ''}`}</T>
             <Pressable onPress={() => sheet({ k: 'device' })} hitSlop={6} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 28 }}><Icon n="clock" s={15} c={C.sky} /><T s={12.5} c={C.sky}>المواعيد <T s={12.5} c={C.sky} style={{ textDecorationLine: 'underline', textDecorationColor: '#ffffff70' }}>{tzName()}</T></T></Pressable>
           </View>
           <Pressable onPress={() => sheet({ k: 'device' })} accessibilityRole="button" accessibilityLabel="جهاز المشاهدة والتوقيت" style={st_.dev}><Icon n="tv" s={19} c="#fff" /></Pressable>
@@ -150,31 +170,25 @@ export function Home({ cur, today, setCur, state, off, refresh, bottom }: Props)
             return (
               <Pressable key={n} onPress={() => setCur(x)} accessibilityRole="tab" accessibilityState={{ selected: on }} style={{ flex: 1, minHeight: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9 }}>
                 <T num s={on ? 23 : 19} c={on ? '#fff' : '#E1F1F8'}>{o.getUTCDate()}</T>
-                <View><T s={12} w={on ? 700 : 600} c={on ? '#fff' : '#E1F1F8'} lh={16}>{['أمس', 'اليوم', 'غداً'][n + 1]}</T><T s={12} c={on ? '#fff' : '#E1F1F8'} lh={16}>{DAYS[o.getUTCDay()]}</T></View>
+                <View><T s={12} w={on ? 700 : 600} c={on ? '#fff' : '#E1F1F8'} lh={16}>{tabs[n + 1]}</T><T s={12} c={on ? '#fff' : '#E1F1F8'} lh={16}>{DAYS[o.getUTCDay()]}</T></View>
                 {on && <View style={{ position: 'absolute', bottom: -1, start: '12%', end: '12%', height: 3, borderRadius: 3, backgroundColor: '#fff' }} />}
               </Pressable>
             );
           })}
         </View>
-        {d && m ? (
+        {d && m && md ? (
           <>
-            <Watch d={d} m={m} w={w} now={now} step={step} onHub={() => sheet({ k: 'match', id: m.id })}
+            <Watch d={d} md={md} m={m} w={w} now={now} step={step} onHub={() => sheet({ k: 'match', id: m.id })}
               onHour={h => { const g = d.H[h]; if (!g.includes(m)) setSel(g[0].id); if (g.length > 1) sheet({ k: 'hour', h }); else if (g.includes(m)) sheet({ k: 'match', id: m.id }); }} />
-            <View style={st_.cap}>
+            <Pressable onPress={() => sheet({ k: 'match', id: m.id })} accessibilityRole="button" accessibilityLabel={`تفاصيل المباراة: ${md.raw.teams[m.home].ar} × ${md.raw.teams[m.away].ar}`} style={({ pressed }) => [st_.cap, pressed && { opacity: 0.8 }]}>
               <LinearGradient colors={['#175673b0', '#0e4560c0']} style={[StyleSheet.absoluteFill, { borderRadius: 22 }]} />
-              <Pressable onPress={() => step(-1)} accessibilityRole="button" accessibilityLabel="المباراة السابقة" style={st_.nav}><Icon n="right" s={19} c="#fff" w={2.5} /></Pressable>
-              <View style={{ flex: 1, minWidth: 0, alignItems: 'center' }}>
-                {auto.my && auto.m === m && cur === today && <View style={{ backgroundColor: '#fff', borderRadius: 99, paddingHorizontal: 11, marginBottom: 7 }}><T s={12} w={700} c={C.em} lh={21}>مباراة فريقك اليوم</T></View>}
-                <LeagueTag raw={d.raw} id={m.league} c="#fff" mid />
-                <T s={18} w={700} c="#fff" mid fit style={{ marginTop: 4, marginBottom: 7, alignSelf: 'stretch' }}>{d.raw.teams[m.home].ar}<T s={18} w={500} c={C.ice}>{'  ×  '}</T>{d.raw.teams[m.away].ar}</T>
-                {m.pens && s === 'ft' ? <View style={{ marginBottom: 8 }}><Pens p={m.pens} c="#fff" /></View> : null}
-                {moved(m, s, true) ? <View style={{ marginBottom: 8 }}><Moved label={moved(m, s, true)} /></View> : null}
-                <Chips m={m} raw={d.raw} mid dim="#ffffffc0" />
-                <Pressable onPress={() => sheet({ k: 'match', id: m.id })} hitSlop={6} accessibilityRole="button" style={{ minHeight: 34, justifyContent: 'flex-end' }}><T s={13} w={600} c="#fff" style={{ textDecorationLine: 'underline', textDecorationColor: '#ffffff80' }}>الملعب والمعلق</T></Pressable>
+              <LeagueLogo raw={md.raw} id={m.league} s={1.55} />
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <T s={13} w={500} c={C.sky} mid fit lh={19}>{tag + md.raw.leagues[m.league].ar}</T>
+                <Name s={18} w={700} c="#fff">{`${md.raw.teams[m.home].ar}  ×  ${md.raw.teams[m.away].ar}`}</Name>
               </View>
-              <Pressable onPress={() => step(1)} accessibilityRole="button" accessibilityLabel="المباراة التالية" style={st_.nav}><Icon n="left" s={19} c="#fff" w={2.5} /></Pressable>
-            </View>
-            {d.H.some(g => g.length > 1) && <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, marginTop: 11 }}><View style={{ backgroundColor: '#fff', borderRadius: 99, paddingHorizontal: 6 }}><T num s={13} c={C.arc} lh={19} style={{ writingDirection: 'ltr' }}>+2</T></View><T s={12.5} c={C.sky} style={{ flexShrink: 1 }}>مباريات أخرى في الساعة نفسها، اضغط لعرضها</T></View>}
+              <View style={st_.go}><Icon n="left" s={18} c="#fff" w={2.5} /></View>
+            </Pressable>
           </>
         ) : (
           <View style={{ paddingTop: 70, gap: 18, alignItems: 'center' }}>
@@ -194,35 +208,42 @@ export function Home({ cur, today, setCur, state, off, refresh, bottom }: Props)
         {hero}
         <View style={{ marginTop: -28, paddingTop: 22, paddingHorizontal: 16, backgroundColor: C.paper, borderTopLeftRadius: 26, borderTopRightRadius: 26 }}>
           <View style={u.wide}>
-            {mineToday.length > 0 && <><T s={18} w={700}>{`مباريات فرقك ${dayName}`}</T>{strip(mineToday)}</>}
-            <T s={18} w={700}>{`أبرز مباريات ${dayName}`}</T><T s={12.5} c={C.soft}>اضغط على أي مباراة لمعرفة الملعب والمعلق.</T>{strip(tops)}
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 10 }}><T s={18} w={700}>الجدول الكامل</T><T s={13} c={C.soft} n={1} style={{ flexShrink: 1 }}>{S.onlyMine && S.chans.length ? `${nShown} من ${cnt(d.M.length)}` : off ? 'بدون إنترنت، آخر نسخة محفوظة' : cur <= today ? `آخر تحديث ${hm(up)} ${ap(up)}` : ''}</T></View>
-            <View style={{ flexDirection: 'row', gap: 8, marginTop: 10, marginBottom: 12 }}>
-              {([[false, 'كل القنوات'], [true, 'قنواتي']] as const).map(([v, l]) => {
-                const on = (S.onlyMine && S.chans.length > 0) === v;
-                return <Pressable key={l} onPress={() => (v && !S.chans.length ? page('chans') : set({ onlyMine: v }))} accessibilityRole="button" accessibilityState={{ selected: on }} style={[st_.pill, on && { backgroundColor: C.em }]}>{v && <Icon n="tv" s={16} c={on ? '#fff' : C.soft} />}<T s={13.5} w={600} c={on ? '#fff' : C.soft}>{l}</T></Pressable>;
-              })}
-              {S.chans.length > 0 && <Pressable onPress={() => page('chans')} hitSlop={6} accessibilityRole="button" style={{ minHeight: 40, justifyContent: 'center', paddingHorizontal: 6 }}><T s={13} w={600} c={C.em}>تعديل</T></Pressable>}
-            </View>
+            {S.teams.length > 0 && <View accessibilityRole="tablist" style={st_.seg}>{([['all', 'كل المباريات'], ['my', 'فريقي']] as const).map(([k, l]) => {
+              const on = my === (k === 'my');
+              return <Pressable key={k} onPress={() => setSeg(k)} accessibilityRole="tab" accessibilityState={{ selected: on }} style={[st_.segb, on && { backgroundColor: C.em }]}><T s={15} w={on ? 700 : 600} c={on ? '#fff' : C.soft}>{l}</T></Pressable>;
+            })}</View>}
+            {my ? (
+              <View style={{ gap: 12, paddingBottom: 26 }}>
+                {mineToday.map(x => <TeamCard key={x.id} m={x} d={d} />)}
+                {!mineToday.length && <View style={{ paddingVertical: 34, alignItems: 'center', gap: 4 }}><T s={15} mid c={C.soft}>{`لا توجد مباراة لفرقك ${tab}.`}</T><Pressable onPress={() => page('teams')} accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 }}><T s={14} w={600} c={C.em}>تعديل فرقي</T></Pressable></View>}
+              </View>
+            ) : (
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: 12 }}>
+                <T s={13} c={C.soft} n={1} style={{ flexShrink: 1 }}>{S.onlyMine && S.chans.length ? `${nShown} من ${cnt(d.M.length)}` : off ? 'بدون إنترنت، آخر نسخة محفوظة' : cur <= today ? `آخر تحديث ${hm(up)} ${ap(up)}` : ''}</T>
+                {(on => <Pressable onPress={() => (S.chans.length ? set({ onlyMine: !on }) : page('chans'))} accessibilityRole="switch" accessibilityState={{ checked: on }} accessibilityLabel="عرض مباريات قنواتي فقط" style={[st_.pill, on && { backgroundColor: C.em }]}><Icon n={on ? 'check' : 'tv'} s={16} c={on ? '#fff' : C.soft} /><T s={13.5} w={600} c={on ? '#fff' : C.soft}>قنواتي فقط</T></Pressable>)(S.onlyMine && S.chans.length > 0)}
+              </View>
+            )}
           </View>
         </View>
+        {!my && <>
         <Rail d={d} g={G_} at={at} now={now} go={go} />
         <View style={{ paddingHorizontal: 16 }} onLayout={e => { listY.current = e.nativeEvent.layout.y; }}>
           <View style={[u.wide, { paddingStart: 20 }]}>
             <View style={{ position: 'absolute', start: 0, top: 34, bottom: 30, width: 9 }}><Svg width={9} height="100%"><Line x1={4.5} y1={0} x2={4.5} y2={20000} stroke="#6F97A9" strokeWidth={9} strokeDasharray="1 8" /></Svg></View>
-            {!G_.length && <View style={{ paddingVertical: 40 }}><T s={15} mid c={C.soft}>{`لا توجد مباريات على قنواتك ${dayName === 'الغد' ? 'غداً' : dayName}.`}</T></View>}
+            {!G_.length && <View style={{ paddingVertical: 40 }}><T s={15} mid c={C.soft}>{`لا توجد مباريات على قنواتك ${tab}.`}</T></View>}
             {G_.map(g => (
               <View key={g.t} style={{ paddingTop: 18 }} onLayout={e => { pos.current[g.t] = e.nativeEvent.layout.y; }}>
-                <View style={{ position: 'absolute', start: -20, top: 29, width: 15, height: 4, borderRadius: 2, backgroundColor: '#0F4660', boxShadow: `0 0 0 4px ${C.paper}` }} />
+                <View style={{ position: 'absolute', start: -20, top: 29, width: 15, height: 4, borderRadius: 2, backgroundColor: C.em, boxShadow: `0 0 0 4px ${C.paper}` }} />
                 <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, marginBottom: 8 }}><T num s={25} lh={30}>{hm(g.c)}</T><T s={12.5} c={C.soft}>{per(g.c)}</T><View style={{ flex: 1 }} /><T s={12} c={C.soft}>{cnt(g.n)}</T></View>
                 {g.L.map(l => <LeagueCard key={l.id} d={d} x={l.x} />)}
               </View>
             ))}
           </View>
         </View>
+        </>}
         <Founder />
       </ScrollView>
-      {stuck && <View style={{ position: 'absolute', top: 0, start: 0, end: 0, paddingTop: top, backgroundColor: '#165673', boxShadow: '0 8px 18px #0b34483d' }}><Rail d={d} g={G_} at={at} now={now} go={go} /></View>}
+      {stuck && <View style={{ position: 'absolute', top: 0, start: 0, end: 0, paddingTop: top, backgroundColor: BAR[0], boxShadow: '0 8px 18px #0b34483d' }}><Rail d={d} g={G_} at={at} now={now} go={go} /></View>}
     </View>
   );
 }
@@ -236,7 +257,7 @@ function Rail({ d, g, at, now, go }: { d: Day; g: ReturnType<typeof groups>; at:
   }, [at]);
   useEffect(() => { follow(true); }, [follow]);
   return (
-    <LinearGradient colors={['#165673', '#0F4159']} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 5, paddingStart: 16 }}>
+    <LinearGradient colors={BAR} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 5, paddingStart: 16 }}>
       <Mini c={loc(at || now)} />
       <ScrollView ref={ref} horizontal showsHorizontalScrollIndicator={false} onLayout={e => { W.current[0] = e.nativeEvent.layout.width; follow(false); }} onContentSizeChange={x => { W.current[1] = x; follow(false); }} contentContainerStyle={{ paddingEnd: 16 }}>
         {g.map(x => {
@@ -262,7 +283,7 @@ const SOC: [string, string, string][] = [
 ];
 export function Founder() {
   return (
-    <LinearGradient colors={['#134B65', '#0A2E42']} style={{ marginTop: 26, paddingHorizontal: 18, paddingTop: 16, paddingBottom: 18 }}>
+    <LinearGradient colors={BAR} style={{ marginTop: 26, paddingHorizontal: 18, paddingTop: 16, paddingBottom: 18 }}>
       <View style={[u.wide, { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }]}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <LinearGradient colors={['#fff', '#8FB4C4', '#F4F7F9', '#7FA5B6']} locations={[0, 0.45, 0.7, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: 56, height: 56, borderRadius: 28, padding: 3 }}><RNImage source={require('../assets/me.webp')} style={{ width: 50, height: 50, borderRadius: 25 }} /></LinearGradient>
@@ -278,10 +299,12 @@ export function Founder() {
 const st_ = StyleSheet.create({
   hw: { width: '100%', maxWidth: 460, alignSelf: 'center' },
   dev: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: '#ffffff24', borderWidth: 1, borderColor: '#ffffff40' },
-  cap: { flexDirection: 'row', alignItems: 'center', borderRadius: 22, paddingVertical: 11, paddingHorizontal: 6, borderWidth: 1, borderColor: '#ffffff40', boxShadow: '0 18px 34px #06293a4d' },
-  nav: { width: 44, minHeight: 52, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' },
+  seg: { flexDirection: 'row', padding: 4, borderRadius: 99, backgroundColor: C.pale, marginBottom: 14 },
+  segb: { flex: 1, minHeight: 44, borderRadius: 99, alignItems: 'center', justifyContent: 'center' },
+  cap: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 22, minHeight: 72, paddingVertical: 10, paddingHorizontal: 12, borderWidth: 1, borderColor: '#ffffff40', boxShadow: '0 18px 34px #06293a4d' },
+  go: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: '#ffffff26' },
   top: { borderRadius: 22, paddingHorizontal: 10, paddingTop: 12, paddingBottom: 13, gap: 10, alignItems: 'center', overflow: 'hidden', backgroundColor: '#fff', boxShadow: '0 14px 28px #0b34481f' },
-  pill: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40, paddingHorizontal: 16, borderRadius: 99, backgroundColor: '#E6F0F5' },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40, paddingHorizontal: 16, borderRadius: 99, backgroundColor: C.mist },
   pl: { borderRadius: 18, backgroundColor: '#fff', marginBottom: 10, overflow: 'hidden', boxShadow: '0 8px 20px #0b344824' },
-  pch: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6, paddingVertical: 8, paddingHorizontal: 10, borderTopWidth: 1, borderColor: C.line, backgroundColor: '#F5F9FB' },
+  pch: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6, paddingVertical: 8, paddingHorizontal: 10, borderTopWidth: 1, borderColor: C.line, backgroundColor: C.pale },
 });

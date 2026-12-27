@@ -3,7 +3,7 @@
     "name": "جدول المباريات",
     "slug": "jadwal",
     "scheme": "jadwal",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -15,7 +15,7 @@
       },
       "supportsTablet": false,
       "bundleIdentifier": "ae.el3azy.jadwal",
-      "buildNumber": "1",
+      "buildNumber": "10",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "CFBundleDevelopmentRegion": "ar",
@@ -90,6 +90,12 @@
           "bundleIdentifier": "ae.el3azy.jadwal.widget"
         }
       ]
-    ]
+    ],
+    "owner": "el3azy22",
+    "extra": {
+      "eas": {
+        "projectId": "f3d80755-20c5-4cc7-84bc-3467bd71f3f3"
+      }
+    }
   }
 }

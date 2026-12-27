@@ -1,0 +1,78 @@
+# يبني نسخة الآيفون ويرفعها إلى TestFlight.
+# يشتغل يوم يتغير app/whats-new.txt (وقبلها ارفع ios.buildNumber في app/app.json).
+# يحتاج سر واحد: EXPO_TOKEN. التوقيع ومفتاح أبل محفوظين في Expo وما ينحفظون هني.
+# المستودع عام: السجل الكامل ما ينطبع ولا ينرفع، بس سطور الأخطاء.
+name: ios
+on:
+  push:
+    branches: [claude/project-thread-ewmfxt]
+    paths: [app/whats-new.txt]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ios
+  cancel-in-progress: false
+defaults:
+  run:
+    working-directory: app
+    shell: bash
+jobs:
+  testflight:
+    if: github.repository == 'el3azy22/jadwal'
+    # أجهزة macos-26 العادية (arm) مزدحمة وانلغى البناء مرتين، فهذا إنتل ومجاني بعد بس أبطأ
+    runs-on: macos-26-intel
+    timeout-minutes: 110
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm install --global --no-audit --no-fund eas-cli@28.5.0
+      - name: Check the Expo key
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          [ -n "$EXPO_TOKEN" ] || { echo "::error::EXPO_TOKEN is missing"; exit 1; }
+          case "$EXPO_TOKEN" in *'*'*) echo "::error::EXPO_TOKEN is the masked value"; exit 1;; esac
+          eas whoami >/dev/null 2>&1 || { echo "::error::Expo rejected EXPO_TOKEN"; exit 1; }
+          echo "Key works"
+      - run: npm ci --no-audit --no-fund
+      - name: Build
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          log="$RUNNER_TEMP/build.log"
+          # المجلد المؤقت الافتراضي /var رابط إلى /private/var، وMetro يضيع ملف الودجت بين المسارين
+          export EAS_LOCAL_BUILD_WORKINGDIR="$(cd "$RUNNER_TEMP" && pwd -P)/eas"
+          export EAS_LOCAL_BUILD_SKIP_CLEANUP=1
+          # سطور الخطأ بس، وبدون أي سطر فيه توقيع أو حساب
+          safe() { grep -viE 'sign|provision|keychain|identit|team|certificate|profile|password|token|secret|p12|\.p8|apple id|@' | cut -c1-400; }
+          for try in 1 2; do
+            rm -rf "$EAS_LOCAL_BUILD_WORKINGDIR"; mkdir -p "$EAS_LOCAL_BUILD_WORKINGDIR"
+            if eas build --local --platform ios --profile production --non-interactive --freeze-credentials --output "$RUNNER_TEMP/jadwal.ipa" >"$log" 2>&1; then break; fi
+            echo "=== try $try failed"
+            grep -iE 'error|failed|not found|unable|denied' "$log" | safe | tail -40 || true
+            echo "--- last fastlane lines"; grep 'RUN_FASTLANE' "$log" | safe | tail -30 || true
+            echo "--- xcode log"; find "$EAS_LOCAL_BUILD_WORKINGDIR" -path '*node_modules*' -prune -o -name '*.log' -print 2>/dev/null | while read -r f; do echo "# $(basename "$f")"; grep -nE 'error:|fatal|Killed|signal|No space|timed out|\*\* ' "$f" | safe | tail -25 || true; done
+            echo "--- machine"; df -h / | tail -1; sysctl -n hw.memsize hw.ncpu vm.swapusage
+          done
+          [ -f "$RUNNER_TEMP/jadwal.ipa" ] || exit 1
+          ls -lh "$RUNNER_TEMP/jadwal.ipa"
+      - name: Submit to TestFlight
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          log="$RUNNER_TEMP/submit.log"
+          if ! eas submit --platform ios --profile production --path "$RUNNER_TEMP/jadwal.ipa" --non-interactive --wait >"$log" 2>&1; then
+            grep -iE 'error|failed|not found|unable|denied|invalid' "$log" | cut -c1-400 | tail -40
+            exit 1
+          fi
+          echo "Submitted"
+      - name: Clean up
+        if: always()
+        run: rm -f "$RUNNER_TEMP/jadwal.ipa" "$RUNNER_TEMP"/*.log && rm -rf "$RUNNER_TEMP/eas"

@@ -41,7 +41,7 @@ def whites(names):
 
 def main():
     clubs = B.load("clubs.json", []); seed = B.load("app_seed.json", {}); seen = B.load("app_seen.json", {})
-    cols = B.load("colors_auto.json", {}); yk = {v[1]: v[2] for v in B.load("yk_teams.json", {}).values()}; fix = B.load("logo_fix.json", {})
+    yk = {v[1]: v[2] for v in B.load("yk_teams.json", {}).values()}; fix = B.load("logo_fix.json", {})
     # 1) الفرق اللي مرت في الجدول
     for p in sorted(glob.glob(str(D / "day_*.json"))) + [str(D / "today.json")]:
         try: d = json.load(open(p))
@@ -69,12 +69,13 @@ def main():
     def crest(g): return g if g and (B.CREST / g).exists() else ""
     def team(ar, cc, cid="", g="", k=()):
         ss = byname.get((B.norm_ar(ar), cc), [])
-        g = crest(fix.get(cid, "")) or next((o["g"] for _, o in reversed(ss) if crest(o["g"])), "") or crest(g) or crest(B.LOGO_MEM.get(B.norm_ar(ar) + "@" + cc, ""))
+        fx = crest(fix.get(B.norm_ar(ar) + "@" + cc, "")); g = fx or crest(fix.get(cid, "")) or next((o["g"] for _, o in reversed(ss) if crest(o["g"])), "") or crest(g) or crest(B.LOGO_MEM.get(B.norm_ar(ar) + "@" + cc, ""))
         k = set(k) | ({B.norm_ar(ar) + "@" + cc} if cc else set()) | ({cid} - {""})
         for c, o in ss: k |= {c} | {x for x in o["k"] if "@" in x or ":" in x or "(" in x}
-        t = {"i": cid or f"{B.norm_ar(ar)}@{cc}", "n": ar, "g": g, "k": sorted(k)}
+        i = cid or f"{B.norm_ar(ar)}@{cc}"; own = "" if g else crest(seed["crests"].get(i, "")); g = g or own   # أندية ما مرت في الجدول بعد: شعارها من seed
+        t = {"i": i, "n": ar, "g": g, "k": sorted(k)}
         o = ss[-1][1] if ss else None
-        col = (o or {}).get("c") or yk.get(g) or cols.get(g)
+        col = (B.crest_color(fx) if fx else None) or (o or {}).get("c") or yk.get(g) or (B.crest_color(g) if g else None)
         if col: t["c"] = col
         return t
 
@@ -115,7 +116,8 @@ def main():
         c = c.split("|")[0]
         if {x for x in o["k"] if "@" in x or "(" in x} & keys or not o["cc"] and c in keys or B.norm_ar(o["n"]) in keys or (same.get((B.norm_ar(o["n"]), o["cc"])) or B.norm_ar(o["n"])) + "@" + o["cc"] in keys: continue
         k = [x for x in o["k"] if ("@" in x or ":" in x or "(" in x or x == c) and x not in keys]
-        extra.append({"i": c, "n": o["n"], "g": crest(o["g"]), "k": k, "l": o["l"], **({"p": 1} if o["p"] else {}), **({"c": o["c"]} if o.get("c") else {})}); keys |= set(k)
+        fx = crest(fix.get(B.norm_ar(o["n"]) + "@" + o["cc"], "")); g = fx or crest(o["g"]) or crest(seed["crests"].get(c, "")); col = (B.crest_color(fx) if fx else None) or o.get("c") or (B.crest_color(g) if g else None)
+        extra.append({"i": c, "n": o["n"], "g": g, "k": k, "l": o["l"], **({"p": 1} if o["p"] else {}), **({"c": col} if col else {})}); keys |= set(k)
     lgs = set()
     logos = {t["g"] for t in clubs_ + extra} | {o["g"] for o in seen.values()}
     for p in glob.glob(str(D / "day_*.json")) + [str(D / "today.json")]:
