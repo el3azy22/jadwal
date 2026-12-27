@@ -165,7 +165,7 @@ def merge(lists, teams):
             h, a = teams.canon(m["home"]), teams.canon(m["away"])
             best = None
             for r in rows:
-                if r["league"] != m["league"]: continue
+                if r["league"] != m["league"] or r["sids"].get(m["src"], m["sid"]) != m["sid"]: continue   # نفس المصدر ما يكتب المباراة مرتين: الوداد–حسنية أكادير انحسبت وداد تمارة–طنجة وضاعت (27 ديسمبر)
                 if not m.get("notime") and abs((r["dt"] - m["dt"]).total_seconds()) > 7200: continue
                 sh, sa = sim_pair(m["home"], r["mh"], teams), sim_pair(m["away"], r["ma"], teams)
                 if h == r["h"] and not h.startswith(SRC_PFX): sh = 1.0
@@ -330,6 +330,10 @@ def main():
         import verify
         alerts = verify.run(out, prev)
     except Exception as e: print("verify: تعذّر", repr(e)); alerts = ["تأكيد المواعيد تعطّل"]
+    try:
+        import audit
+        alerts += audit.run(out)   # مباراة ناقصة عندنا، أو بطولة ما طابقت اسمها
+    except Exception as e: print("audit: تعذّر", repr(e)); alerts.append("مقارنة الجدول بالمصدر الثاني تعطّلت")
     alerts += [f"بطولة عربية جديدة تظهر باسم إنجليزي، أضف اسمها العربي في fs_comps.json: {c}" for c in sorted(NEW_COMPS) if any(m["league"] == "fs:" + c for m in out["matches"])]
     for m in out["matches"]: m.pop("_ts", None)
     out["matches"].sort(key=lambda m: (-m["power"], m["mins"]))
