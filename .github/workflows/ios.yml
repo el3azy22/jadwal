@@ -5,7 +5,7 @@
 name: ios
 on:
   push:
-    branches: [claude/project-thread-ewmfxt, main]
+    branches: [claude/project-thread-ewmfxt]
     paths: [app/whats-new.txt]
   workflow_dispatch:
 permissions:

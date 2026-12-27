@@ -185,10 +185,7 @@ export function Home({ cur, today, night, setCur, state, off, refresh, bottom }:
               <LeagueLogo raw={md.raw} id={m.league} s={1.55} />
               <View style={{ flex: 1, minWidth: 0 }}>
                 <T s={13} w={500} c={C.sky} mid fit lh={19}>{tag + md.raw.leagues[m.league].ar}</T>
-                {/* الاسمان الطويلان: كل فريق في سطر، بدون قص */}
-                {(([a, b]) => { const long = a.length + b.length > (width < 400 ? 20 : 27), z = long ? 16 : 18, x = <T s={z} w={500} c={C.ice}>{'  ×  '}</T>; return long
-                  ? [`${a} ×`, b].map((v, i) => <T key={i} s={Math.min(z, Math.round(z * (width < 400 ? 21 : 27) / v.length))} w={700} c="#fff" mid fit lh={24}>{v}</T>)
-                  : <T s={z} w={700} c="#fff" mid fit lh={28}>{a}{x}{b}</T>; })([md.raw.teams[m.home].ar, md.raw.teams[m.away].ar])}
+                <Name s={18} w={700} c="#fff">{`${md.raw.teams[m.home].ar}  ×  ${md.raw.teams[m.away].ar}`}</Name>
               </View>
               <View style={st_.go}><Icon n="left" s={18} c="#fff" w={2.5} /></View>
             </Pressable>
