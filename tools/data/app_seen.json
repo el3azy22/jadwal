@@ -248,7 +248,7 @@
 "p": 0
 },
 "2937|saudi arabia": {
-"c": "#CB0B14",
+"c": "#D10112",
 "cc": "saudi arabia",
 "g": "cmwehda1.png",
 "in": 1,
@@ -1334,9 +1334,9 @@
 "p": 0
 },
 "fs:Al Msnaa|oman": {
-"c": null,
+"c": "#14214A",
 "cc": "oman",
-"g": "cm12180v2.png",
+"g": "fxmusannah.png",
 "in": 1,
 "k": [
 "fs:Al Msnaa",
@@ -1950,7 +1950,7 @@
 "fs:Benfica|portugal": {
 "c": "#CB950E",
 "cc": "portugal",
-"g": "cm888v5.png",
+"g": "cm888v1798028512.png",
 "in": 1,
 "k": [
 "benfica@portugal",
@@ -2153,7 +2153,7 @@
 "fs:Casa Pia|portugal": {
 "c": "#CA392C",
 "cc": "portugal",
-"g": "esbe83b60c.png",
+"g": "cm6372v2.png",
 "in": 1,
 "k": [
 "casa pia@portugal",
@@ -3760,7 +3760,7 @@
 "fs:Saoura|algeria": {
 "c": "#EEE891",
 "cc": "algeria",
-"g": "fl722dbf00.png",
+"g": "cm10213v2.png",
 "in": 1,
 "k": [
 "fs:Saoura",
@@ -3964,7 +3964,7 @@
 "fs:Temouchent|algeria": {
 "c": "#C40306",
 "cc": "algeria",
-"g": "fl7519e715.png",
+"g": "cm26907v3.png",
 "in": 1,
 "k": [
 "fs:Temouchent",
@@ -4205,7 +4205,7 @@
 "p": 1
 },
 "uae_ain|united arab emirates": {
-"c": "#5B2D8E",
+"c": "#B29352",
 "cc": "united arab emirates",
 "g": "uae_ain5.png",
 "in": 1,
@@ -4849,7 +4849,7 @@
 "بترول اسيوط@egypt"
 ],
 "l": "الدوري المصري الممتاز",
-"n": "بترول اسيوط",
+"n": "بترول أسيوط",
 "p": 0
 },
 "yk:برايتون|england": {
