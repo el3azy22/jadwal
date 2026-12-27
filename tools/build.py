@@ -66,7 +66,7 @@ class Teams:
         if not ar and t.get("ar"): ar = t["ar"]
         if not ar: ar = t.get("en") or cid; s.missing[cid] = t.get("en") or t.get("ar")
         logo = ""
-        fixed = LOGO_FIX.get(cid, "")   # شعار مصحّح يدوياً (data/logo_fix.json) له الأولوية المطلقة
+        fixed = LOGO_FIX.get(norm_ar(ar) + "@" + cc) or LOGO_FIX.get(cid, "")   # شعار مصحّح يدوياً (data/logo_fix.json) له الأولوية المطلقة، و«الاسم@البلد» قبل المعرّف: «Al Arabi» معرّف واحد لنادي الكويت ونادي قطر
         if S.has_crest(fixed or "-"): logo = fixed
         elif cid.startswith("uae_"): logo = cid + ".png"
         mk = norm_ar(ar) + "@" + cc   # آخر شعار معتمد للفريق له الأولوية (أعلى جودة وصلنا لها)

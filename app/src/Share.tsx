@@ -1,4 +1,5 @@
 import { Image } from 'expo-image';
+import { requireOptionalNativeModule } from 'expo';
 import * as Sharing from 'expo-sharing';
 import React, { ComponentRef, useRef, useState } from 'react';
 import { PixelRatio, StyleSheet, useWindowDimensions, View } from 'react-native';
@@ -6,6 +7,7 @@ import { Defs, LinearGradient as SLG, Rect, Stop } from 'react-native-svg';
 import { captureRef } from 'react-native-view-shot';
 import { useApp } from './app-context';
 import { chs, Day, Match, shown, st, State, word } from './model';
+import { postText } from './post';
 import { hm, longDay, per, tzName } from './time';
 import { Btn, Chip, Crest3D, Fill, Icon, LeagueLogo, Name, Score, Status, T } from './ui';
 
@@ -77,6 +79,8 @@ export function ShareCard({ m, d, w }: { m: Match; d: Day; w: number }) {
     </View>
   );
 }
+/** modules/match-share: الصورة لكل التطبيقات، ومعها كلام جاهز في X */
+const NATIVE = requireOptionalNativeModule<{ share(url: string, text: string, title: string): Promise<void> }>('MatchShare');
 /** البطاقة تنرسم بهالعرض (نقاط) والمعاينة نسخة مصغرة منها، فالصورة تطلع بعرض 2160 بخطوطها وشعاراتها الأصلية مب مكبرة */
 const BIG = 720;
 export function ShareView({ m, d }: { m: Match; d: Day }) {
@@ -85,6 +89,8 @@ export function ShareView({ m, d }: { m: Match; d: Day }) {
     try {
       // المقاس هني بالنقاط، والجهاز يضربه في كثافة الشاشة: الناتج عرضه 2160
       const r = PixelRatio.get(), uri = await captureRef(ref, { format: 'png', quality: 1, width: 2160 / r, height: (6 * H) / r });
+      const text = postText(m, d, now);
+      if (NATIVE) return void (await NATIVE.share(uri.startsWith('file:') ? uri : 'file://' + uri, text, text.split('\n')[0]));
       await Sharing.shareAsync(uri, { mimeType: 'image/png', UTI: 'public.png', dialogTitle: 'شارك المباراة' });
     } catch { setErr('تعذّرت المشاركة. أعد المحاولة.'); }
   };
