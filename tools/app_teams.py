@@ -72,9 +72,10 @@ def main():
         g = crest(fix.get(cid, "")) or next((o["g"] for _, o in reversed(ss) if crest(o["g"])), "") or crest(g) or crest(B.LOGO_MEM.get(B.norm_ar(ar) + "@" + cc, ""))
         k = set(k) | ({B.norm_ar(ar) + "@" + cc} if cc else set()) | ({cid} - {""})
         for c, o in ss: k |= {c} | {x for x in o["k"] if "@" in x or ":" in x or "(" in x}
-        t = {"i": cid or f"{B.norm_ar(ar)}@{cc}", "n": ar, "g": g, "k": sorted(k)}
+        i = cid or f"{B.norm_ar(ar)}@{cc}"; own = "" if g else crest(seed["crests"].get(i, "")); g = g or own   # أندية ما مرت في الجدول بعد: شعارها من seed
+        t = {"i": i, "n": ar, "g": g, "k": sorted(k)}
         o = ss[-1][1] if ss else None
-        col = (o or {}).get("c") or yk.get(g) or cols.get(g)
+        col = (o or {}).get("c") or yk.get(g) or cols.get(g) or (B.crest_color(own) if own else None)
         if col: t["c"] = col
         return t
 
@@ -115,7 +116,7 @@ def main():
         c = c.split("|")[0]
         if {x for x in o["k"] if "@" in x or "(" in x} & keys or not o["cc"] and c in keys or B.norm_ar(o["n"]) in keys or (same.get((B.norm_ar(o["n"]), o["cc"])) or B.norm_ar(o["n"])) + "@" + o["cc"] in keys: continue
         k = [x for x in o["k"] if ("@" in x or ":" in x or "(" in x or x == c) and x not in keys]
-        extra.append({"i": c, "n": o["n"], "g": crest(o["g"]), "k": k, "l": o["l"], **({"p": 1} if o["p"] else {}), **({"c": o["c"]} if o.get("c") else {})}); keys |= set(k)
+        extra.append({"i": c, "n": o["n"], "g": crest(o["g"]) or crest(seed["crests"].get(c, "")), "k": k, "l": o["l"], **({"p": 1} if o["p"] else {}), **({"c": o["c"]} if o.get("c") else {})}); keys |= set(k)
     lgs = set()
     logos = {t["g"] for t in clubs_ + extra} | {o["g"] for o in seen.values()}
     for p in glob.glob(str(D / "day_*.json")) + [str(D / "today.json")]:

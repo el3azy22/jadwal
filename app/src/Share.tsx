@@ -1,46 +1,99 @@
 import { Image } from 'expo-image';
 import * as Sharing from 'expo-sharing';
 import React, { ComponentRef, useRef, useState } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import Svg, { Defs, LinearGradient as SLG, RadialGradient, Rect, Stop } from 'react-native-svg';
+import { PixelRatio, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Defs, LinearGradient as SLG, Rect, Stop } from 'react-native-svg';
 import { captureRef } from 'react-native-view-shot';
 import { useApp } from './app-context';
-import { chs, Day, Match, shown, st, word } from './model';
+import { chs, Day, Match, shown, st, State, word } from './model';
 import { hm, longDay, per, tzName } from './time';
-import { Btn, Chips, Name, Score, T, TeamCrest } from './ui';
+import { Btn, Chip, Crest3D, Fill, Icon, LeagueLogo, Name, Score, Status, T } from './ui';
 
-/** بطاقة 9:16 للستوري والواتساب */
+const BG = require('../assets/watch/card.jpg'), ICE = '#CDEBF7';
+/** نصف قطر الساعة ومركزها في البطاقة (عرضها 360)، نفس أرقام tools/bake_card.py */
+const RW = 140, CX = 180, CY = 248;
+/** كل القنوات بنفس المقاس: عرض المستطيل وارتفاع السطر */
+const CW = 130, ROW = 33;
+
+/** سطور القنوات: كل قناة وجنبها معلقها، والي بدون معلق تحت ثنتين ثنتين. عقب المباراة ما نعرضها */
+function rows(m: Match, d: Day, s: State) {
+  const list = s === 'ft' ? [] : chs(m, d.raw).filter(c => c !== 'na'), n = list.length, com = m.com ?? {}, all = s === 'ft' ? [] : [...new Set([...list.map(c => com[c]), ...(m.cm ?? [])].filter(Boolean))] as string[];
+  // معلق واحد على كل القنوات، أو ما نعرف قناته: القنوات فوق بعض والاسم جنبها كلها
+  const joint = all.length > 0 && (!!m.cm?.length || (n > 1 && list.every(c => com[c] === all[0]))), named = joint ? [] : list.filter(c => com[c]), left = joint ? [] : list.filter(c => !com[c]);
+  // قناة وحدة بدون معلق: سطر في نفس العمود
+  const own = named.length && left.length === 1 ? [...named, ...left] : named, rest = own === named ? left : [], tail = Array.from({ length: Math.ceil(rest.length / 2) }, (_, i) => rest.slice(i * 2, i * 2 + 2));
+  return { list, n, com, all, joint, own, tail, R: joint ? Math.max(n, all.length) : own.length + tail.length || (s === 'up' ? 1 : 0) };
+}
+/** ارتفاع البطاقة على عدد السطور (عرضها 360): من 3:4 عقب المباراة لين 9:16 */
+export const cardH = (m: Match, d: Day, now: number) => { const { R } = rows(m, d, st(m, d.raw.built, now)); return Math.min(640, Math.max(480, 440 + R * ROW + 44)); };
+
+/** النتيجة أو الوقت في الميناء، علامة حمرا على وقت المباراة، وتحت الساعة الملعب ثم القنوات والمعلقين */
 export function ShareCard({ m, d, w }: { m: Match; d: Day; w: number }) {
-  const { now } = useApp(), k = w / 360, s = st(m, d.raw.built, now), sh = shown(m, s), T_ = d.raw.teams, coms = [...new Set([...chs(m, d.raw).map(c => m.com?.[c]), ...(m.cm ?? [])].filter(Boolean))];
-  const side = (t: string) => <View style={{ flex: 1, minWidth: 0, alignItems: 'center', gap: 12 * k }}><TeamCrest t={T_[t]} s={104 * k} /><Name s={21 * k} w={700} c="#fff">{T_[t].ar}</Name></View>;
+  const { now } = useApp(), k = w / 360, s = st(m, d.raw.built, now), sh = shown(m, s), T_ = d.raw.teams, H = cardH(m, d, now), lg = d.raw.leagues[m.league];
+  const W = s === 'ft' ? m.pens ?? m.score : null, lost = (i: 0 | 1) => !!W && W[i] < W[1 - i];
+  const { n, list, com, all, joint, own, tail, R } = rows(m, d, s), pitch = Math.min(ROW, (H - 440 - 40) / Math.max(1, R)), gap = (pitch - 27) * k;
+  const at = (x: number, y: number, W_: number) => ({ position: 'absolute' as const, start: x * k, top: y * k, width: W_ * k });
+  // خط الأسماء كلها على أطول واحد عشان ما ينقص منها شي
+  const room = 332 - CW - 10 - 21, fs = Math.min(13.5, room / (Math.max(1, ...all.map(t => t.length)) * 0.58));
+  const mic = (t: string) => <View key={t} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 * k, height: 27 * k, maxWidth: (room + 21) * k }}><Icon n="mic" s={15 * k} c="#BFE3F2" /><T s={fs * k} w={600} c="#fff" fit lh={24 * k} style={{ flexShrink: 1 }}>{t}</T></View>;
+  const chip = (c: string) => <Chip key={c} x={d.raw.channels[c]} k={k} wide={CW * k} uni />;
+  // الشعار والاسم والوقت كلهم داخل نصف قطر 90، قبل بداية علامات الساعات
+  const side = (i: 0 | 1) => { const t = T_[i ? m.away : m.home]; return (
+    <View key={i} style={[at(i ? 183 : 107, CY - 65, 70), { alignItems: 'center' }]}>
+      <Crest3D t={t} s={46 * k} />
+      <Name s={(t.ar.length > 18 ? 10 : 11.5) * k} w={700} c="#fff" style={{ marginTop: 3 * k, height: 17 * k, justifyContent: 'center' }}>{t.ar}</Name>
+    </View>); };
+  const goals = (i: 0 | 1) => <View key={i + 2} style={at(i ? 190 : 110, CY + 7, 60)}><T num s={42 * k} lh={46 * k} c="#fff" mid style={{ opacity: lost(i) ? 0.5 : 1 }}>{m.score![i]}</T></View>;
+  const a = ((m.c.h % 12) + m.c.m / 60) * 30, y = CY - 0.735 * RW;
   return (
-    <View style={{ width: w, height: (w * 16) / 9, alignItems: 'center', overflow: 'hidden', paddingHorizontal: 26 * k, paddingTop: 72 * k, backgroundColor: '#185672' }}>
-      <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" viewBox="0 0 360 640"><Defs>
-        <SLG id="sb" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#226E92" /><Stop offset=".5" stopColor="#26769A" /><Stop offset="1" stopColor="#0B3A50" /></SLG>
-        <RadialGradient id="sg" gradientUnits="userSpaceOnUse" cx={0} cy={0} r={1} gradientTransform="translate(180 270) scale(300 260)"><Stop offset="0" stopColor="#8FCCE4" stopOpacity={0.85} /><Stop offset="1" stopColor="#7DBFDB" stopOpacity={0} /></RadialGradient>
-      </Defs><Rect width={360} height={640} fill="url(#sb)" /><Rect width={360} height={640} fill="url(#sg)" /></Svg>
-      <T s={15 * k} c="#DDF0F8" mid>{longDay(m.c.d)}</T><T s={21 * k} w={700} c="#fff" mid fit style={{ alignSelf: 'stretch' }}>{d.raw.leagues[m.league].ar}</T>
-      <View style={{ flexDirection: 'row', gap: 14 * k, marginTop: 46 * k, marginBottom: 30 * k }}>{side(m.home)}{side(m.away)}</View>
-      {sh ? <Score v={m.score!} s={64 * k} c="#fff" /> : <T num s={64 * k} c="#fff" lh={76 * k} mid>{hm(m.c)}</T>}
-      <T s={15 * k} c="#fff" mid>{s === 'up' ? `${per(m.c)} ${tzName()}` : word(m, s)}</T>
-      <View style={{ marginTop: 20 * k, alignSelf: 'stretch' }}><Chips m={m} raw={d.raw} mid dim="#ffffffd0" /></View>
-      {coms.length > 0 && <T s={14 * k} w={500} c="#fff" mid style={{ marginTop: 14 * k }}>{`المعلق: ${coms.slice(0, 2).join('، ')}`}</T>}
-      <View style={{ position: 'absolute', bottom: 40 * k, flexDirection: 'row', alignItems: 'center', gap: 10 * k }}><Image source={require('../assets/icon.png')} style={{ width: 38 * k, height: 38 * k, borderRadius: 9 * k }} /><T s={17 * k} w={700} c="#fff">جدول المباريات</T></View>
+    <View style={{ width: w, height: H * k, overflow: 'hidden', backgroundColor: '#185672' }}>
+      <Image source={BG} style={{ position: 'absolute', top: 0, left: 0, width: w, height: 640 * k }} contentFit="fill" />
+      <View style={{ position: 'absolute', top: 0, left: 0, width: w, height: 480 * k }}><Fill viewBox="0 0 360 480"><Defs><SLG id="rd" x1="0" y1="0" x2="1" y2="0"><Stop offset="0" stopColor="#FF7460" /><Stop offset="0.5" stopColor="#E0402C" /><Stop offset="1" stopColor="#A81D0D" /></SLG></Defs>
+        {[11, 8.6, 6.4].map(v => <Rect key={v} x={CX - v / 2 - 1.2} y={y - 10 - v / 3} width={v + 2.4} height={20 + v / 1.5} rx={v / 2} fill="#FF4A30" opacity={0.12} transform={`rotate(${a} ${CX} ${CY})`} />)}
+        <Rect x={CX - 2.7} y={y - 10} width={5.4} height={20} rx={1.2} fill="url(#rd)" transform={`rotate(${a} ${CX} ${CY})`} />
+      </Fill></View>
+      <View style={{ alignItems: 'center', paddingTop: 12 * k, paddingHorizontal: 16 * k }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 * k }}><Image source={require('../assets/icon.png')} style={{ width: 26 * k, height: 26 * k, borderRadius: 7 * k }} /><T s={17 * k} w={700} c="#fff" lh={27 * k}>جدول المباريات</T></View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 * k, maxWidth: '100%', marginTop: 7 * k }}><LeagueLogo raw={d.raw} id={m.league} s={0.72 * k} /><T s={13.5 * k} w={600} c="#fff" lh={20 * k} fit style={{ flexShrink: 1 }}>{lg.ar}</T></View>
+        <T s={11.5 * k} w={500} c={ICE} lh={18 * k} mid>{longDay(m.c.d)}</T>
+      </View>
+      {side(0)}{side(1)}
+      {sh ? <>{goals(0)}{goals(1)}
+        <View style={[at(154, CY + 7, 52), { height: 46 * k, alignItems: 'center', justifyContent: 'center' }]}>{s === 'live' ? <Status s={s} label={word(m, s)} size={8.5 * k} /> : <T s={(m.pens ? 8.5 : 9.5) * k} w={600} c={ICE} mid lh={13 * k}>{m.pens ? 'ركلات\nالترجيح' : word(m, s)}</T>}{m.pens && s === 'ft' ? <Score v={m.pens} s={12 * k} c="#fff" /> : null}</View></>
+        : <View style={at(100, CY + 7, 160)}><T num s={36 * k} lh={40 * k} c="#fff" mid>{hm(m.c)}</T><T s={8.8 * k} w={600} c={ICE} mid lh={14 * k}>{s === 'up' ? `${per(m.c)} ${tzName()}` : word(m, s)}</T></View>}
+      {m.v ? <View style={[at(14, 410, 332), { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 4 * k }]}><Icon n="pin" s={14 * k} c="#BFE3F2" /><T s={12 * k} w={500} c="#DDF0F8" fit lh={19 * k} style={{ flexShrink: 1 }}>{m.v}</T></View> : null}
+      <View style={[at(14, 440, 332), { alignItems: 'center', gap }]}>
+        {joint ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 * k }}>
+          {n > 0 && <View style={{ gap }}>{list.map(chip)}</View>}
+          {R > 1 && n > 0 && <View style={{ width: 1.5 * k, alignSelf: 'stretch', borderRadius: k, backgroundColor: '#ffffff40' }} />}
+          <View>{all.map(mic)}</View>
+        </View> : <>
+          <View style={{ gap }}>{own.map(c => <View key={c} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 * k }}>{chip(c)}{com[c] ? mic(com[c]) : null}</View>)}
+          {tail.map((r, i) => <View key={i} style={{ flexDirection: 'row', gap: 8 * k }}>{r.map(chip)}</View>)}</View>
+          {!n && s === 'up' ? <T s={12.5 * k} w={500} c={ICE} mid lh={27 * k}>لم تُعلن القناة الناقلة</T> : null}
+        </>}
+      </View>
+      <View style={[at(14, H - 30, 332), { alignItems: 'center' }]}><T s={10.5 * k} w={500} c="#ffffffbf" lh={17 * k} style={{ writingDirection: 'ltr' }}>el3azy.com/jadwal</T></View>
     </View>
   );
 }
+/** البطاقة تنرسم بهالعرض (نقاط) والمعاينة نسخة مصغرة منها، فالصورة تطلع بعرض 2160 بخطوطها وشعاراتها الأصلية مب مكبرة */
+const BIG = 720;
 export function ShareView({ m, d }: { m: Match; d: Day }) {
-  const ref = useRef<ComponentRef<typeof View>>(null), { height } = useWindowDimensions(), [err, setErr] = useState(''), w = Math.min(300, (height - 250) * 9 / 16);
+  const ref = useRef<ComponentRef<typeof View>>(null), { height, width } = useWindowDimensions(), { now } = useApp(), [err, setErr] = useState(''), H = cardH(m, d, now), w = Math.min(360, width - 40, ((height - 250) * 360) / H), h = (w * H) / 360, bh = (BIG * H) / 360;
   const go = async () => {
     try {
-      const uri = await captureRef(ref, { format: 'png', quality: 1, width: 1080, height: 1920 });
+      // المقاس هني بالنقاط، والجهاز يضربه في كثافة الشاشة: الناتج عرضه 2160
+      const r = PixelRatio.get(), uri = await captureRef(ref, { format: 'png', quality: 1, width: 2160 / r, height: (6 * H) / r });
       await Sharing.shareAsync(uri, { mimeType: 'image/png', UTI: 'public.png', dialogTitle: 'شارك المباراة' });
     } catch { setErr('تعذّرت المشاركة. أعد المحاولة.'); }
   };
   return (
     <View style={{ alignItems: 'center' }}>
       <T s={18} w={700} style={{ marginBottom: 14 }}>شارك المباراة</T>
-      <View style={{ borderRadius: 22, overflow: 'hidden', boxShadow: '0 14px 30px #0b34483d' }}><View ref={ref} collapsable={false}><ShareCard m={m} d={d} w={w} /></View></View>
+      <View style={{ borderRadius: 22, overflow: 'hidden', boxShadow: '0 14px 30px #0b34483d' }}>
+        <View style={{ width: w, height: h }}><View style={{ position: 'absolute', left: (w - BIG) / 2, top: (h - bh) / 2, transform: [{ scale: w / BIG }] }}><View ref={ref} collapsable={false}><ShareCard m={m} d={d} w={BIG} /></View></View></View>
+      </View>
       <Btn label="مشاركة" icon="share" onPress={go} style={{ alignSelf: 'stretch', marginTop: 16 }} />
       {!!err && <T s={13} mid style={{ marginTop: 8 }}>{err}</T>}
     </View>
