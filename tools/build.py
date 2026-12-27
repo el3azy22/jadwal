@@ -34,6 +34,12 @@ def country(lid):
     comp = lid[3:] if lid.startswith("fs:") else next((k for k, c in COMPS.items() if not k.startswith("_") and c[4] == lid), "")
     cc = comp.split(":")[0]
     return "" if cc in INTL else cc.lower()
+SFX = {"Uae": "united arab emirates", "Sau": "saudi arabia", "Qat": "qatar", "Kuw": "kuwait", "Bhr": "bahrain", "Oma": "oman", "Yem": "yemen", "Irq": "iraq", "Jor": "jordan", "Syr": "syria", "Lbn": "lebanon", "Lib": "lebanon", "Ple": "palestine",
+       "Egy": "egypt", "Mar": "morocco", "Alg": "algeria", "Tun": "tunisia", "Lby": "libya", "Sud": "sudan"}
+def club_of(en, league):
+    """«Al Nasr (Uae)» في بطولات آسيا والخليج والعرب والعالم ← (Al Nasr، united arab emirates): نفس النادي اللي في دوريه، باسمه وشعاره ومفتاحه في «فرقي»"""
+    x = re.match(r"(.+) \((\w{3})\)$", en or "")
+    return (x[1], SFX[x[2]]) if x and x[2] in SFX and re.match(r"(fs:(ASIA|WORLD):|1168$)", league) else (en, "")
 def team_keys(cid, ar, en, cc, plain):
     """مفاتيح مطابقة «فرقي»: المعرّف + الاسم@البلد، والاسم المجرّد فقط إذا ما يلتبس"""
     names = {norm_ar(ar) if ar else "", norm_en(en) if en else ""} - {""}
@@ -53,15 +59,21 @@ class Teams:
         # نادي من Flashscore اسمه العربي يطابق نادي إماراتي: نربطه بالإماراتي فقط لو البطولة مب دوري دولة عربية ثانية
         # (الجزيرة الكويتي كان ياخذ شعار الجزيرة الإماراتي، 17 ديسمبر)
         cc = (t.get("akey") or "")[3:].split("|")[0].split(":")[0]
+        en, tc = club_of(t.get("en"), "fs:" + cc + ":")
+        if tc == "united arab emirates" and s.ar_nm.get(en) in s.yk_ar: return "uae_" + s.yk[s.yk_ar[s.ar_nm[en]]][1][4:-4]
+        if tc:   # نفس معرّف النادي في دوري بلده، عشان لونه المعتمد وشعاره
+            own = {v for x, v in s.alias.items() if x.startswith("fs:" + tc.upper() + ":") and x.endswith("|" + en)}
+            if len(own) == 1: return own.pop()
         if k.startswith("fs:") and s.ar_nm.get(k[3:]) in s.yk_ar and cc not in ARAB_PREFIXES - {"UNITED ARAB EMIRATES"}: return "uae_" + s.yk[s.yk_ar[s.ar_nm[k[3:]]]][1][4:-4]
         return k
     def register(s, cid, t, league=""):
-        lg_of[cid] = league; cc = country(league)
+        lg_of[cid] = league; base, tc = club_of(t.get("en"), league); cc = country(league) or tc
         if cid in s.out:
             o = s.out[cid]; o["k"] = sorted(set(o["k"]) | set(team_keys(cid, o["ar"], t.get("en"), cc, not cc)))
             if not s.out[cid]["ar"] and t.get("ar"): s.out[cid]["ar"] = t["ar"]
             return
-        ar = s.ar_id.get(cid) or (s.ar_nm.get(t["en"]) if t.get("en") else None)
+        ar = s.ar_id.get(cid) or (s.ar_nm.get(base) if tc else None) or (s.ar_nm.get(t["en"]) if t.get("en") else None)
+        if ar and tc: ar = s.cfg["names"].get(ar) or ar
         if not ar and t["key"].startswith("yk:"): ar = s.yk.get(t["key"][3:], [None])[0] or t["ar"]
         if not ar and t.get("ar"): ar = t["ar"]
         if not ar: ar = t.get("en") or cid; s.missing[cid] = t.get("en") or t.get("ar")
@@ -89,7 +101,7 @@ class Teams:
         if logo and cid not in s.cfg["colors"] and not (color and in_crest(color, logo)): color = crest_color(logo) or color   # لون الفريق لازم يكون من ألوان شعاره
         en = t.get("en") or next((k for k, v in s.ar_nm.items() if v == ar), "")
         s.out[cid] = {"ar": ar, "logo": logo, "color": color,
-                      "k": team_keys(cid, ar, en, cc, not cc)}
+                      "k": team_keys(cid, ar, base if tc else en, cc, not cc)}
 
 LOGO_FIX = load("logo_fix.json", {})
 LOGO_MEM = load("logo_mem.json", {})   # آخر شعار معروف لكل فريق (الاسم@البلد) — يغطي غياب أي مصدر
