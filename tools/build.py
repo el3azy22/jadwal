@@ -237,6 +237,7 @@ def collect(day, L, key):
             NEW_COMPS.add(m["fs_comp"])
             L["fs:" + m["fs_comp"]] = {"ar": c[0], "logo": "", "group": "arab", "cup": c[2], "weight": c[3], "channels": ["na"], "post": 1}
         if c[5] or c[1] == "arab": fs.append(m)
+    fs += S.pinned_day(day, [fs])
     for m in fs:
         c = COMPS[m["fs_comp"]]
         m["league"] = c[4] if c[4] and c[4] in L else "fs:" + m["fs_comp"]
