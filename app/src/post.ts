@@ -12,7 +12,7 @@ export function postText(m: Match, d: Day, now = Date.now()) {
   const top = shown(m, s) ? `${h} ${m.score![0]} - ${m.score![1]} ${a}` : `${h} × ${a}`;
   const pens = m.pens && s === 'ft' ? ` (ركلات الترجيح ${m.pens[0]} - ${m.pens[1]})` : '';
   const when = s === 'up' ? [`🗓 ${longDay(m.c.d)}`, `⏰ ${hm(m.c)} ${per(m.c)} ${tzName()}`] : s === 'live' ? ['🔴 مباشر الآن'] : s === 'ft' ? [`🗓 ${longDay(m.c.d)}`] : [`⏰ ${word(m, s)}`];
-  const head = [`⚽ ${top}${pens}`, `🏆 ${leagues[m.league].ar}`, ...when], tail = ['', '📲 حمّل جدول المباريات:'];
+  const head = [`⚽ ${top}${pens}`, `🏆 ${leagues[m.league].ar}`, ...when], tail = ['', '', '📲 حمّل جدول المباريات:'];
   // معلق واحد للمباراة: سطر للقنوات وسطر له. ولو لكل قناة معلقها، يجي جنبها. وعقب المباراة ما نحتاجهم
   const list = s === 'ft' || s === 'pst' ? [] : chs(m, d.raw).filter(c => c !== 'na'), name = (c: string) => channels[c][0], who = [...new Set([...list.map(c => com[c]), ...(m.cm ?? [])].filter(Boolean))];
   const info = who.length < 2 ? [list.length ? `📺 ${list.map(name).join('، ')}` : '', who.length ? `🎙 ${who[0]}` : ''].filter(Boolean)
