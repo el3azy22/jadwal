@@ -30,14 +30,25 @@ def missing(T, M, day):
         h, a = g["homeCompetitor"], g["awayCompetitor"]; key = C365.get(str(g["competitionId"])); t = dt.datetime.fromisoformat(g["startTime"])
         if key and 180 <= (t - t0).total_seconds() / 60 < 1620 and not OUTSIDE.search(" ".join((h["name"], a["name"], g.get("statusText") or ""))):
             rows.append((t, [h["name"], EN.get(h["id"])], [a["name"], EN.get(a["id"])], COMPS[key][0]))
+    busy = set()   # فرق لقينا مباراتها في هاليوم
     def take(ok):
-        for r in list(rows):
-            m = next((m for m in left if ok(m, r)), None)
-            if m: left.remove(m); rows.remove(r)
+        """الأقرب أول: «النجم الساحلي–ساقية الداير» كانت تاخذ مباراة «نجم المتلوي–ساقية الداير» وتطلع الثانية ناقصة (27 ديسمبر)"""
+        c = sorted(((s, -i, -j) for i, r in enumerate(rows) for j, m in enumerate(left) if (s := ok(m, r))), reverse=True); ui, uj = set(), set()
+        for s, i, j in c:
+            if i in ui or j in uj: continue
+            ui.add(i); uj.add(j); r, m = rows[-i], left[-j]
+            if abs((r[0] - t0).total_seconds() / 60 - m["mins"]) <= 720: busy.update((r[1][0], r[2][0]))
+        rows[:] = [r for i, r in enumerate(rows) if -i not in ui]; left[:] = [m for j, m in enumerate(left) if -j not in uj]
     row = lambda r, flip=0: [(r[0], r[1 + flip], r[2 - flip], {})]
-    take(lambda m, r: verify.find(m, T, row(r), t0) or verify.find(m, T, row(r, 1), t0))   # 365 يقلب الأرض والضيف أحياناً
+    def near(m, r):
+        """درجة التشابه، و365 يقلب الأرض والضيف أحياناً. كلمة مشتركة في الاسمين بس («الرياضي»، «النجم» = .8) ما تكفي"""
+        s = max([verify.who(T[m["home"]], x[1]) + verify.who(T[m["away"]], x[2]) - abs((r[0] - t0).total_seconds() / 60 - m["mins"]) / 6000
+                    for f in (0, 1) for x in row(r, f) if verify.find(m, T, [x], t0)] or [0])
+        return s if s > 1.6 else 0
+    take(near)
     take(lambda m, r: NAME.get(m["league"]) == r[3] and abs((r[0] - t0).total_seconds() / 60 - m["mins"]) <= 5)   # نفس البطولة والوقت والاسم مكتوب بشكل ثاني
-    return [f"{r[1][0]}–{r[2][0]} ({r[3]}، {r[0]:%H:%M})" for r in rows]
+    # فريق مباراته الثانية في نفس اليوم موجودة عندنا: ما يلعب مرتين، وهاي موعد مبدئي في 365 لمباراة مؤجلة
+    return [f"{r[1][0]}–{r[2][0]} ({r[3]}، {r[0]:%H:%M})" for r in rows if not busy & {r[1][0], r[2][0]}]
 
 def alerts(day, T, M, when=""):
     if not page(day): return [f"المصدر Flashscore ما يرد{when}، والمقارنة ما اشتغلت"]   # بدونه تطلع كل المباريات «ناقصة»
@@ -58,7 +69,8 @@ def ahead(day):
     import build
     ar = load("ar_names.json"); al = []; T, W = {}, []; d0 = dt.date.fromisoformat(day)
     for n in range(0, 8):
-        for m in S.fs_day((d0 + dt.timedelta(n)).isoformat(), COMPS):
+        x = (d0 + dt.timedelta(n)).isoformat(); fs = S.fs_day(x, COMPS)
+        for m in fs + S.pinned_day(x, [fs]):
             if not COMPS[m["fs_comp"]][5]: continue
             for s in ("home", "away"):
                 en = build.club_of(m[s]["en"], "fs:" + m["fs_comp"])[0]; T[m[s]["key"]] = {"ar": ar.get(en) or ar.get(m[s]["en"]) or "", "k": [build.norm_en(en)]}

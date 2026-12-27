@@ -249,6 +249,31 @@ def fs_day(day, comps, today=None, open_prefixes=()):
     return out
 KICK = {}
 
+# ---------- مباريات مؤكدة مثبّتة (data/pinned.json) ----------
+YS_ST = {"0": "NS", "3": "LIVE", "4": "FT", "14": "PST"}
+def pinned_day(day, lists=()):
+    """مباراة أكدناها من مصدرين ويمكن مصدرنا الأساسي ما يكتبها. ما تنضاف لو أي مصدر (lists) عنده الفريقين في نفس البطولة، بأي وقت.
+    صفحة البطولة في YSscores تعطي النتيجة والحالة، ولو قالت إنها في يوم ثاني ما نعرضها. لو الصفحة ما ردت نعتمد الموعد المثبّت"""
+    f = DATA / "pinned.json"; out = []
+    for p in json.load(open(f)) if f.exists() else []:
+        if p["date"] != day: continue
+        if any(m.get("fs_comp") == p["league"] and {m["home"]["en"], m["away"]["en"]} == {p["home"], p["away"]} for l in lists for m in l): continue
+        st, sc = "NS", None
+        try:
+            s = get("https://www.ysscores.com/ar/" + p["ys"], cache=SRC / ("ys_l" + re.sub(r"\D", "", p["ys"]) + ".html"), ttl=3000)
+            i = s.find(f'/ar/match/{p["match"]}/')
+            if i >= 0:
+                d = re.findall(r'class="date">[^<]*?(\d{4}-\d\d-\d\d|\d\d-\d\d-\d{4})', s[:i]); d = d[-1] if d else day
+                if (d if d[4] == "-" else "-".join(reversed(d.split("-")))) != day: print("مثبّتة انتقلت ليوم ثاني:", p["home"], p["away"], d); continue
+                b = s[i:].split('class="mb-row-shell"')[0]; x = re.search(r'data-status="(\d+)"', b); st = YS_ST.get(x[1], "NS") if x else "NS"
+                r = re.findall(r'(?:first|second)-team-result[^">]*">\s*(\d+)\s*<', b)
+                if st in ("LIVE", "FT") and len(r) == 2: sc = [int(r[0]), int(r[1])]
+        except Exception as e: print("مثبّتة: YSscores ما رد", repr(e)[:90])
+        t = lambda n: {"key": "fs:" + n, "akey": f"fs:{p['league']}|{n}", "en": n, "ar": None, "logo": None}
+        out.append({"src": "pin", "sid": p["match"], "league": "fs:" + p["league"], "fs_comp": p["league"], "dt": dt.datetime.fromisoformat(f"{day}T{p['time']}:00+04:00").astimezone(DXB),
+                    "round": "", "status": st, "score": sc, "channels": None, "home": t(p["home"]), "away": t(p["away"])})
+    return out
+
 import time
 WIKI_BUDGET = [40]
 def wiki_logo(name, crest_dir, cache_file, force=False):
