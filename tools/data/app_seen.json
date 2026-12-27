@@ -275,6 +275,19 @@
 "n": "الاتحاد",
 "p": 0
 },
+"2939": {
+"c": "#0B1F5C",
+"cc": "",
+"g": "cm7549v18.png",
+"k": [
+"2939",
+"nassr@saudi arabia",
+"النصر@saudi arabia"
+],
+"l": "دوري أبطال آسيا للنخبة",
+"n": "النصر",
+"p": 1
+},
 "2939|saudi arabia": {
 "c": "#0B1F5C",
 "cc": "saudi arabia",
@@ -2742,6 +2755,20 @@
 "n": "اتحاد الحراش",
 "p": 1
 },
+"fs:Hassania Agadir|morocco": {
+"c": "#E31A24",
+"cc": "morocco",
+"g": "cm8323v2.png",
+"in": 1,
+"k": [
+"fs:Hassania Agadir",
+"hassania agadir@morocco",
+"حسنيه اكادير@morocco"
+],
+"l": "البطولة المغربية الاحترافية",
+"n": "حسنية أكادير",
+"p": 0
+},
 "fs:Hay Al Amir|jordan": {
 "c": "#02A559",
 "cc": "jordan",
@@ -4385,6 +4412,19 @@
 "l": "دوري أدنوك للمحترفين",
 "n": "الوحدة",
 "p": 0
+},
+"uae_wasl": {
+"c": "#F9EF14",
+"cc": "",
+"g": "uae_wasl1.png",
+"k": [
+"uae_wasl",
+"wasl@united arab emirates",
+"الوصل@united arab emirates"
+],
+"l": "دوري أبطال آسيا للنخبة",
+"n": "الوصل",
+"p": 1
 },
 "uae_wasl|united arab emirates": {
 "c": "#F2C300",
