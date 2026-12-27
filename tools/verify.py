@@ -2,6 +2,7 @@
 """تأكيد المواعيد (قرار إبراهيم 17 ديسمبر: المصادر لازم تكون موثوقة).
 كل مباراة ينحسب لها تصويت: الجهة الرسمية = صوتان، وكل موقع = صوت. الموعد المعتمد = أعلى مجموعة متطابقة، ويكون «مؤكداً» لو مجموعها صوتان فأكثر.
 - موعد معروض سابقاً ما يتغير إلا بموعد مؤكد. ولما يتغير: m["mv"] = الموعد القديم (تظهر علامة «تغيّر الموعد»).
+- 365 توقيته يغلط وايد (ملاحظة إبراهيم 25 ديسمبر): يأكد موعداً قاله غيره، وما يرجّح موعداً على موعد ولا يلغي تأجيلاً بروحه.
 - m["cf"] عدد الأصوات، m["of"]=1 لو أكدته جهة رسمية.
 الرسمية: اتحاد الإمارات (uaefa.ae)، اليويفا، الدوري الإنجليزي، الدوري الفرنسي. المواقع: FotMob (صفحة البطولة)، 365، ESPN، Flashscore، يلا كورة.
 FotMob: واجهته المباشرة مقفولة على البرامج فما نستخدمها، نقرأ صفحة البطولة العامة فقط. لو انقفلت نكمل بالباقي."""
@@ -125,7 +126,7 @@ def run(out, prev, now=None):
             g = next((x for x in groups if abs(x - v) <= 2), v); groups.setdefault(g, []).append(k)
         w = lambda ks: sum(2 if k in OFF else 1 for k in ks); p = old.get(m["id"])
         shown = p["mins"] if p else m["mins"]
-        best = max(groups, key=lambda g: (w(groups[g]), abs(g - shown) <= 2, any(k in OFF for k in groups[g]))) if groups else m["mins"]
+        best = max(groups, key=lambda g: (w([k for k in groups[g] if k != "365"]), w(groups[g]), abs(g - shown) <= 2, any(k in OFF for k in groups[g]))) if groups else m["mins"]
         ks = groups.get(best, []); m["cf"] = w(ks)
         if any(k in OFF for k in ks): m["of"] = 1
         nm = f'{T[m["home"]]["ar"]}–{T[m["away"]]["ar"]}'
@@ -139,7 +140,7 @@ def run(out, prev, now=None):
             first = p.get("mv", p["mins"])
             if abs(first - m["mins"]) >= 5 and (p.get("cf", 0) >= 2 or "mv" in p): m["mv"] = first
         if p and m["status"] == "FT" and "mv" in p: m["mv"] = p["mv"]
-        if m["status"] == "PST" and not pst and any(k in V and 180 <= V[k] < 1620 for k in ("365", "fm", "ufa", "uefa", "pl", "l1")): m["status"] = "NS"; log.append(nm + ": مصدر واحد قال مؤجلة والباقي ينفي")
+        if m["status"] == "PST" and not pst and any(k in V and 180 <= V[k] < 1620 for k in ("fm", "ufa", "uefa", "pl", "l1")): m["status"] = "NS"; log.append(nm + ": مصدر واحد قال مؤجلة والباقي ينفي")
         elif m["status"] == "NS" and len(pst) >= 2: m["status"] = "PST"; log.append(nm + ": مؤجلة")
         # الاسم الرسمي للكؤوس الإماراتية القطرية الأربعة، والملعب الرسمي
         u = meta.get("ufa")

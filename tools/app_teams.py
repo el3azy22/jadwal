@@ -74,7 +74,7 @@ def main():
         for c, o in ss: k |= {c} | {x for x in o["k"] if "@" in x or ":" in x or "(" in x}
         t = {"i": cid or f"{B.norm_ar(ar)}@{cc}", "n": ar, "g": g, "k": sorted(k)}
         o = ss[-1][1] if ss else None
-        col = yk.get(g) or (o or {}).get("c") or cols.get(g)
+        col = (o or {}).get("c") or yk.get(g) or cols.get(g)
         if col: t["c"] = col
         return t
 

@@ -228,6 +228,8 @@ def fs_day(day, comps, today=None, open_prefixes=()):
                         "home": {"key": "fs:" + home, "akey": f"fs:{comp}|{home}", "en": home, "ar": None, "logo": None},
                         "away": {"key": "fs:" + away, "akey": f"fs:{comp}|{away}", "en": away, "ar": None, "logo": None}})
     json.dump(KICK, open(kf, "w"))
+    if any(m["status"] == "FT" and not m["notime"] and m["dt"] > dt.datetime.now(DXB) for m in out):   # مباراة «منتهية» قبل موعدها: الموقع بعده عارض يوم ثاني
+        print("Flashscore: الصفحة ليوم ثاني، ما نستخدمها", day); (SRC / f"fs_{day}.html").unlink(missing_ok=True); return []
     return out
 KICK = {}
 

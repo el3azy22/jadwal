@@ -42,7 +42,7 @@
 "p": 0
 },
 "10503|saudi arabia": {
-"c": null,
+"c": "#4C6C44",
 "cc": "saudi arabia",
 "g": "cm57363v1.png",
 "in": 1,
@@ -167,7 +167,7 @@
 "p": 1
 },
 "22188|jordan": {
-"c": null,
+"c": "#C6B16D",
 "cc": "jordan",
 "g": "cm76783v2.png",
 "k": [
@@ -418,7 +418,7 @@
 "35|england": {
 "c": "#2B1A1A",
 "cc": "england",
-"g": "es1421dcf2.png",
+"g": "cm50v7.png",
 "in": 1,
 "k": [
 "35",
@@ -432,7 +432,7 @@
 "40|england": {
 "c": "#C8102E",
 "cc": "england",
-"g": "es550aee90.png",
+"g": "cm108v24.png",
 "in": 1,
 "k": [
 "40",
@@ -501,7 +501,7 @@
 "50|england": {
 "c": "#6CABDD",
 "cc": "england",
-"g": "es4819bcf9.png",
+"g": "cm110v3.png",
 "in": 1,
 "k": [
 "50",
@@ -608,7 +608,7 @@
 "p": 0
 },
 "5331|oman": {
-"c": null,
+"c": "#00BAF2",
 "cc": "oman",
 "g": "cm14064v2.png",
 "k": [
@@ -836,7 +836,7 @@
 "p": 1
 },
 "fs:AS Marsa|tunisia": {
-"c": null,
+"c": "#F9EC23",
 "cc": "tunisia",
 "g": "cm8230v3.png",
 "in": 1,
@@ -850,7 +850,7 @@
 "p": 0
 },
 "fs:Aali Club|bahrain": {
-"c": null,
+"c": "#5F417E",
 "cc": "bahrain",
 "g": "cm71676v2.png",
 "in": 1,
@@ -891,7 +891,7 @@
 "p": 0
 },
 "fs:Ajax": {
-"c": null,
+"c": "#C51F3D",
 "cc": "",
 "g": "cm690v8.png",
 "k": [
@@ -902,6 +902,20 @@
 "l": "دوري المؤتمر الأوروبي",
 "n": "أياكس",
 "p": 1
+},
+"fs:Al Ahli Manama|bahrain": {
+"c": "#EFE939",
+"cc": "bahrain",
+"g": "cm17412v1.png",
+"in": 1,
+"k": [
+"ahli manama@bahrain",
+"fs:Al Ahli Manama",
+"الاهلي@bahrain"
+],
+"l": "الدوري البحريني الممتاز",
+"n": "الأهلي",
+"p": 0
 },
 "fs:Al Ahli SC|saudi arabia": {
 "c": "#197050",
@@ -972,20 +986,21 @@
 "p": 0
 },
 "fs:Al Buqaa|jordan": {
-"c": null,
+"c": "#409358",
 "cc": "jordan",
-"g": "",
+"g": "cm8279v1.png",
+"in": 1,
 "k": [
 "buqaa@jordan",
 "fs:Al Buqaa",
 "البقعه@jordan"
 ],
-"l": "كأس الأردن",
+"l": "الدوري الأردني للمحترفين",
 "n": "البقعة",
-"p": 1
+"p": 0
 },
 "fs:Al Fahaheel|kuwait": {
-"c": null,
+"c": "#EB1922",
 "cc": "kuwait",
 "g": "cm10552v1.png",
 "k": [
@@ -1001,14 +1016,30 @@
 "c": "#AB7E2A",
 "cc": "jordan",
 "g": "flc594f0c0.png",
+"in": 1,
 "k": [
 "faisaly amman@jordan",
 "fs:Al Faisaly Amman",
 "الفيصلي الاردني@jordan"
 ],
-"l": "كأس الأردن",
+"l": "الدوري الأردني للمحترفين",
 "n": "الفيصلي",
-"p": 1
+"p": 0
+},
+"fs:Al Gharraf|iraq": {
+"c": "#165D20",
+"cc": "iraq",
+"g": "fl8bd15ee9.png",
+"in": 1,
+"k": [
+"Al Gharraf@iraq",
+"fs:Al Gharraf",
+"gharraf@iraq",
+"الغراف@iraq"
+],
+"l": "دوري نجوم العراق",
+"n": "الغراف",
+"p": 0
 },
 "fs:Al Golan|iraq": {
 "c": "#059650",
@@ -1022,6 +1053,20 @@
 ],
 "l": "دوري نجوم العراق",
 "n": "الجولان",
+"p": 0
+},
+"fs:Al Hidd|bahrain": {
+"c": "#6DA5D2",
+"cc": "bahrain",
+"g": "cm16938v1.png",
+"in": 1,
+"k": [
+"fs:Al Hidd",
+"hidd@bahrain",
+"الحد@bahrain"
+],
+"l": "الدوري البحريني الممتاز",
+"n": "الحد",
 "p": 0
 },
 "fs:Al Hilal Omdurman (Sud)": {
@@ -1052,7 +1097,7 @@
 "p": 0
 },
 "fs:Al Ittifaq|bahrain": {
-"c": null,
+"c": "#00A94F",
 "cc": "bahrain",
 "g": "cm14072v3.png",
 "in": 1,
@@ -1064,6 +1109,20 @@
 "l": "الدوري البحريني الممتاز",
 "n": "الاتفاق",
 "p": 0
+},
+"fs:Al Ittihad Aleppo|syria": {
+"c": "#D80210",
+"cc": "syria",
+"g": "cm6323v3.png",
+"in": 1,
+"k": [
+"fs:Al Ittihad Aleppo",
+"ittihad aleppo@syria",
+"اهلي حلب@syria"
+],
+"l": "الدوري السوري الممتاز",
+"n": "أهلي حلب",
+"p": 1
 },
 "fs:Al Jazeera Amman|jordan": {
 "c": "#DE1316",
@@ -1093,6 +1152,34 @@
 "n": "الكهرباء",
 "p": 0
 },
+"fs:Al Karamah|syria": {
+"c": "#F37330",
+"cc": "syria",
+"g": "cm8334v1.png",
+"in": 1,
+"k": [
+"fs:Al Karamah",
+"karamah@syria",
+"الكرامه@syria"
+],
+"l": "الدوري السوري الممتاز",
+"n": "الكرامة",
+"p": 1
+},
+"fs:Al Karkh|iraq": {
+"c": "#FDF003",
+"cc": "iraq",
+"g": "cm15981v3.png",
+"in": 1,
+"k": [
+"fs:Al Karkh",
+"karkh@iraq",
+"الكرخ@iraq"
+],
+"l": "دوري نجوم العراق",
+"n": "الكرخ",
+"p": 0
+},
 "fs:Al Karma|iraq": {
 "c": "#FF7901",
 "cc": "iraq",
@@ -1105,6 +1192,20 @@
 ],
 "l": "دوري نجوم العراق",
 "n": "الكرمة",
+"p": 0
+},
+"fs:Al Khalidiyah|bahrain": {
+"c": null,
+"cc": "bahrain",
+"g": "cm68794v2.png",
+"in": 1,
+"k": [
+"fs:Al Khalidiyah",
+"khalidiyah@bahrain",
+"الخالديه@bahrain"
+],
+"l": "الدوري البحريني الممتاز",
+"n": "الخالدية",
 "p": 0
 },
 "fs:Al Kuwait|kuwait": {
@@ -1161,6 +1262,20 @@
 ],
 "l": "دوري عُمانتل",
 "n": "المصنعة",
+"p": 0
+},
+"fs:Al Muharraq|bahrain": {
+"c": "#E10412",
+"cc": "bahrain",
+"g": "cm16941v1.png",
+"in": 1,
+"k": [
+"fs:Al Muharraq",
+"muharraq@bahrain",
+"المحرق@bahrain"
+],
+"l": "الدوري البحريني الممتاز",
+"n": "المحرق",
 "p": 0
 },
 "fs:Al Naft|iraq": {
@@ -1246,6 +1361,20 @@
 "n": "النصر",
 "p": 1
 },
+"fs:Al Nawaeir|syria": {
+"c": "#006AB4",
+"cc": "syria",
+"g": "cm8337v2.png",
+"in": 1,
+"k": [
+"fs:Al Nawaeir",
+"nawaeir@syria",
+"النواعير@syria"
+],
+"l": "الدوري السوري الممتاز",
+"n": "النواعير",
+"p": 1
+},
 "fs:Al Qadisiya|kuwait": {
 "c": "#F8B512",
 "cc": "kuwait",
@@ -1286,6 +1415,20 @@
 "l": "دوري نجوم العراق",
 "n": "القوة الجوية",
 "p": 0
+},
+"fs:Al Qwarah|saudi arabia": {
+"c": null,
+"cc": "saudi arabia",
+"g": "",
+"in": 1,
+"k": [
+"fs:Al Qwarah",
+"qwarah@saudi arabia",
+"الطليعه@saudi arabia"
+],
+"l": "دوري الدرجة الثانية السعودي",
+"n": "الطليعة",
+"p": 1
 },
 "fs:Al Raed|saudi arabia": {
 "c": "#B61817",
@@ -1328,10 +1471,24 @@
 "n": "الريان",
 "p": 1
 },
+"fs:Al Riffa|bahrain": {
+"c": "#1177BC",
+"cc": "bahrain",
+"g": "cm16935v1.png",
+"in": 1,
+"k": [
+"fs:Al Riffa",
+"riffa@bahrain",
+"الرفاع@bahrain"
+],
+"l": "الدوري البحريني الممتاز",
+"n": "الرفاع",
+"p": 0
+},
 "fs:Al Sadd": {
-"c": null,
+"c": "#826D4A",
 "cc": "",
-"g": "cm8350v1.png",
+"g": "cm6992v3.png",
 "k": [
 "fs:Al Sadd",
 "sadd",
@@ -1384,7 +1541,7 @@
 "p": 0
 },
 "fs:Al Samail|oman": {
-"c": null,
+"c": "#00963F",
 "cc": "oman",
 "g": "cm23496v3.png",
 "in": 1,
@@ -1398,7 +1555,7 @@
 "p": 0
 },
 "fs:Al Saqer|saudi arabia": {
-"c": null,
+"c": "#DFB250",
 "cc": "saudi arabia",
 "g": "cm55669v2.png",
 "in": 1,
@@ -1426,7 +1583,7 @@
 "p": 0
 },
 "fs:Al Sekka|egypt": {
-"c": null,
+"c": "#FFFE03",
 "cc": "egypt",
 "g": "cm19463v5.png",
 "in": 1,
@@ -1440,7 +1597,7 @@
 "p": 1
 },
 "fs:Al Shabab|oman": {
-"c": null,
+"c": "#9D4B3B",
 "cc": "oman",
 "g": "esefc8aa7a.png",
 "in": 1,
@@ -1469,6 +1626,22 @@
 "n": "الشرطة",
 "p": 0
 },
+"fs:Al Shorta|syria": {
+"c": "#088837",
+"cc": "syria",
+"g": "cm8333v4.png",
+"in": 1,
+"k": [
+"fs:Al Shorta",
+"shorta@iraq",
+"shorta@syria",
+"الشرطه@iraq",
+"الشرطه@syria"
+],
+"l": "الدوري السوري الممتاز",
+"n": "الشرطة",
+"p": 1
+},
 "fs:Al Taee|saudi arabia": {
 "c": null,
 "cc": "saudi arabia",
@@ -1496,6 +1669,34 @@
 "l": "دوري نجوم العراق",
 "n": "الطلبة",
 "p": 0
+},
+"fs:Al Taliya|syria": {
+"c": "#C51230",
+"cc": "syria",
+"g": "cm8343v2.png",
+"in": 1,
+"k": [
+"fs:Al Taliya",
+"taliya@syria",
+"الطليعه@syria"
+],
+"l": "الدوري السوري الممتاز",
+"n": "الطليعة",
+"p": 1
+},
+"fs:Al Wahda|syria": {
+"c": "#901C49",
+"cc": "syria",
+"g": "cm8335v2.png",
+"in": 1,
+"k": [
+"fs:Al Wahda",
+"wahda@syria",
+"الوحده@syria"
+],
+"l": "الدوري السوري الممتاز",
+"n": "الوحدة",
+"p": 1
 },
 "fs:Al Wehdat|jordan": {
 "c": "#01A048",
@@ -1526,7 +1727,7 @@
 "p": 0
 },
 "fs:Al Zulfi|saudi arabia": {
-"c": null,
+"c": "#EF902C",
 "cc": "saudi arabia",
 "g": "cm19111v2.png",
 "in": 1,
@@ -1566,6 +1767,20 @@
 "l": "البطولة المغربية الاحترافية",
 "n": "إتحاد أمل تيزنيت",
 "p": 0
+},
+"fs:Annaba|algeria": {
+"c": "#FE0101",
+"cc": "algeria",
+"g": "wk8abe777f.png",
+"in": 1,
+"k": [
+"annaba@algeria",
+"fs:Annaba",
+"اتحاد عنابه@algeria"
+],
+"l": "الرابطة الجزائرية الثانية",
+"n": "اتحاد عنابة",
+"p": 1
 },
 "fs:Arouca|portugal": {
 "c": "#F2C604",
@@ -1622,7 +1837,7 @@
 "p": 0
 },
 "fs:Baladiyat El Mahalla|egypt": {
-"c": null,
+"c": "#E52520",
 "cc": "egypt",
 "g": "cm19491v6.png",
 "in": 1,
@@ -1634,6 +1849,20 @@
 "l": "دوري الدرجة الثانية المصري",
 "n": "بلدية المحلة",
 "p": 1
+},
+"fs:Ben Guerdane|tunisia": {
+"c": "#F6D600",
+"cc": "tunisia",
+"g": "cm14329v1.png",
+"in": 1,
+"k": [
+"ben guerdane@tunisia",
+"fs:Ben Guerdane",
+"اتحاد بن قردان@tunisia"
+],
+"l": "الرابطة التونسية المحترفة الأولى",
+"n": "اتحاد بن قردان",
+"p": 0
 },
 "fs:Benfica|portugal": {
 "c": "#CB950E",
@@ -1719,7 +1948,7 @@
 "fs:Braga|portugal": {
 "c": "#D2232A",
 "cc": "portugal",
-"g": "cm895v5.png",
+"g": "cm895v1798032019.png",
 "in": 1,
 "k": [
 "braga@portugal",
@@ -1770,8 +1999,22 @@
 "n": "النادي البنزرتي",
 "p": 0
 },
+"fs:COD Meknes|morocco": {
+"c": "#D72A2A",
+"cc": "morocco",
+"g": "fl1c6b04a4.png",
+"in": 1,
+"k": [
+"cod meknes@morocco",
+"fs:COD Meknes",
+"النادي المكناسي@morocco"
+],
+"l": "البطولة المغربية الاحترافية",
+"n": "النادي المكناسي",
+"p": 0
+},
 "fs:CR Belouizdad (Alg)|algeria": {
-"c": null,
+"c": "#E32128",
 "cc": "algeria",
 "g": "cm8225v5.png",
 "k": [
@@ -1920,8 +2163,36 @@
 "n": "ضمك",
 "p": 0
 },
+"fs:Damascus Al Ahli|syria": {
+"c": "#19498A",
+"cc": "syria",
+"g": "cm8342v2.png",
+"in": 1,
+"k": [
+"damascus ahli@syria",
+"fs:Damascus Al Ahli",
+"دمشق الاهلي@syria"
+],
+"l": "الدوري السوري الممتاز",
+"n": "دمشق الأهلي",
+"p": 1
+},
+"fs:Dayrout|egypt": {
+"c": "#CD0103",
+"cc": "egypt",
+"g": "cm20475v1.png",
+"in": 1,
+"k": [
+"dayrout@egypt",
+"fs:Dayrout",
+"ديروط@egypt"
+],
+"l": "دوري الدرجة الثانية المصري",
+"n": "ديروط",
+"p": 1
+},
 "fs:Dhofar|oman": {
-"c": null,
+"c": "#DF1B24",
 "cc": "oman",
 "g": "cm12190v4.png",
 "in": 1,
@@ -1963,7 +2234,7 @@
 "p": 0
 },
 "fs:Doqarah|jordan": {
-"c": null,
+"c": "#C6B16D",
 "cc": "jordan",
 "g": "cm76783v2.png",
 "in": 1,
@@ -1974,6 +2245,20 @@
 ],
 "l": "الدوري الأردني للمحترفين",
 "n": "دوقرة",
+"p": 0
+},
+"fs:Duhok|iraq": {
+"c": "#FEE80C",
+"cc": "iraq",
+"g": "cm11272v5.png",
+"in": 1,
+"k": [
+"duhok@iraq",
+"fs:Duhok",
+"دهوك@iraq"
+],
+"l": "دوري نجوم العراق",
+"n": "دهوك",
 "p": 0
 },
 "fs:Durban City (Rsa)": {
@@ -2014,6 +2299,20 @@
 ],
 "l": "دوري المؤتمر الأوروبي",
 "n": "إغناتيا",
+"p": 1
+},
+"fs:El Bayadh|algeria": {
+"c": "#002D78",
+"cc": "algeria",
+"g": "cm17015v1.png",
+"in": 1,
+"k": [
+"el bayadh@algeria",
+"fs:El Bayadh",
+"مولوديه البيض@algeria"
+],
+"l": "الرابطة الجزائرية الثانية",
+"n": "مولودية البيض",
 "p": 1
 },
 "fs:El Biar|algeria": {
@@ -2113,6 +2412,34 @@
 "n": "إستوريل",
 "p": 0
 },
+"fs:Estrela|portugal": {
+"c": "#C9372B",
+"cc": "portugal",
+"g": "cm67143v2.png",
+"in": 1,
+"k": [
+"estrela@portugal",
+"fs:Estrela",
+"استريلا امادورا@portugal"
+],
+"l": "الدوري البرتغالي",
+"n": "إستريلا أمادورا",
+"p": 0
+},
+"fs:Etoile Sahel|tunisia": {
+"c": "#D40303",
+"cc": "tunisia",
+"g": "fl45be50cb.png",
+"in": 1,
+"k": [
+"etoile sahel@tunisia",
+"fs:Etoile Sahel",
+"النجم الساحلي@tunisia"
+],
+"l": "الرابطة التونسية المحترفة الأولى",
+"n": "النجم الساحلي",
+"p": 0
+},
 "fs:FAR Rabat (Mar)|morocco": {
 "c": "#02914B",
 "cc": "morocco",
@@ -2209,6 +2536,20 @@
 "n": "فنجاء",
 "p": 0
 },
+"fs:Foutoua|syria": {
+"c": "#1E5FA7",
+"cc": "syria",
+"g": "cm8336v9.png",
+"in": 1,
+"k": [
+"foutoua@syria",
+"fs:Foutoua",
+"الفتوه@syria"
+],
+"l": "الدوري السوري الممتاز",
+"n": "الفتوة",
+"p": 1
+},
 "fs:Freiburg": {
 "c": null,
 "cc": "",
@@ -2289,10 +2630,52 @@
 "n": "هايدوك سبليت",
 "p": 1
 },
-"fs:Hay Al Amir|jordan": {
+"fs:Hamam-Sousse|tunisia": {
+"c": "#F7B305",
+"cc": "tunisia",
+"g": "cm8242v3.png",
+"in": 1,
+"k": [
+"fs:Hamam-Sousse",
+"hamam sousse@tunisia",
+"الامل الرياضي بحمام سوسه@tunisia"
+],
+"l": "الرابطة التونسية المحترفة الأولى",
+"n": "الأمل الرياضي بحمام سوسة",
+"p": 0
+},
+"fs:Hammam-Lif|tunisia": {
+"c": "#038836",
+"cc": "tunisia",
+"g": "cm8240v2.png",
+"in": 1,
+"k": [
+"fs:Hammam-Lif",
+"hammam lif@tunisia",
+"النادي الرياضي لحمام الانف@tunisia"
+],
+"l": "الرابطة التونسية المحترفة الأولى",
+"n": "النادي الرياضي لحمام الأنف",
+"p": 0
+},
+"fs:Harrach|algeria": {
 "c": null,
+"cc": "algeria",
+"g": "",
+"in": 1,
+"k": [
+"fs:Harrach",
+"harrach@algeria",
+"اتحاد الحراش@algeria"
+],
+"l": "الرابطة الجزائرية الثانية",
+"n": "اتحاد الحراش",
+"p": 1
+},
+"fs:Hay Al Amir|jordan": {
+"c": "#02A559",
 "cc": "jordan",
-"g": "cm8275v2.png",
+"g": "cm97293v2.png",
 "k": [
 "fs:Hay Al Amir",
 "hay amir@jordan",
@@ -2328,10 +2711,52 @@
 "n": "حوريا",
 "p": 1
 },
+"fs:Horriya|syria": {
+"c": "#09903C",
+"cc": "syria",
+"g": "cm8771v2.png",
+"in": 1,
+"k": [
+"fs:Horriya",
+"horriya@syria",
+"الحريه@syria"
+],
+"l": "الدوري السوري الممتاز",
+"n": "الحرية",
+"p": 1
+},
+"fs:Hottain|saudi arabia": {
+"c": null,
+"cc": "saudi arabia",
+"g": "",
+"in": 1,
+"k": [
+"fs:Hottain",
+"hottain@saudi arabia",
+"حطين@saudi arabia"
+],
+"l": "دوري الدرجة الثانية السعودي",
+"n": "حطين",
+"p": 1
+},
+"fs:Hottin|syria": {
+"c": "#225589",
+"cc": "syria",
+"g": "cm8339v4.png",
+"in": 1,
+"k": [
+"fs:Hottin",
+"hottin@syria",
+"حطين@syria"
+],
+"l": "الدوري السوري الممتاز",
+"n": "حطين",
+"p": 1
+},
 "fs:IR Tanger|morocco": {
 "c": "#7074FF",
 "cc": "morocco",
-"g": "flbdd3d69a.png",
+"g": "cm14596v3.png",
 "in": 1,
 "k": [
 "fs:IR Tanger",
@@ -2356,7 +2781,7 @@
 "p": 1
 },
 "fs:Ibri|oman": {
-"c": null,
+"c": "#253481",
 "cc": "oman",
 "g": "cm22722v4.png",
 "in": 1,
@@ -2519,7 +2944,7 @@
 "fs:Kawkab Marrakech|morocco": {
 "c": "#B02626",
 "cc": "morocco",
-"g": "fl2ca4558e.png",
+"g": "cm8209v2.png",
 "in": 1,
 "k": [
 "fs:Kawkab Marrakech",
@@ -2637,6 +3062,20 @@
 "n": "مولودية الجزائر",
 "p": 0
 },
+"fs:MSP Batna|algeria": {
+"c": "#0D7F0D",
+"cc": "algeria",
+"g": "cm11090v4.png",
+"in": 1,
+"k": [
+"fs:MSP Batna",
+"msp batna@algeria",
+"مولوديه باتنه@algeria"
+],
+"l": "الرابطة الجزائرية الثانية",
+"n": "مولودية باتنة",
+"p": 1
+},
 "fs:Maghreb Fez (Mar)|morocco": {
 "c": "#FBFA01",
 "cc": "morocco",
@@ -2665,7 +3104,7 @@
 "p": 0
 },
 "fs:Maleyeit Kafr El Zayiat|egypt": {
-"c": null,
+"c": "#FBDD00",
 "cc": "egypt",
 "g": "cm19481v2.png",
 "in": 1,
@@ -2679,7 +3118,7 @@
 "p": 1
 },
 "fs:Manama Club|bahrain": {
-"c": null,
+"c": "#00007E",
 "cc": "bahrain",
 "g": "cm16936v1.png",
 "in": 1,
@@ -2693,7 +3132,7 @@
 "p": 0
 },
 "fs:Maniema (Drc)": {
-"c": null,
+"c": "#F0EE16",
 "cc": "",
 "g": "cm50818v2.png",
 "k": [
@@ -2705,8 +3144,22 @@
 "n": "مانييما",
 "p": 1
 },
+"fs:Maritimo|portugal": {
+"c": "#00763A",
+"cc": "portugal",
+"g": "cm892v5.png",
+"in": 1,
+"k": [
+"fs:Maritimo",
+"maritimo@portugal",
+"ماريتيمو@portugal"
+],
+"l": "الدوري البرتغالي",
+"n": "ماريتيمو",
+"p": 0
+},
 "fs:Megrine|tunisia": {
-"c": null,
+"c": "#A2131F",
 "cc": "tunisia",
 "g": "cm73172v2.png",
 "in": 1,
@@ -2722,7 +3175,7 @@
 "fs:Metlaoui|tunisia": {
 "c": "#E40512",
 "cc": "tunisia",
-"g": "cm8240v2.png",
+"g": "fl43affb98.png",
 "in": 1,
 "k": [
 "fs:Metlaoui",
@@ -2799,6 +3252,49 @@
 "n": "موناكو",
 "p": 1
 },
+"fs:Monastir|tunisia": {
+"c": "#000C58",
+"cc": "tunisia",
+"g": "cm8769v1.png",
+"in": 1,
+"k": [
+"fs:Monastir",
+"monastir@tunisia",
+"الاتحاد المنستيري@tunisia"
+],
+"l": "الرابطة التونسية المحترفة الأولى",
+"n": "الاتحاد المنستيري",
+"p": 0
+},
+"fs:Nacional|portugal": {
+"c": "#002F80",
+"cc": "portugal",
+"g": "cm894v1.png",
+"in": 1,
+"k": [
+"fs:Nacional",
+"nacional@portugal",
+"ناسيونال@portugal"
+],
+"l": "الدوري البرتغالي",
+"n": "ناسيونال",
+"p": 0
+},
+"fs:Naft Missan|iraq": {
+"c": "#05863A",
+"cc": "iraq",
+"g": "cm8250v2.png",
+"in": 1,
+"k": [
+"Naft Missan@iraq",
+"fs:Naft Missan",
+"naft missan@iraq",
+"نفط ميسان@iraq"
+],
+"l": "دوري نجوم العراق",
+"n": "نفط ميسان",
+"p": 0
+},
 "fs:New England Revolution|usa": {
 "c": "#0D2643",
 "cc": "usa",
@@ -2811,6 +3307,20 @@
 "l": "الدوري الأمريكي - الأدوار الإقصائية",
 "n": "نيو إنغلاند ريفوليوشن",
 "p": 1
+},
+"fs:Newroz|iraq": {
+"c": "#C9252A",
+"cc": "iraq",
+"g": "cm67500v6.png",
+"in": 1,
+"k": [
+"fs:Newroz",
+"newroz@iraq",
+"نوروز@iraq"
+],
+"l": "دوري نجوم العراق",
+"n": "نوروز",
+"p": 0
 },
 "fs:Nice|france": {
 "c": "#AD7733",
@@ -2894,7 +3404,7 @@
 "p": 0
 },
 "fs:Oran|algeria": {
-"c": "#1C7338",
+"c": "#EE2E24",
 "cc": "algeria",
 "g": "cm8212n.png",
 "in": 1,
@@ -2961,7 +3471,7 @@
 "p": 1
 },
 "fs:Petro Atletico (Ang)": {
-"c": null,
+"c": "#F9E130",
 "cc": "",
 "g": "cm11284v2.png",
 "k": [
@@ -3014,7 +3524,7 @@
 "p": 1
 },
 "fs:Pyramids (Egy)|egypt": {
-"c": null,
+"c": "#19355C",
 "cc": "egypt",
 "g": "cm22143v2.png",
 "k": [
@@ -3052,6 +3562,20 @@
 "l": "كأس الكونفدرالية الأفريقية",
 "n": "ريد أروس",
 "p": 1
+},
+"fs:Renaissance Zemamra|morocco": {
+"c": "#2F66BB",
+"cc": "morocco",
+"g": "cm49266v2.png",
+"in": 1,
+"k": [
+"fs:Renaissance Zemamra",
+"renaissance zemamra@morocco",
+"نهضه الزمامره@morocco"
+],
+"l": "البطولة المغربية الاحترافية",
+"n": "نهضة الزمامرة",
+"p": 0
 },
 "fs:Riga FC": {
 "c": "#172F52",
@@ -3106,6 +3630,34 @@
 ],
 "l": "دوري عُمانتل",
 "n": "صحم",
+"p": 0
+},
+"fs:Saida|algeria": {
+"c": "#E7332E",
+"cc": "algeria",
+"g": "wk4b943e36.png",
+"in": 1,
+"k": [
+"fs:Saida",
+"saida@algeria",
+"مولوديه سعيده@algeria"
+],
+"l": "الرابطة الجزائرية الثانية",
+"n": "مولودية سعيدة",
+"p": 1
+},
+"fs:Santa Clara|portugal": {
+"c": "#CE272A",
+"cc": "portugal",
+"g": "cm935v2.png",
+"in": 1,
+"k": [
+"fs:Santa Clara",
+"santa clara@portugal",
+"سانتا كلارا@portugal"
+],
+"l": "الدوري البرتغالي",
+"n": "سانتا كلارا",
 "p": 0
 },
 "fs:Saoura|algeria": {
@@ -3174,6 +3726,20 @@
 "l": "كأس الكونفدرالية الأفريقية",
 "n": "سينجيدا بلاك ستارز",
 "p": 1
+},
+"fs:Sitra|bahrain": {
+"c": null,
+"cc": "bahrain",
+"g": "cm16940v1.png",
+"in": 1,
+"k": [
+"fs:Sitra",
+"sitra@bahrain",
+"ستره@bahrain"
+],
+"l": "الدوري البحريني الممتاز",
+"n": "سترة",
+"p": 0
 },
 "fs:Sohar|oman": {
 "c": "#0E8949",
@@ -3244,7 +3810,7 @@
 "p": 0
 },
 "fs:Strasbourg|france": {
-"c": "#FCCD56",
+"c": "#009FE3",
 "cc": "france",
 "g": "cm479v5.png",
 "k": [
@@ -3257,7 +3823,7 @@
 "p": 1
 },
 "fs:Sur Club|oman": {
-"c": null,
+"c": "#256AB1",
 "cc": "oman",
 "g": "cm11578v2.png",
 "in": 1,
@@ -3285,7 +3851,7 @@
 "p": 1
 },
 "fs:Team FC|egypt": {
-"c": null,
+"c": "#C60304",
 "cc": "egypt",
 "g": "cm85756v3.png",
 "in": 1,
@@ -3313,7 +3879,7 @@
 "p": 0
 },
 "fs:Tersana|egypt": {
-"c": null,
+"c": "#221B57",
 "cc": "egypt",
 "g": "cm19470v1.png",
 "in": 1,
@@ -3392,10 +3958,24 @@
 "n": "اتحاد العاصمة",
 "p": 0
 },
+"fs:USM Blida|algeria": {
+"c": "#199845",
+"cc": "algeria",
+"g": "cm8214v1.png",
+"in": 1,
+"k": [
+"fs:USM Blida",
+"usm blida@algeria",
+"اتحاد البليده@algeria"
+],
+"l": "الرابطة الجزائرية الثانية",
+"n": "اتحاد البليدة",
+"p": 1
+},
 "fs:Union Touarga|morocco": {
-"c": null,
+"c": "#F4B728",
 "cc": "morocco",
-"g": "",
+"g": "cm14597v5.png",
 "in": 1,
 "k": [
 "fs:Union Touarga",
@@ -3472,6 +4052,20 @@
 "l": "دوري أبطال أفريقيا",
 "n": "يانج افريكانز",
 "p": 1
+},
+"fs:Zakho|iraq": {
+"c": "#D60310",
+"cc": "iraq",
+"g": "cm11273v5.png",
+"in": 1,
+"k": [
+"fs:Zakho",
+"zakho@iraq",
+"زاخو@iraq"
+],
+"l": "دوري نجوم العراق",
+"n": "زاخو",
+"p": 0
 },
 "fs:Zamalek (Egy)|egypt": {
 "c": "#D52B32",
@@ -3612,7 +4206,7 @@
 "p": 0
 },
 "uae_khorfakkan|united arab emirates": {
-"c": "#B22222",
+"c": "#189F47",
 "cc": "united arab emirates",
 "g": "uae_khorfakkan.png",
 "in": 1,
@@ -3672,6 +4266,7 @@
 "g": "uae_sharjah.png",
 "in": 1,
 "k": [
+"Al Sharjah@united arab emirates",
 "sharjah@united arab emirates",
 "uae_sharjah",
 "الشارقه@united arab emirates"
@@ -3848,7 +4443,7 @@
 "p": 0
 },
 "yk:إس في إلفيرسبيرج|germany": {
-"c": null,
+"c": "#D2BE8A",
 "cc": "germany",
 "g": "cm418v4.png",
 "in": 1,
@@ -3953,6 +4548,7 @@
 "g": "yk2ec23cad.png",
 "in": 1,
 "k": [
+"ittihad alexandria@egypt",
 "ittihad@egypt",
 "yk:الاتحاد السكندري",
 "الاتحاد السكندري@egypt"
@@ -3976,9 +4572,9 @@
 "p": 0
 },
 "yk:التعاون|saudi arabia": {
-"c": "#022868",
+"c": "#022A6B",
 "cc": "saudi arabia",
-"g": "cm10047v3.png",
+"g": "cm8941v3.png",
 "in": 1,
 "k": [
 "taawon@saudi arabia",
@@ -4047,9 +4643,9 @@
 "p": 0
 },
 "yk:الفيصلي|saudi arabia": {
-"c": null,
+"c": "#790F18",
 "cc": "saudi arabia",
-"g": "cm7057v2.png",
+"g": "cm8949v5.png",
 "in": 1,
 "k": [
 "faisaly@saudi arabia",
@@ -4178,7 +4774,7 @@
 "yk:برينتفورد|england": {
 "c": "#E3040F",
 "cc": "england",
-"g": "es210898ad.png",
+"g": "cm63v3.png",
 "in": 1,
 "k": [
 "brentford@england",
@@ -4220,7 +4816,7 @@
 "yk:توتنهام هوتسبر|england": {
 "c": "#132258",
 "cc": "england",
-"g": "esc316c927.png",
+"g": "cm114v8.png",
 "in": 1,
 "k": [
 "tottenham hotspur@england",
@@ -4275,7 +4871,7 @@
 "p": 0
 },
 "yk:ر.سانتاندير|spain": {
-"c": null,
+"c": "#5C9A5F",
 "cc": "spain",
 "g": "es238fdf8d.png",
 "in": 1,
@@ -4330,7 +4926,7 @@
 "p": 1
 },
 "yk:ريال بيتيس|spain": {
-"c": "#8C911A",
+"c": "#008835",
 "cc": "spain",
 "g": "cm146v7.png",
 "in": 1,
@@ -4499,7 +5095,7 @@
 "yk:فولهام|england": {
 "c": "#EE353B",
 "cc": "england",
-"g": "es3de5ee7d.png",
+"g": "cm120v4.png",
 "in": 1,
 "k": [
 "fulham@england",
@@ -4555,7 +5151,7 @@
 "yk:كوفنتري سيتي|england": {
 "c": "#CE9219",
 "cc": "england",
-"g": "es90c30ea2.png",
+"g": "cm24v1.png",
 "in": 1,
 "k": [
 "coventry@england",
@@ -4564,7 +5160,7 @@
 "كوفنتري@england"
 ],
 "l": "الدوري الإنجليزي الممتاز",
-"n": "كوفنتري",
+"n": "كوفنتري سيتي",
 "p": 0
 },
 "yk:كولن|germany": {
@@ -4611,7 +5207,7 @@
 "p": 0
 },
 "yk:لايبزيج|germany": {
-"c": null,
+"c": "#DD0842",
 "cc": "germany",
 "g": "es9dcb036c.png",
 "in": 1,
@@ -4641,7 +5237,7 @@
 "yk:ليدز يونايتد|england": {
 "c": "#D4CD04",
 "cc": "england",
-"g": "es0c18abd4.png",
+"g": "cm36v6.png",
 "in": 1,
 "k": [
 "leeds united@england",
@@ -4783,7 +5379,7 @@
 "yk:نيوكاسل|england": {
 "c": "#01B2ED",
 "cc": "england",
-"g": "es02c557be.png",
+"g": "cm116v6.png",
 "in": 1,
 "k": [
 "newcastle united@england",
@@ -4793,13 +5389,13 @@
 "نيوكاسل@england"
 ],
 "l": "الدوري الإنجليزي الممتاز",
-"n": "نيوكاسل",
+"n": "نيوكاسل يونايتد",
 "p": 0
 },
 "yk:هال سيتي|england": {
 "c": "#FAA23A",
 "cc": "england",
-"g": "esdf5cd582.png",
+"g": "cm11v5.png",
 "in": 1,
 "k": [
 "hull@england",
