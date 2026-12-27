@@ -263,7 +263,7 @@ def crest365(key, g, cur):
 # غير ذلك ينكتب اسمه مرة وحدة للمباراة (cm) بلا تخمين.
 def net(c): return "bein" if re.fullmatch(r"[bx]\d|bn", c) else re.sub(r"\d+$", "", c)
 def who(n): return norm(n).replace(" ", "")   # «عبدالله» و«عبد الله» اسم واحد
-def known(k): return bool(re.search(r"[ء-ي]{3}", k or "")) and not re.search(r"غير مدرج|غير معروف|يعلن|معلن|يحدد", k)
+def known(k): return bool(re.search(r"[ء-ي]{3}", k or "")) and not re.search(r"غير مدرج|غير محدد|غير معروف|يعلن|معلن|يحدد", k)
 def place(m, names=None):
     names = [n for n in (names if names is not None else m.get("cm") or []) if known(n)]
     com = {c: n for c, n in (m.get("com") or {}).items() if known(n) and c not in ("na", "tod")}
@@ -415,7 +415,7 @@ def enrich(out, prev):
         if o.get("cm"): m["cm"] = o["cm"]
         if o.get("v"): m["v"] = clean(o["v"])
         if m["league"] in YS_ONLY and not o.get("yc"): o = {}   # نسخة قديمة بقنوات ثابتة: ما نحملها
-        if o.get("com"): m["com"] = o["com"]; m["channels"] = o["channels"]
+        if o.get("com"): m["com"] = {c: n for c, n in o["com"].items() if known(n)}; m["channels"] = o["channels"]
         if o.get("yc") and o["channels"] != ["na"]: m["yc"] = 1; m["channels"] = o["channels"]
         place(m)
     ours = [(m["id"], m["mins"], T[m["home"]]["ar"], T[m["away"]]["ar"]) for m in M]; by = {m["id"]: m for m in M}
