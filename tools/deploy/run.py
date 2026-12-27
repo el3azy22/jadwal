@@ -17,6 +17,10 @@ if (st.get("full") != last or cur != str(day)) and now.timestamp() - st.get("try
         st["full"] = last
         sh("build.py", str(day + dt.timedelta(1)), "--day-only", "--no-details")
         if st.get("yest") != str(day) and sh("build.py", str(day - dt.timedelta(1)), "--day-only", "--no-details"): st["yest"] = str(day)
+        if st.get("ahead") != str(day):   # مرة في اليوم: نقارن الأيام الياية بمصدر ثاني
+            try:
+                if sh("audit.py", str(day)): st["ahead"] = str(day)
+            except subprocess.TimeoutExpired: pass
     json.dump(st, open(ST, "w"))
     try: sh("app_teams.py")   # قائمة فرق التطبيق؛ لو تعثرت ما توقف الصفحة
     except subprocess.TimeoutExpired: pass
@@ -34,6 +38,8 @@ al = []
 for d in (day, day + dt.timedelta(1)):
     f = R / f"data/status_{d}.json"
     if f.exists(): al += json.load(open(f))["alerts"]
+if (R / "data/status_ahead.json").exists(): al += json.load(open(R / "data/status_ahead.json"))["alerts"]
+if cur and st.get("ahead", "") < str(day - dt.timedelta(1)): al.append("مقارنة الأيام الياية بالمصدر الثاني ما اشتغلت")
 built = json.load(open(OUT / "data/today.json")) if (OUT / "data/today.json").exists() else {}
 if st.get("full") != last: al.append("آخر بناء كامل فشل")
 al = list(dict.fromkeys(al))   # نفس التنبيه من اليوم وباكر مرة وحدة

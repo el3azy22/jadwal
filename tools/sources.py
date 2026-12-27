@@ -191,11 +191,21 @@ def fetch_crest(url, out):
 PRG = ZoneInfo("Europe/Prague")   # أوقات الصفحة بتوقيت أوروبا الوسطى، ويومها يبدأ 03:00 بتوقيت الإمارات (نفس نافذة السهرة)
 FS_EXCLUDE = re.compile(r"\bW\b|Women|\bU\d\d\b|U-\d\d|Reserve|Primavera|Youth|Junior|Development|Premier League 2|Next Gen|Fall Season|Amateur", re.I)
 
+# أسماء بطولات في Flashscore تختلف عن مفاتيحنا في fs_comps.json (صفحات مؤرشفة من ديسمبر 2025 ويونيو وأكتوبر وديسمبر 2026)
+FS_SAME = {"ASIA: AFC Champions League": "ASIA: AFC Champions League Elite", "ASIA: AFC Champions League 2": "ASIA: AFC Champions League Two",
+           "WORLD: FIFA Arab Cup": "WORLD: Arab Cup", "WORLD: FIFA Club World Cup": "WORLD: Club World Cup"}
+FS_INTL = ("ASIA", "AFRICA", "WORLD", "EUROPE", "SOUTH AMERICA", "NORTH & CENTRAL AMERICA")
 def fs_comp(head, comps):
-    """عنوان البطولة في الصفحة ← مفتاحها عندنا. دوري أبطال آسيا للنخبة اسمه في Flashscore «AFC Champions League - League phase»
-    (وبعد المجموعات «- Play Offs»، والتمهيدي «- Qualification»)، فكانت مبارياته تنرمى كلها"""
-    name = html.unescape(head).strip()
-    return "ASIA: AFC Champions League Elite" if name not in comps and re.match(r"ASIA: AFC Champions League( - |$)", name) else name
+    """عنوان البطولة في الصفحة ← مفتاحها عندنا. البطولات الدولية يضيف لها الموقع المرحلة («- League phase»، «- League A»، «- Play Offs»)،
+    فنشيلها من الآخر لين نلقى بطولتنا. التصفيات بطولة مستقلة: ما تنحسب من البطولة نفسها، إلا تمهيدي دوري أبطال آسيا"""
+    name = html.unescape(head).strip(); pre = name.split(":")[0]
+    if name in comps or pre not in FS_INTL: return name
+    p = name.replace(": World Championship", ": World Cup").split(" - ")
+    while p:
+        k = " - ".join(p); k = FS_SAME.get(k, k)
+        if k in comps and ("Qualification" not in name or "Qualification" in k or k.startswith("ASIA: AFC Champions League")): return k
+        p.pop()
+    return name
 
 def fs_day(day, comps, today=None, open_prefixes=()):
     """day: 'YYYY-MM-DD' (يوم بتوقيت أوروبا الوسطى = نافذة السهرة بتوقيت الإمارات). comps: data/fs_comps.json

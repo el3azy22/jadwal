@@ -448,7 +448,23 @@ null,
 null,
 1
 ],
-"AFRICA: CAF Champions League": [
+"ASIA: Gulf Club Champions League": [
+  "دوري أبطال الخليج للأندية",
+  "arab",
+  1,
+  5.6,
+  null,
+  1
+ ],
+ "WORLD: Arab Club Champions Cup": [
+  "البطولة العربية للأندية",
+  "arab",
+  1,
+  6.6,
+  null,
+  1
+ ],
+ "AFRICA: CAF Champions League": [
 "دوري أبطال أفريقيا",
 "arab",
 1,

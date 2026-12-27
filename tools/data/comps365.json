@@ -1,0 +1,15 @@
+{
+"_note": "رقم البطولة في 365Scores ← مفتاحها في fs_comps.json (audit.py يقارن بها جدولنا). بس البطولات اللي مبارياتها كلها تنعرض (post=1)",
+"549": "UNITED ARAB EMIRATES: UAE League", "6346": "UNITED ARAB EMIRATES: Presidents Cup", "6181": "UNITED ARAB EMIRATES: League Cup", "5447": "UNITED ARAB EMIRATES: Super Cup",
+"8496": "ASIA: Super Cup UAE / Qatar", "8497": "ASIA: Super Cup UAE / Qatar",
+"649": "SAUDI ARABIA: Saudi Professional League", "5502": "SAUDI ARABIA: Division 1", "5501": "SAUDI ARABIA: King's Cup", "6164": "SAUDI ARABIA: Super Cup",
+"408": "QATAR: QSL", "6242": "QATAR: Emir Cup", "5473": "KUWAIT: Premier League", "5479": "BAHRAIN: Premier League", "5480": "OMAN: Professional League", "5836": "OMAN: Sultan Cup",
+"565": "JORDAN: Premier League", "5635": "JORDAN: Jordan Cup", "6822": "IRAQ: Iraq Stars League", "552": "EGYPT: Premier League", "553": "EGYPT: Egypt Cup",
+"557": "MOROCCO: Botola Pro", "560": "ALGERIA: Ligue 1", "554": "TUNISIA: Ligue Professionnelle 1",
+"5452": "ASIA: Gulf Cup", "6196": "ASIA: Asian Cup", "623": "ASIA: AFC Champions League Elite", "568": "ASIA: AFC Champions League Two", "8400": "ASIA: Gulf Club Champions League",
+"624": "AFRICA: CAF Champions League", "627": "AFRICA: CAF Confederation Cup", "588": "AFRICA: Africa Cup of Nations - Qualification",
+"7": "ENGLAND: Premier League", "8": "ENGLAND: FA Cup", "9": "ENGLAND: EFL Cup", "10": "ENGLAND: Community Shield", "11": "SPAIN: LaLiga", "13": "SPAIN: Copa del Rey", "15": "SPAIN: Super Cup",
+"17": "ITALY: Serie A", "20": "ITALY: Coppa Italia", "25": "GERMANY: Bundesliga", "28": "GERMANY: DFB Pokal", "32": "GERMANY: Super Cup", "35": "FRANCE: Ligue 1", "37": "FRANCE: Coupe de France", "40": "FRANCE: Super Cup", "73": "PORTUGAL: Liga Portugal",
+"572": "EUROPE: Champions League", "573": "EUROPE: Europa League", "7685": "EUROPE: Conference League", "7016": "EUROPE: UEFA Nations League",
+"5930": "WORLD: World Cup", "8268": "WORLD: FIFA Intercontinental Cup", "570": "WORLD: Friendly International", "102": "SOUTH AMERICA: Copa Libertadores"
+}
