@@ -2,7 +2,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Image as RNImage, Linking, Pressable, RefreshControl, ScrollView, ScrollViewInstance, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, Defs, G, Line, LinearGradient as SLG, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, ClipPath, Defs, G, Line, LinearGradient as SLG, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { useApp } from './app-context';
 import { BAR, C } from './config';
 import { best, Day, groups, Match, mine, onMine, over, sameCh, shown, st, word } from './model';
@@ -79,15 +79,20 @@ export function LeagueCard({ d, x }: { d: Day; x: Match[] }) {
   );
 }
 
+/** الكرة في أيقونة التطبيق: القطع والخياطة، نفس رسمة الصفحة */
+const PATCHES = 'M19.36,30.39L21.18,30.47L23.05,30.52L24.95,30.52L26.82,30.47L28.64,30.39L29.28,28.68L29.9,26.91L30.49,25.11L31.03,23.32L31.51,21.56L30.09,20.42L28.6,19.28L27.06,18.17L25.52,17.11L24,16.1L22.48,17.11L20.94,18.17L19.4,19.28L17.91,20.42L16.49,21.56L16.97,23.32L17.51,25.11L18.1,26.91L18.72,28.68ZM28.64,1.82L26.82,1.53L24.95,1.38L23.05,1.38L21.18,1.53L19.36,1.82L18.72,2.33L18.1,2.99L17.51,3.79L16.97,4.73L16.49,5.77L17.91,6.02L19.4,6.4L20.94,6.9L22.48,7.5L24,8.21L25.52,7.5L27.06,6.9L28.6,6.4L30.09,6.02L31.51,5.77L31.03,4.73L30.49,3.79L29.9,2.99L29.28,2.33ZM46.53,21.56L46.25,19.74L45.81,17.91L45.22,16.11L44.5,14.37L43.66,12.73L42.98,12.28L42.16,11.89L41.21,11.58L40.16,11.36L39.02,11.22L39.22,12.66L39.32,14.19L39.32,15.8L39.22,17.46L39.02,19.12L40.16,20.35L41.21,21.63L42.16,22.93L42.98,24.23L43.66,25.51L44.5,24.73L45.22,23.93L45.81,23.12L46.25,22.33ZM33.28,44.67L34.93,43.84L36.53,42.86L38.06,41.75L39.49,40.52L40.79,39.21L41.01,38.43L41.13,37.53L41.13,36.53L41.01,35.46L40.79,34.34L39.49,34.97L38.06,35.54L36.53,36.04L34.93,36.45L33.28,36.78L32.46,38.24L31.57,39.64L30.63,40.94L29.64,42.12L28.64,43.16L29.64,43.72L30.63,44.16L31.57,44.47L32.46,44.64ZM7.21,39.21L8.51,40.52L9.94,41.75L11.47,42.86L13.07,43.84L14.72,44.67L15.54,44.64L16.43,44.47L17.37,44.16L18.36,43.72L19.36,43.16L18.36,42.12L17.37,40.94L16.43,39.64L15.54,38.24L14.72,36.78L13.07,36.45L11.47,36.04L9.94,35.54L8.51,34.97L7.21,34.34L6.99,35.46L6.87,36.53L6.87,37.53L6.99,38.43ZM4.34,12.73L3.5,14.37L2.78,16.11L2.19,17.91L1.75,19.74L1.47,21.56L1.75,22.33L2.19,23.12L2.78,23.93L3.5,24.73L4.34,25.51L5.02,24.23L5.84,22.93L6.79,21.63L7.84,20.35L8.98,19.12L8.78,17.46L8.68,15.8L8.68,14.19L8.78,12.66L8.98,11.22L7.84,11.36L6.79,11.58L5.84,11.89L5.02,12.28Z';
+const SEAMS = 'M24,16.96L24,14.4L24,11.91L24,9.6L24,7.57M30.7,21.82L33.13,21.03L35.5,20.26L37.7,19.55L39.63,18.92M28.14,29.7L29.64,31.77L31.11,33.78L32.46,35.65L33.66,37.3M19.86,29.7L18.36,31.77L16.89,33.78L15.54,35.65L14.34,37.3M17.3,21.82L14.87,21.03L12.5,20.26L10.3,19.55L8.37,18.92M30.7,5.39L33.13,6.63L35.5,8.17L37.7,9.95L39.63,11.88M17.3,5.39L14.87,6.63L12.5,8.17L10.3,9.95L8.37,11.88M43.77,24.62L43.34,27.32L42.61,30.05L41.59,32.68L40.36,35.12M29.52,42.99L26.82,43.42L24,43.56L21.18,43.42L18.48,42.99M7.64,35.12L6.41,32.68L5.39,30.05L4.66,27.32L4.23,24.62';
+const Hand = ({ a, d }: { a: number; d: string }) => <G transform={`rotate(${a} 24 24)`}><Path d={d} fill="#fff" stroke="#fff" strokeWidth={2.4} /><Path d={d} fill="#E0402C" /></G>;
+/** الساعة الصغيرة في شريط الساعات: كرة الأيقونة وعقاربها على الوقت المختار */
 const Mini = ({ c }: { c: Clock }) => (
   <Svg width={40} height={40} viewBox="0 0 48 48">
-    <Defs><SLG id="pl" x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor="#fff" /><Stop offset="0.45" stopColor="#A9B6BD" /><Stop offset="0.7" stopColor="#F4F7F9" /><Stop offset="1" stopColor="#8D9BA3" /></SLG>
-      <RadialGradient id="dl" cx="0.35" cy="0.3" r="0.9"><Stop offset="0" stopColor="#D3F0FB" /><Stop offset="1" stopColor="#5CA5C4" /></RadialGradient></Defs>
-    <Circle cx="24" cy="24" r="23" fill="url(#pl)" /><Circle cx="24" cy="24" r="19" fill="url(#dl)" />
-    <Path d="M24 8v3M24 37v3M8 24h3M37 24h3" stroke="#0D4A66" strokeWidth={1.6} strokeLinecap="round" />
-    <G transform={`rotate(${c.h * 30 + c.m / 2} 24 24)`}><Path d="M24 25V16" stroke="#08293A" strokeWidth={3} strokeLinecap="round" /></G>
-    <G transform={`rotate(${c.m * 6} 24 24)`}><Path d="M24 25V11" stroke="#08293A" strokeWidth={1.8} strokeLinecap="round" /></G>
-    <Circle cx="24" cy="24" r="2" fill="#E0402C" />
+    <Defs><RadialGradient id="dl" cx="0.38" cy="0.3" r="0.8"><Stop offset="0" stopColor="#fff" /><Stop offset="0.55" stopColor="#EAF5FA" /><Stop offset="1" stopColor="#A9D0E2" /></RadialGradient>
+      <ClipPath id="pl"><Circle cx="24" cy="24" r="23" /></ClipPath></Defs>
+    <Circle cx="24" cy="24" r="23" fill="url(#dl)" />
+    <G clipPath="url(#pl)"><Path d={SEAMS} fill="none" stroke="#0B2431" strokeWidth={1} /><Path d={PATCHES} fill="#0B2431" /></G>
+    <Hand a={c.h * 30 + c.m / 2} d="M22.2 15.8a1.8 1.8 0 0 1 3.6 0V24a1.8 1.8 0 0 1-3.6 0z" />
+    <Hand a={c.m * 6} d="M22.5 9a1.5 1.5 0 0 1 3 0V24a1.5 1.5 0 0 1-3 0z" />
+    <Circle cx="24" cy="24" r="2.8" fill="#E0402C" />
   </Svg>
 );
 /** بطاقة «فريقي»: كل المهم عن مباراة فريقك بلون الفريقين */
