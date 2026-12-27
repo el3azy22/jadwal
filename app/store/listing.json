@@ -1,6 +1,7 @@
 {
   "info": {
-    "subtitle": "مواعيد وقنوات ومعلقون",
+    "name": "جدول المباريات والقنوات",
+    "subtitle": "مواعيد ومعلقون وتنبيه لفريقك",
     "privacyPolicyUrl": "https://el3azy.com/jadwal/privacy.html"
   },
   "page": {
@@ -8,10 +9,11 @@
     "keywords": "مباريات,اليوم,كرة,قدم,قناة,ناقلة,معلق,دوري,إماراتي,سعودي,مصري,موعد,تنبيه,نتائج,مباشر,فريقي,ودجت",
     "promotionalText": "اعرف متى تلعب فرقك، وعلى أي قناة، ومن المعلق. كل مباريات اليوم في ساعة واحدة، بدون إعلانات.",
     "supportUrl": "https://el3azy.com/jadwal/privacy.html",
-    "marketingUrl": "https://el3azy.com/jadwal/"
+    "marketingUrl": "https://el3azy.com/jadwal/",
+    "whatsNew": "• شعارات الأندية تظهر كاملة، حتى لو كان الاتصال ضعيفاً.\n• اسم الفريقين في سطر واحد تحت الساعة.\n• شعارات أندية أكثر في «اختر فرقك»."
   },
   "version": {
-    "versionString": "1.0.0",
+    "versionString": "1.0.1",
     "copyright": "2026 العازي"
   },
   "categories": [
@@ -51,7 +53,7 @@
   },
   "free": true,
   "everywhere": true,
-  "build": "9",
+  "build": "",
   "closed": [
     "CHN"
   ]

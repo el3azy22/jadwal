@@ -22,8 +22,17 @@ module.exports = async ({ token, identifier, mode }) => {
 
   const app = (await get(`apps?filter[bundleId]=${identifier}`)).find((a) => a.attributes.bundleId === identifier);
   if (!app) throw new Error("NO_APP");
-  const info = (await get(`apps/${app.id}/appInfos`)).find((i) => (i.attributes.state || i.attributes.appStoreState) !== "READY_FOR_DISTRIBUTION");
-  const version = (await get(`apps/${app.id}/appStoreVersions?limit=5`))[0];
+  const LIVE = ["READY_FOR_SALE", "READY_FOR_DISTRIBUTION"];
+  let version = (await get(`apps/${app.id}/appStoreVersions?limit=5`))[0];
+  // The live version is locked: an update starts as a new version, and Apple copies the page texts and screenshots into it
+  if (mode === "push" && LIVE.includes(version.attributes.appVersionState || version.attributes.appStoreState)) {
+    const { versionString } = JSON.parse(fs.readFileSync(path.join(__dirname, "../store/listing.json"), "utf8")).version;
+    if (versionString === version.attributes.versionString) throw new Error(`${versionString} is already live: raise versionString`);
+    version = await post("appStoreVersions", { platform: "IOS", versionString, releaseType: "AFTER_APPROVAL" }, { app: rel("apps", app.id) });
+    console.log("NEW VERSION", versionString);
+    await new Promise((r) => setTimeout(r, 15000));
+  }
+  const infos = await get(`apps/${app.id}/appInfos`), info = infos.find((i) => !LIVE.includes(i.attributes.state || i.attributes.appStoreState)) || infos[0];
   const places = async () => (await get(`v2/appAvailabilities/${app.id}/territoryAvailabilities?limit=200&include=territory`)).map((t) => ({ id: t.id, available: t.attributes.available, code: t.relationships?.territory?.data?.id || JSON.parse(Buffer.from(t.id, "base64").toString()).t }));
   const show = async (title) => {
     console.log(`\n=== ${title}`);
