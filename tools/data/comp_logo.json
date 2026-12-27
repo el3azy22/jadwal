@@ -29,5 +29,12 @@
 "fs:IRAQ: Stars League": "cp6822",
 "fs:KUWAIT: Emir Cup": "cp6344",
 "fs:BAHRAIN: Premier League": "cp5479",
-"fs:KUWAIT: Division 1": "kwd1"
+"fs:KUWAIT: Division 1": "kwd1",
+"fs:ASIA: AFC Champions League Elite": "cp623",
+"fs:ASIA: AFC Champions League Two": "cp568",
+"fs:ASIA: Gulf Club Champions League": "cp8400",
+"fs:ASIA: Asian Cup": "cp6196",
+"fs:ASIA: Gulf Cup": "cp5452",
+"fs:ASIA: Arabian Gulf Cup": "cp5452",
+"fs:EUROPE: UEFA Nations League": "cp7016"
 }
