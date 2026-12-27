@@ -404,7 +404,11 @@ def enrich(out, prev):
     try: arabic_names(out)
     except Exception as e: print("الأسماء العربية:", repr(e))
     for c, x in (prev or {}).get("channels", {}).items():
-        if c[0] == "z": out["channels"].setdefault(c, x)   # قنوات انضافت من المصدر في لفة سابقة
+        if c[0] == "z" and not (n := ys_code(x[0], out)): out["channels"].setdefault(c, x)   # قنوات انضافت من المصدر في لفة سابقة
+        elif c[0] == "z" and n != c:   # اسم محفوظ قبل التنظيف («تمازيغت {8}»): ينضم لنفس القناة بدل ما تطلع مرتين
+            for m in old.values():
+                m["channels"] = list(dict.fromkeys(n if k == c else k for k in m["channels"]))
+                if c in m.get("com", {}): m["com"].setdefault(n, m["com"][c]); del m["com"][c]
     seen, extra = {}, {}
     for m in M:
         o = old.get(m["id"], {})
