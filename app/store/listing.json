@@ -10,7 +10,7 @@
     "promotionalText": "اعرف متى تلعب فرقك، وعلى أي قناة، ومن المعلق. كل مباريات اليوم في ساعة واحدة، بدون إعلانات.",
     "supportUrl": "https://el3azy.com/jadwal/privacy.html",
     "marketingUrl": "https://el3azy.com/jadwal/",
-    "whatsNew": "• شعارات الأندية تظهر كاملة، حتى لو كان الاتصال ضعيفاً.\n• اسم الفريقين في سطر واحد تحت الساعة.\n• شعارات أندية أكثر في «اختر فرقك».\n• عند المشاركة في X يصل نص جاهز مع الصورة: الفريقان والوقت والقناة والمعلق."
+    "whatsNew": "• شعارات الأندية تظهر كاملة، حتى لو كان الاتصال ضعيفاً.\n• اسم الفريقين في سطر واحد تحت الساعة.\n• شعارات أندية أكثر في «اختر فرقك».\n• عند المشاركة في X يصل نص جاهز مع الصورة: الفريقان والوقت والقناة والمعلق.\n• شعارات قنوات جديدة."
   },
   "version": {
     "versionString": "1.0.1",
@@ -49,7 +49,7 @@
   },
   "review": {
     "demoAccountRequired": false,
-    "notes": "The app shows today's football schedule: kick-off times, broadcasters, commentators, stadiums and scores. It is in Arabic only.\nNo account or sign-in is needed. There are no ads, purchases, tracking or video streams.\n\nHow to test:\n1. On first launch pick a team, or tap \"تخطي\" (skip).\n2. Home shows a watch. Tap a crest near an hour to open the matches at that hour, or scroll down for the full list.\n3. Tap a match for its channels and commentators, then use the buttons to set a reminder, add it to the calendar or share an image.\n4. Tab \"تنبيهاتي\" has the reminder settings. Reminders are local notifications made on the device.\n5. The home screen widget shows the next match of the chosen team.\n\nTomorrow's schedule is published every morning (UAE time), so the \"غداً\" (tomorrow) tab can be empty before that.\nThe app is not affiliated with any club, league or broadcaster, and says so in the app. The app shows club crests and league and channel logos next to their names, only to identify the match and the broadcaster. In the App Store screenshots these are replaced with plain coloured initials and text."
+    "notes": "The app shows today's football schedule: kick-off times, broadcasters, commentators, stadiums and scores. It is in Arabic only.\nNo account or sign-in is needed. There are no ads, purchases, tracking or video streams.\n\nHow to test:\n1. On first launch pick a team, or tap \"تخطي\" (skip).\n2. Home shows a watch. Tap a crest near an hour to open the matches at that hour, or scroll down for the full list.\n3. Tap a match for its channels and commentators, then use the buttons to set a reminder, add it to the calendar or share an image.\n4. Tab \"تنبيهاتي\" has the reminder settings. Reminders are local notifications made on the device.\n5. The home screen widget shows the next match of the chosen team.\n\nTomorrow's schedule is published every morning (UAE time), so the \"غداً\" (tomorrow) tab can be empty before that.\nThe app is not affiliated with any club, league or broadcaster, and says so in the app. The app shows club crests and league and channel logos next to their names, only to identify the match and the broadcaster. The App Store screenshots show the same screens as the app."
   },
   "free": true,
   "everywhere": true,

@@ -108,7 +108,7 @@ def arabic_names(out):
              if abs((dt.datetime.fromisoformat(g["startTime"]) - t0).total_seconds() / 60 - m["mins"]) <= 180]
         if not c: continue
         tot, lo, i = max(c)
-        if tot < 1.35 or lo < .45: continue
+        if tot < 1.35 or lo < .55: continue   # .45 سمّى «Al Qwarah» الطليعة (27 ديسمبر)
         g = games(out["date"])["games"][i]
         for s in ("home", "away"):
             t, nm = T[m[s]], g[s + "Competitor"]["name"]

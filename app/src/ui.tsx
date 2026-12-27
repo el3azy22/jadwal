@@ -160,6 +160,19 @@ const OWN: Record<string, Own> = {
   'الرياضية المغربية': [require('../assets/ch/ma.png'), 125 / 120, 18, false, 'الرياضية المغربية'],
   'التلفزيون الجزائري': [require('../assets/ch/dz.png'), 122 / 120, 18, false, 'التلفزيون الجزائري'],
   'الكويت الرياضية': [require('../assets/ch/kw.png'), 1, 18, false, 'الكويت الرياضية'],
+  'العراقية الرياضية': [require('../assets/ch/iqs.png'), 197 / 66, 22, false, ''],
+  'العراقية العامة': [require('../assets/ch/iqg.png'), 191 / 66, 22, false, ''],
+  'العراقية السريانية': [require('../assets/ch/iqy.png'), 197 / 66, 22, false, ''],
+  'تلفزيون برايم': [require('../assets/ch/prm.png'), 146 / 72, 18, false, ''],
+  'مرايا': [require('../assets/ch/mry.png'), 118 / 72, 17, true, ''],
+  'تطبيق مرايا': [require('../assets/ch/mry.png'), 118 / 72, 17, true, ''],
+  'تطبيق مرايا 1': [require('../assets/ch/mry.png'), 118 / 72, 17, true, '1'],
+  'تطبيق مرايا 2': [require('../assets/ch/mry.png'), 118 / 72, 17, true, '2'],
+  'يوتيوب الاتحاد البحريني': [require('../assets/ch/bfa.png'), 46 / 72, 20, false, 'يوتيوب'],
+  'تمازيغت': [require('../assets/ch/tmz.png'), 78 / 72, 18, false, 'تمازيغت'],
+  'الشارقة الرياضية': [require('../assets/ch/shj.png'), 96 / 96, 22, false, ''],
+  'الوطنية 1': [require('../assets/ch/tn1.png'), 65 / 66, 18, false, 'الوطنية 1'],
+  'الوطنية 2': [require('../assets/ch/tn2.png'), 66 / 66, 18, false, 'الوطنية 2'],
 };
 export const ownLogo = (name: string, logo: string | 0): Own | undefined => (CRESTS && !logo ? OWN[name] : undefined);
 export const OwnLogo = ({ o, h }: { o: Own; h: number }) => <Image source={o[0]} contentFit="contain" style={{ width: h * o[1], height: h, borderRadius: 3 }} />;
@@ -167,12 +180,15 @@ export const OwnLogo = ({ o, h }: { o: Own; h: number }) => <Image source={o[0]}
 const LIGHT: Record<string, [number, number, number]> = {
   kas: [require('../assets/ch/kas-light.png'), 160 / 29, 11], shd: [require('../assets/ch/shd-light.png'), 160 / 45, 14], ons: [require('../assets/ch/ons-light.png'), 160 / 76, 18],
   thm: [require('../assets/ch/thm-light.png'), 140 / 160, 15], dz: [require('../assets/ch/dz-light.png'), 122 / 120, 19],
+  tn1: [require('../assets/ch/tn1-light.png'), 65 / 66, 18], tn2: [require('../assets/ch/tn2-light.png'), 66 / 66, 18], prm: [require('../assets/ch/prm-light.png'), 146 / 72, 18],
+  shj: [require('../assets/ch/shj-light.png'), 1, 22], bfa: [require('../assets/ch/bfa-light.png'), 46 / 72, 20],
 };
+const OWN_LIGHT: Record<string, string> = { 'التلفزيون الجزائري': 'dz', 'الوطنية 1': 'tn1', 'الوطنية 2': 'tn2', 'تلفزيون برايم': 'prm', 'الشارقة الرياضية': 'shj', 'يوتيوب الاتحاد البحريني': 'bfa' };
 /** uni: شريحة موحدة بلون ومقاس واحد لكل القنوات (صورة المشاركة) */
 export function Chip({ x, na, dim, k = 1, wide, uni }: { x?: Channel; na?: boolean; dim?: string; k?: number; wide?: number; uni?: boolean }) {
   if (na || !x) return <T s={12} w={500} c={dim ?? C.soft}>لم تُعلن القناة</T>;
   const logo = CRESTS ? x[1] : 0, own = ownLogo(x[0], x[1]), self = logo && SELF.test(logo), n = /((?:XTRA |الفرنسية |الإنجليزية )?\d)$/.exec(x[0]);
-  const lab = own ? own[4] : !self ? x[0] : n ? n[1] : x[0].endsWith('Max') ? 'Max' : '', dark = uni || (own ? own[3] : !!logo && !!x[2]), li = uni && CRESTS ? LIGHT[x[0] === 'التلفزيون الجزائري' ? 'dz' : String(logo)] : undefined;
+  const lab = own ? own[4] : !self ? x[0] : n ? n[1] : x[0].endsWith('Max') ? 'Max' : '', dark = uni || (own ? own[3] : !!logo && !!x[2]), li = uni && CRESTS ? LIGHT[OWN_LIGHT[x[0]] ?? String(logo)] : undefined;
   return (
     <View accessible accessibilityLabel={x[0]} style={[u.chip, (k !== 1 || !!wide) && { gap: 5 * k, minHeight: 26 * k, paddingVertical: 3 * k, paddingHorizontal: 8 * k, borderRadius: 8 * k, borderWidth: k, width: wide, justifyContent: 'center' }, dark ? { backgroundColor: C.deep, borderColor: '#ffffff33' } : null]}>
       {li ? <Image source={li[0]} contentFit="contain" style={{ width: li[2] * li[1] * k, height: li[2] * k }} /> : own ? <OwnLogo o={own} h={own[2] * k} /> : logo ? <ChLogo id={logo} h={16 * k} max={54 * k} /> : null}
