@@ -13,6 +13,8 @@ import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-cont
 import { AppCtx, Ctx, PageState, SheetState } from './src/app-context';
 import { startBackground } from './src/background';
 import { C } from './src/config';
+import { DayShareView } from './src/DayShare';
+import { FindPage } from './src/Find';
 import { Home } from './src/Home';
 import { Day, load, Match, over, Raw, st, TeamsFile } from './src/model';
 import * as N from './src/notify';
@@ -30,8 +32,8 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 if (Platform.OS === 'web') { document.documentElement.dir = 'rtl'; document.documentElement.lang = 'ar'; }
 
 const NONE: string[] = [];
-type Tab = 'home' | 'bell' | 'set';
-const TABS: [Tab, string, IconName][] = [['home', 'المباريات', 'clock'], ['bell', 'تنبيهاتي', 'bell'], ['set', 'الإعدادات', 'sliders']];
+type Tab = 'home' | 'find' | 'bell' | 'set';
+const TABS: [Tab, string, IconName][] = [['home', 'المباريات', 'clock'], ['find', 'بحث', 'search'], ['bell', 'تنبيهاتي', 'bell'], ['set', 'الإعدادات', 'sliders']];
 
 function Main({ initial }: { initial: Settings }) {
   const { bottom: safe } = useSafeAreaInsets(), barH = 56 + Math.max(safe, 8);
@@ -115,6 +117,7 @@ function Main({ initial }: { initial: Settings }) {
         <StatusBar style="light" />
         {!S.onb ? <TeamsPage first done={doneFirst} /> : page === 'teams' ? <TeamsPage back={() => { setPage(null); if (S.teams.length && perm === 'ask') ask(); }} /> : page === 'chans' ? <Channels back={() => setPage(null)} /> : <>
           <View style={{ flex: 1, display: tab === 'home' ? 'flex' : 'none' }}><Home cur={cur} today={shownDay} night={late && !rolled} setCur={d => { setCur(d); if (!raws[d]) pull([d], today); }} off={!!raws[cur]?.off} refresh={refresh} bottom={barH} state={day ? (day.M.length ? 'ok' : 'none') : miss[cur] ? 'err' : 'load'} /></View>
+          {tab === 'find' && <FindPage bottom={barH} ask={perm === 'ask' ? ask : undefined} />}
           {tab === 'bell' && <Reminders bottom={barH} perm={perm} ask={ask} />}
           {tab === 'set' && <SettingsScreen bottom={barH} />}
           <View accessibilityRole="tablist" style={{ position: 'absolute', bottom: 0, start: 0, end: 0, height: barH, paddingTop: 6, flexDirection: 'row', backgroundColor: C.pale, borderTopWidth: 1, borderColor: C.line }}>
@@ -122,7 +125,7 @@ function Main({ initial }: { initial: Settings }) {
           </View>
         </>}
         <Sheet open={!!sheet} close={close}>
-          {sheet?.k === 'match' && m && at ? <MatchSheet m={m} d={at} hour={sheet.hour} /> : sheet?.k === 'share' && m && at ? <ShareView m={m} d={at} /> : sheet?.k === 'hour' && day?.H[sheet.h].length ? <HourSheet h={sheet.h} d={day} /> : sheet?.k === 'device' ? <DeviceSheet d={day ?? days[0] ?? null} done={() => setSheet(sheet.from ?? null)} /> : null}
+          {sheet?.k === 'match' && m && at ? <MatchSheet m={m} d={at} hour={sheet.hour} /> : sheet?.k === 'share' && m && at ? <ShareView m={m} d={at} /> : sheet?.k === 'day' && day ? <DayShareView d={day} title={sheet.title} /> : sheet?.k === 'hour' && day?.H[sheet.h].length ? <HourSheet h={sheet.h} d={day} /> : sheet?.k === 'device' ? <DeviceSheet d={day ?? days[0] ?? null} done={() => setSheet(sheet.from ?? null)} /> : null}
         </Sheet>
       </View>
     </DarkCtx.Provider></FitCtx.Provider></AppCtx.Provider>

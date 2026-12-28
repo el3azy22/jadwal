@@ -24,16 +24,16 @@ export function T({ s = 14, w = 400, c = C.ink, lh, num, mid, style, children, n
 }
 /** اسم الفريق سطر واحد دائماً: لو المساحة ما تكفي يصغر الخط */
 let ctx: CanvasRenderingContext2D | null = null;
-export function Name({ children, s = 13.5, w = 600, c, style }: { children: string; s?: number; w?: 500 | 600 | 700; c?: string; style?: StyleProp<ViewStyle> }) {
+export function Name({ children, s = 13.5, w = 600, c, style, al }: { children: string; s?: number; w?: 500 | 600 | 700; c?: string; style?: StyleProp<ViewStyle>; /** بدونه الاسم في الوسط */ al?: 'start' | 'end' }) {
   const [W, setW] = useState(0);
   let size = s;
   if (web && W) {
     ctx ??= document.createElement('canvas').getContext('2d');
-    if (ctx) { ctx.font = `${s}px ${FW[w]}`; const m = ctx.measureText(children).width + 1; if (m > W) size = Math.max(9, Math.floor((s * W / m) * 10) / 10); }
+    if (ctx) { ctx.font = `${s}px ${FW[w]}`; const m = ctx.measureText(children).width + 1; if (m > W) size = Math.max(Math.min(9, s * 0.6), Math.floor((s * W / m) * 10) / 10); }
   }
   return (
     <View style={[{ alignSelf: 'stretch' }, style]} onLayout={e => setW(e.nativeEvent.layout.width)}>
-      <T s={size} w={w} c={c} lh={Math.round(s * 1.45)} mid fit>{children}</T>
+      <T s={size} w={w} c={c} lh={Math.round(s * 1.45)} mid={!al} fit style={al === 'end' ? END : undefined}>{children}</T>
     </View>
   );
 }
@@ -151,48 +151,44 @@ export function ChLogo({ id, h, max }: { id: string; h: number; max: number }) {
   const [r, setR] = useState(RATIO[id] ?? 2), w = Math.min(max, h * r), { n: nth, fail } = useImg(id);
   return <Image key={nth} source={`${BASE}c/${id}.png`} onError={fail} cachePolicy="disk" contentFit="contain" style={{ width: w, height: h }} onLoad={e => { RATIO[id] = e.source.width / e.source.height; setR(RATIO[id]); }} />;
 }
-/** قنوات ما لها شعار في بيانات الصفحة: شعارها محفوظ داخل التطبيق [الصورة، العرض ÷ الارتفاع، ارتفاعه في الشريحة، خلفية غامقة، الاسم المكتوب جنبه] */
-type Own = [number, number, number, boolean, string];
+/** قنوات ما لها شعار في بيانات الصفحة: شعارها محفوظ داخل التطبيق [الصورة، العرض ÷ الارتفاع، ارتفاعه في الشريحة، الاسم المكتوب جنبه] */
+type Own = [number, number, number, string];
 const OWN: Record<string, Own> = {
-  'TOD': [require('../assets/ch/tod.png'), 288 / 120, 14, true, ''],
-  'عُمان الرياضية': [require('../assets/ch/om.png'), 84 / 72, 18, false, 'عُمان الرياضية'],
-  'الأردن الرياضية': [require('../assets/ch/jo.png'), 333 / 120, 17, false, 'الأردن'],
-  'الرياضية المغربية': [require('../assets/ch/ma.png'), 125 / 120, 18, false, 'الرياضية المغربية'],
-  'التلفزيون الجزائري': [require('../assets/ch/dz.png'), 122 / 120, 18, false, 'التلفزيون الجزائري'],
-  'الكويت الرياضية': [require('../assets/ch/kw.png'), 1, 18, false, 'الكويت الرياضية'],
-  'العراقية الرياضية': [require('../assets/ch/iqs.png'), 197 / 66, 22, false, ''],
-  'العراقية العامة': [require('../assets/ch/iqg.png'), 191 / 66, 22, false, ''],
-  'العراقية السريانية': [require('../assets/ch/iqy.png'), 197 / 66, 22, false, ''],
-  'تلفزيون برايم': [require('../assets/ch/prm.png'), 146 / 72, 18, false, ''],
-  'مرايا': [require('../assets/ch/mry.png'), 118 / 72, 17, true, ''],
-  'تطبيق مرايا': [require('../assets/ch/mry.png'), 118 / 72, 17, true, ''],
-  'تطبيق مرايا 1': [require('../assets/ch/mry.png'), 118 / 72, 17, true, '1'],
-  'تطبيق مرايا 2': [require('../assets/ch/mry.png'), 118 / 72, 17, true, '2'],
-  'يوتيوب الاتحاد البحريني': [require('../assets/ch/bfa.png'), 46 / 72, 20, false, 'يوتيوب'],
-  'تمازيغت': [require('../assets/ch/tmz.png'), 78 / 72, 18, false, 'تمازيغت'],
-  'الشارقة الرياضية': [require('../assets/ch/shj.png'), 96 / 96, 22, false, ''],
-  'الوطنية 1': [require('../assets/ch/tn1.png'), 65 / 66, 18, false, 'الوطنية 1'],
-  'الوطنية 2': [require('../assets/ch/tn2.png'), 66 / 66, 18, false, 'الوطنية 2'],
+  'TOD': [require('../assets/ch/tod.png'), 288 / 120, 14, ''],
+  'عُمان الرياضية': [require('../assets/ch/om.png'), 84 / 72, 18, 'عُمان الرياضية'],
+  'الأردن الرياضية': [require('../assets/ch/jo.png'), 333 / 120, 17, 'الأردن'],
+  'الرياضية المغربية': [require('../assets/ch/ma.png'), 125 / 120, 18, 'الرياضية المغربية'],
+  'التلفزيون الجزائري': [require('../assets/ch/dz.png'), 122 / 120, 18, 'التلفزيون الجزائري'],
+  'الكويت الرياضية': [require('../assets/ch/kw.png'), 1, 18, 'الكويت الرياضية'],
+  'العراقية الرياضية': [require('../assets/ch/iqs.png'), 197 / 66, 22, ''],
+  'العراقية العامة': [require('../assets/ch/iqg.png'), 191 / 66, 22, ''],
+  'العراقية السريانية': [require('../assets/ch/iqy.png'), 197 / 66, 22, ''],
+  'تلفزيون برايم': [require('../assets/ch/prm.png'), 146 / 72, 18, ''],
+  'مرايا': [require('../assets/ch/mry-dark.png'), 118 / 72, 17, ''],
+  'تطبيق مرايا': [require('../assets/ch/mry-dark.png'), 118 / 72, 17, ''],
+  'تطبيق مرايا 1': [require('../assets/ch/mry-dark.png'), 118 / 72, 17, '1'],
+  'تطبيق مرايا 2': [require('../assets/ch/mry-dark.png'), 118 / 72, 17, '2'],
+  'يوتيوب الاتحاد البحريني': [require('../assets/ch/bfa.png'), 46 / 72, 20, 'يوتيوب'],
+  'تمازيغت': [require('../assets/ch/tmz.png'), 78 / 72, 18, 'تمازيغت'],
+  'الشارقة الرياضية': [require('../assets/ch/shj.png'), 96 / 96, 22, ''],
+  'الوطنية 1': [require('../assets/ch/tn1.png'), 65 / 66, 18, 'الوطنية 1'],
+  'الوطنية 2': [require('../assets/ch/tn2.png'), 66 / 66, 18, 'الوطنية 2'],
 };
 export const ownLogo = (name: string, logo: string | 0): Own | undefined => (CRESTS && !logo ? OWN[name] : undefined);
 export const OwnLogo = ({ o, h }: { o: Own; h: number }) => <Image source={o[0]} contentFit="contain" style={{ width: h * o[1], height: h, borderRadius: 3 }} />;
-/** نسخ بيضا للشعارات الغامقة: [الصورة، العرض ÷ الارتفاع، الارتفاع]، من tools/light_logos.py */
-const LIGHT: Record<string, [number, number, number]> = {
-  kas: [require('../assets/ch/kas-light.png'), 160 / 29, 11], shd: [require('../assets/ch/shd-light.png'), 160 / 45, 14], ons: [require('../assets/ch/ons-light.png'), 160 / 76, 18],
-  thm: [require('../assets/ch/thm-light.png'), 140 / 160, 15], dz: [require('../assets/ch/dz-light.png'), 122 / 120, 19],
-  tn1: [require('../assets/ch/tn1-light.png'), 65 / 66, 18], tn2: [require('../assets/ch/tn2-light.png'), 66 / 66, 18], prm: [require('../assets/ch/prm-light.png'), 146 / 72, 18],
-  shj: [require('../assets/ch/shj-light.png'), 1, 22], bfa: [require('../assets/ch/bfa-light.png'), 46 / 72, 20],
+/** نسخ غامقة للشعارات المرسومة بالأبيض: [الصورة، العرض ÷ الارتفاع، الارتفاع]، من tools/dark_logos.py */
+export const DARK: Record<string, [number, number, number]> = {
+  adsp: [require('../assets/ch/adsp-dark.png'), 512 / 129, 14], dxbs: [require('../assets/ch/dxbs-dark.png'), 512 / 123, 13.5], mbca: [require('../assets/ch/mbca-dark.png'), 512 / 146, 16],
 };
-const OWN_LIGHT: Record<string, string> = { 'التلفزيون الجزائري': 'dz', 'الوطنية 1': 'tn1', 'الوطنية 2': 'tn2', 'تلفزيون برايم': 'prm', 'الشارقة الرياضية': 'shj', 'يوتيوب الاتحاد البحريني': 'bfa' };
-/** uni: شريحة موحدة بلون ومقاس واحد لكل القنوات (صورة المشاركة) */
+/** المربعات كلها بيضا، والكحلي بس لشعار أبيض ما له نسخة غامقة عندنا. uni: ارتفاع واحد لكل القنوات في صور المشاركة */
 export function Chip({ x, na, dim, k = 1, wide, uni }: { x?: Channel; na?: boolean; dim?: string; k?: number; wide?: number; uni?: boolean }) {
   if (na || !x) return <T s={12} w={500} c={dim ?? C.soft}>لم تُعلن القناة</T>;
   const logo = CRESTS ? x[1] : 0, own = ownLogo(x[0], x[1]), self = logo && SELF.test(logo), n = /((?:XTRA |الفرنسية |الإنجليزية )?\d)$/.exec(x[0]);
-  const lab = own ? own[4] : !self ? x[0] : n ? n[1] : x[0].endsWith('Max') ? 'Max' : '', dark = uni || (own ? own[3] : !!logo && !!x[2]), li = uni && CRESTS ? LIGHT[OWN_LIGHT[x[0]] ?? String(logo)] : undefined;
+  const lab = own ? own[3] : !self ? x[0] : n ? n[1] : x[0].endsWith('Max') ? 'Max' : '', li = logo ? DARK[logo] : undefined, dark = !!logo && !!x[2] && !li;
   return (
-    <View accessible accessibilityLabel={x[0]} style={[u.chip, (k !== 1 || !!wide) && { gap: 5 * k, minHeight: 26 * k, paddingVertical: 3 * k, paddingHorizontal: 8 * k, borderRadius: 8 * k, borderWidth: k, width: wide, justifyContent: 'center' }, dark ? { backgroundColor: C.deep, borderColor: '#ffffff33' } : null]}>
+    <View accessible accessibilityLabel={x[0]} style={[u.chip, (k !== 1 || !!wide) && { gap: 5 * k, minHeight: 26 * k, paddingVertical: 3 * k, paddingHorizontal: 8 * k, borderRadius: 8 * k, borderWidth: k, width: wide, justifyContent: 'center' }, uni && { height: 27 * k, paddingVertical: 0 }, dark ? { backgroundColor: C.deep, borderColor: '#ffffff33' } : null]}>
       {li ? <Image source={li[0]} contentFit="contain" style={{ width: li[2] * li[1] * k, height: li[2] * k }} /> : own ? <OwnLogo o={own} h={own[2] * k} /> : logo ? <ChLogo id={logo} h={16 * k} max={54 * k} /> : null}
-      {lab ? <T s={12 * k * (uni ? Math.min(1, (own ? 14.5 : 18) / lab.length) : 1)} w={self ? 700 : 600} c={dark ? '#fff' : C.ink} lh={17 * k} n={wide ? 1 : undefined} fit={!!wide} style={wide ? { flexShrink: 1 } : undefined}>{lab}</T> : null}
+      {lab ? <T s={12 * k * (uni && wide ? Math.min(1, (wide / k - (own ? 39 : 16)) / 6.3 / lab.length) : 1)} w={self ? 700 : 600} c={dark ? '#fff' : C.ink} lh={17 * k} n={wide ? 1 : undefined} fit={!!wide} style={wide ? { flexShrink: 1 } : undefined}>{lab}</T> : null}
     </View>
   );
 }

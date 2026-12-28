@@ -96,7 +96,7 @@ const Mini = ({ c }: { c: Clock }) => (
   </Svg>
 );
 /** بطاقة «فريقي»: كل المهم عن مباراة فريقك بلون الفريقين */
-function TeamCard({ m, d }: { m: Match; d: Day }) {
+export function TeamCard({ m, d }: { m: Match; d: Day }) {
   const { sheet, now } = useApp(), s = st(m, d.raw.built, now), sh = shown(m, s), A = d.raw.teams[m.home], B = d.raw.teams[m.away], mv = moved(m, s, true);
   const col = (t: typeof A) => <View style={{ flex: 1, alignItems: 'center', gap: 7, minWidth: 0 }}><TeamCrest t={t} s={52} /><Name s={14} w={700}>{t.ar}</Name></View>;
   return (
@@ -148,7 +148,7 @@ export function Home({ cur, today, night, setCur, state, off, refresh, bottom }:
   };
   const go = (t: number) => list.current?.scrollTo({ y: (pos.current[t] ?? 0) + listY.current - RAIL + 4, animated: true });
   const step = (n: number) => { if (!d || !m) return; const i = ring.indexOf(m); setSel(ring[(i + n + ring.length) % ring.length].id); };
-  const tabs = night ? ['أول أمس', 'الليلة', 'اليوم'] : ['أمس', 'اليوم', 'غداً'], tab = tabs[cur < today ? 0 : cur > today ? 2 : 1], dd = dO(cur);
+  const tabs = night ? ['أول أمس', 'الليلة', 'اليوم'] : ['أمس', 'اليوم', 'غداً'], tab = tabs[cur < today ? 0 : cur > today ? 2 : 1], dd = dO(cur), share = cur < today ? `شارك نتائج ${tab}` : `شارك جدول ${tab === 'غداً' ? 'الغد' : tab}`;
   // مباراة من يوم ثاني: يومها ينكتب جنب البطولة
   const nd = loc(now).d, tag = next && m === next.m && m.c.d !== nd ? `${m.c.d === shift(nd, 1) ? 'غداً ' : ''}${DAYS[dO(m.c.d).getUTCDay()]} · ` : '';
   const hero = (
@@ -217,16 +217,17 @@ export function Home({ cur, today, night, setCur, state, off, refresh, bottom }:
               const on = my === (k === 'my');
               return <Pressable key={k} onPress={() => setSeg(k)} accessibilityRole="tab" accessibilityState={{ selected: on }} style={[st_.segb, on && { backgroundColor: C.em }]}><T s={15} w={on ? 700 : 600} c={on ? '#fff' : C.soft}>{l}</T></Pressable>;
             })}</View>}
+            <View style={{ flexDirection: 'row', gap: 10, marginBottom: 12 }}>
+              <Pressable onPress={() => sheet({ k: 'day', title: share })} accessibilityRole="button" style={({ pressed }) => [st_.pill, u.ghost, { flex: 1 }, pressed && { backgroundColor: C.press }]}><Icon n="share" s={17} c={C.em} /><T s={13.5} w={600} c={C.em} n={1}>{share}</T></Pressable>
+              {!my && (on => <Pressable onPress={() => (S.chans.length ? set({ onlyMine: !on }) : page('chans'))} accessibilityRole="switch" accessibilityState={{ checked: on }} accessibilityLabel="عرض مباريات قنواتي فقط" style={[st_.pill, { flex: 1 }, on && { backgroundColor: C.em }]}><Icon n={on ? 'check' : 'tv'} s={16} c={on ? '#fff' : C.soft} /><T s={13.5} w={600} c={on ? '#fff' : C.soft}>قنواتي فقط</T></Pressable>)(S.onlyMine && S.chans.length > 0)}
+            </View>
             {my ? (
               <View style={{ gap: 12, paddingBottom: 26 }}>
                 {mineToday.map(x => <TeamCard key={x.id} m={x} d={d} />)}
                 {!mineToday.length && <View style={{ paddingVertical: 34, alignItems: 'center', gap: 4 }}><T s={15} mid c={C.soft}>{`لا توجد مباراة لفرقك ${tab}.`}</T><Pressable onPress={() => page('teams')} accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 }}><T s={14} w={600} c={C.em}>تعديل فرقي</T></Pressable></View>}
               </View>
             ) : (
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-                <T s={13} c={C.soft} n={1} style={{ flexShrink: 1 }}>{S.onlyMine && S.chans.length ? `${nShown} من ${cnt(d.M.length)}` : off ? 'بدون إنترنت، آخر نسخة محفوظة' : cur <= today ? `آخر تحديث ${hm(up)} ${ap(up)}` : ''}</T>
-                {(on => <Pressable onPress={() => (S.chans.length ? set({ onlyMine: !on }) : page('chans'))} accessibilityRole="switch" accessibilityState={{ checked: on }} accessibilityLabel="عرض مباريات قنواتي فقط" style={[st_.pill, on && { backgroundColor: C.em }]}><Icon n={on ? 'check' : 'tv'} s={16} c={on ? '#fff' : C.soft} /><T s={13.5} w={600} c={on ? '#fff' : C.soft}>قنواتي فقط</T></Pressable>)(S.onlyMine && S.chans.length > 0)}
-              </View>
+              <T s={12.5} c={C.soft} mid n={1} style={{ marginBottom: 10 }}>{S.onlyMine && S.chans.length ? `${nShown} من ${cnt(d.M.length)}` : off ? 'بدون إنترنت، آخر نسخة محفوظة' : cur <= today ? `آخر تحديث ${hm(up)} ${ap(up)}` : ''}</T>
             )}
           </View>
         </View>
@@ -309,7 +310,7 @@ const st_ = StyleSheet.create({
   cap: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 22, minHeight: 72, paddingVertical: 10, paddingHorizontal: 12, borderWidth: 1, borderColor: '#ffffff40', boxShadow: '0 18px 34px #06293a4d' },
   go: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: '#ffffff26' },
   top: { borderRadius: 22, paddingHorizontal: 10, paddingTop: 12, paddingBottom: 13, gap: 10, alignItems: 'center', overflow: 'hidden', backgroundColor: '#fff', boxShadow: '0 14px 28px #0b34481f' },
-  pill: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40, paddingHorizontal: 16, borderRadius: 99, backgroundColor: C.mist },
+  pill: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 40, paddingHorizontal: 16, borderRadius: 99, backgroundColor: C.mist },
   pl: { borderRadius: 18, backgroundColor: '#fff', marginBottom: 10, overflow: 'hidden', boxShadow: '0 8px 20px #0b344824' },
   pch: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6, paddingVertical: 8, paddingHorizontal: 10, borderTopWidth: 1, borderColor: C.line, backgroundColor: C.pale },
 });

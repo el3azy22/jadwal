@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { BASE } from './config';
-import { Pick, Raw, TeamsFile } from './model';
+import { NextFile, Pick, Raw, TeamsFile } from './model';
 import { setZone } from './time';
 
 export type Settings = {
@@ -52,6 +52,9 @@ export async function fetchTeams(): Promise<TeamsFile | null> {
 /** عنوان سيرفر الأهداف. فاضي = الخاصية مغلقة وما يظهر منها شي */
 export async function fetchPush(): Promise<string> {
   try { const u = (await fetchJson<{ url?: string }>('push.json')).url ?? ''; put('push:url', u); return u; } catch { return (await get<string>('push:url')) ?? ''; }
+}
+export async function fetchNext(): Promise<NextFile | null> {
+  try { const f = await fetchJson<NextFile>('next.json'); put('next', f); return f; } catch { return get<NextFile>('next'); }
 }
 export const cachedTeams = () => get<TeamsFile>('teams');
 /** لو تحدّثت مفاتيح فريق في القائمة، يتحدث عند اللي يتابعه */

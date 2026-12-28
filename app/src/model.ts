@@ -24,6 +24,9 @@ export type Fit = Record<string, [number, number, number]>;
 export type TeamList = { t: string; s: string; c: Pick[] };
 export type TeamsFile = { fit: Fit; dark?: string[]; sections: { id: string; t: string; lists: TeamList[] }[]; extra: Pick[]; nt: string[] };
 
+/** المباريات القادمة لكل فريق (tools/next.py): M: [وقت البداية بالثواني، الأرض، الضيف، البطولة، 1 لو الوقت غير مؤكد]. T: خصوم ليسوا في teams.json. X: فرق ما نعرف جدولها البعيد */
+export type NextFile = { built: string; L: Record<string, string>; T: Record<string, { n: string; f?: string }>; M: [number, string, string, string, 1?][]; X: string[] };
+
 export function load(raw: Raw): Day {
   const b = dO(raw.date).getTime() - 4 * 36e5;
   const M = raw.matches.filter(m => raw.teams[m.home] && raw.teams[m.away] && raw.leagues[m.league])
@@ -122,12 +125,20 @@ export function groups(ord: Match[]) {
 export const sameCh = (x: Match[]) => x.every(m => m.channels.length === x[0].channels.length && m.channels.every(c => x[0].channels.includes(c)));
 
 const norm = (s: string) => s.toLowerCase().replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').trim();
+export type Found = Pick & { l: string };
+export const allTeams = (f: TeamsFile): Found[] => [...f.sections.flatMap(s => s.lists.flatMap(l => l.c.map(c => ({ ...c, l: s.id === 'nt' ? 'منتخب' : l.s })))), ...f.extra.map(e => ({ ...e, l: e.l ?? '' }))];
 /** البحث في كل القوائم: اللي يبدأ اسمه بالكلمة أول */
-export function search(f: TeamsFile, q: string): (Pick & { l: string })[] {
+export function search(f: TeamsFile, q: string): Found[] {
   const x = norm(q);
   if (!x) return [];
-  const all = [...f.sections.flatMap(s => s.lists.flatMap(l => l.c.map(c => ({ ...c, l: s.id === 'nt' ? 'منتخب' : l.s })))), ...f.extra.map(e => ({ ...e, l: e.l ?? '' }))];
   const bare = (n: string) => norm(n).replace(/^ال/, '');
-  return all.map(t => { const n = norm(t.n), b = bare(t.n), y = x.replace(/^ال/, '') || x; return { t, r: n === x ? 0 : n.startsWith(x) || b.startsWith(y) ? 1 : n.includes(x) ? 2 : 9 }; })
+  return allTeams(f).map(t => { const n = norm(t.n), b = bare(t.n), y = x.replace(/^ال/, '') || x; return { t, r: n === x ? 0 : n.startsWith(x) || b.startsWith(y) ? 1 : n.includes(x) ? 2 : 9 }; })
     .filter(o => o.r < 9).sort((a, z) => a.r - z.r).map(o => o.t).slice(0, 40);
+}
+/** مباريات الفريق القريبة من أيام الجدول (بقنواتها)، ثم البعيدة. الفريق ما يلعب مرتين في يوم ونص، فالبعيدة القريبة من مباراة في الجدول هي نفسها */
+export function coming(t: Pick, days: Day[], f: NextFile | null, nt: string[], now = Date.now()) {
+  const own = days.flatMap(d => d.ord.filter(m => same(t, m.home, m, d.raw, nt) || same(t, m.away, m, d.raw, nt)).map(m => ({ m, d })));
+  const far = (f?.M ?? []).filter(([s, a, b]) => (a === t.i || b === t.i) && s * 1e3 > now && !own.some(({ m }) => Math.abs(m.t - s * 1e3) < 36 * 36e5))
+    .map(([s, a, b, l, x]) => ({ t: s * 1e3, opp: a === t.i ? b : a, l: f!.L[l] ?? '', sure: !x }));
+  return { near: own.filter(({ m, d }) => ['up', 'live', 'wait'].includes(st(m, d.raw.built, now))), far };
 }
