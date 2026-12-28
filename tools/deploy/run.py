@@ -25,9 +25,13 @@ if (st.get("full") != last or cur != str(day)) and now.timestamp() - st.get("try
     try: sh("app_teams.py")   # قائمة فرق التطبيق؛ لو تعثرت ما توقف الصفحة
     except subprocess.TimeoutExpired: pass
 else: sh("live.py")
+try:
+    if st.get("players") != str(day) and cur and sh("players.py", str(day)): st["players"] = str(day); json.dump(st, open(ST, "w"))   # أسماء اللاعبين بالعربي للأهداف، مرة في اليوم
+    sh("goals.py", str(day), str(OUT / "data"))
+except subprocess.TimeoutExpired: pass
 # النسخ: الصفحة وبيانات ثلاثة أيام
 (OUT / "data").mkdir(parents=True, exist_ok=True); ch = 0
-keep = {"today.json", "teams.json"} | {f"day_{day + dt.timedelta(n)}.json" for n in (-1, 1)}
+keep = {"today.json", "teams.json", "players.json"} | {f"day_{day + dt.timedelta(n)}.json" for n in (-1, 1)}
 for n in keep:
     a, b = R / "data" / n, OUT / "data" / n
     if a.exists() and not (b.exists() and filecmp.cmp(a, b, False)): shutil.copyfile(a, b); ch += 1

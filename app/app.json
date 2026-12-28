@@ -54,7 +54,8 @@
       [
         "expo-notifications",
         {
-          "enableRemoteNotifications": false
+          "enableRemoteNotifications": true,
+          "mode": "production"
         }
       ],
       [

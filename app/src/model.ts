@@ -7,6 +7,8 @@ export type Channel = [string, string | 0, number, Record<string, number>, strin
 type RawMatch = {
   id: string; home: string; away: string; league: string; mins: number; status: string; score: [number, number] | null; pens?: [number, number] | null;
   channels: string[]; com?: Record<string, string>; cm?: string[]; v?: string; mv?: number | null; power: number;
+  /** الأهداف: [الطرف، الاسم بالعربي أو فاضي، الدقيقة، n عادي أو p جزاء أو o بالخطأ] */
+  gl?: [0 | 1, string, string, string][];
 };
 export type Raw = {
   date: string; built: string; teams: Record<string, Team>; leagues: Record<string, League>; channels: Record<string, Channel>;
@@ -41,6 +43,19 @@ export function st(m: Match, built: string, now = Date.now()): State {
 }
 export const word = (m: Match, s: State) => (s === 'ft' ? (m.pens ? 'بركلات الترجيح' : 'انتهت') : s === 'live' ? 'مباشر' : s === 'wait' ? 'بانتظار النتيجة' : s === 'pst' ? 'مؤجلة' : '');
 export const shown = (m: Match, s: State) => (s === 'ft' || s === 'live') && !!m.score;
+/** هدافو كل طرف بالترتيب، واللاعب مرة وحدة بكل دقايقه. ما نعرضهم إلا لو عددهم يطابق النتيجة */
+export function scorers(m: Match, s: State) {
+  const g = m.gl ?? [], n = (i: number) => g.filter(x => x[0] === i).length;
+  if (!g.length || !shown(m, s) || n(0) !== m.score![0] || n(1) !== m.score![1]) return null;
+  return [0, 1].map(i => {
+    const out: { n: string; t: string[] }[] = [];
+    g.filter(x => x[0] === i).forEach(([, a, t, k]) => {
+      const w = (a || 'هدف') + (k === 'p' ? ' (جزاء)' : k === 'o' ? ' (بالخطأ)' : ''), o = a ? out.find(y => y.n === w) : undefined;
+      if (o) o.t.push(t); else out.push({ n: w, t: [t] });
+    });
+    return out;
+  });
+}
 export function until(m: Match, now = Date.now()) {
   const x = Math.ceil((m.t - now) / 6e4), h = Math.floor(x / 60);
   return x >= 1440 ? '' : h ? `باقي ${h} س${x % 60 ? ` ${x % 60} د` : ''}` : `باقي ${x} د`;
