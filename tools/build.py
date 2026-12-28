@@ -189,6 +189,7 @@ def merge(lists, teams):
                     if t.get("logo") and (not hit["m" + side].get("logo") or "espncdn" in t["logo"]): hit["m" + side]["logo"] = t["logo"]; hit["m" + side]["key"] = t["key"] if "espncdn" in t["logo"] else hit["m" + side]["key"]
                 if m["status"] != "NS" and (hit["status"] == "NS" or m["score"]) and not (hit["status"] == "FT" and m["status"] == "LIVE"):
                     hit["status"], hit["score"] = m["status"], m["score"] or hit["score"]   # المنتهية ما ترجع جارية
+                if m.get("mn"): hit["mn"] = m["mn"]
                 if m.get("pens"): hit["pens"] = m["pens"]; hit["reg"] = m["score"]          # بعض المصادر تضيف ركلات الترجيح للنتيجة
                 if not hit["round"] and m["round"]: hit["round"] = m["round"]
                 if not hit["channels"] and m["channels"]: hit["channels"] = m["channels"]
@@ -197,7 +198,7 @@ def merge(lists, teams):
                 hit["sids"].setdefault(m["src"], m["sid"])
             else:
                 rows.append({"league": m["league"], "dt": m["dt"], "h": h, "a": a, "mh": dict(m["home"]), "ma": dict(m["away"]),
-                             "round": m["round"], "status": m["status"], "score": m["score"], "channels": m["channels"], "pens": m.get("pens"), "reg": m["score"] if m.get("pens") else None, "src": m["src"], "srcs": [m["src"]], "sids": {m["src"]: m["sid"]}, "dts": {} if m.get("notime") else {m["src"]: m["dt"]}})
+                             "round": m["round"], "status": m["status"], "score": m["score"], "channels": m["channels"], "pens": m.get("pens"), "mn": m.get("mn"), "reg": m["score"] if m.get("pens") else None, "src": m["src"], "srcs": [m["src"]], "sids": {m["src"]: m["sid"]}, "dts": {} if m.get("notime") else {m["src"]: m["dt"]}})
     return rows
 
 RND_AR = [(r"\bfinal\b|النهائي$", "Final"), (r"semi|نصف", "Semi-finals"), (r"quarter|ربع", "Quarter-finals"), (r"round of 16|دور الـ ?16|ثمن", "Round of 16"), (r"round of 32|دور الـ ?32", "Round of 32")]
@@ -298,7 +299,7 @@ def main():
         extra = [c for c in lg["channels"] if c in ("tod", "shd") and c not in (r["channels"] or [])]
         ch = cfg["overrides"].get(mid) or ((r["channels"] + extra) if r["channels"] else lg["channels"])
         rows.append({"id": mid, "home": ids[0], "away": ids[1], "league": r["league"], "mins": mins, "round": rk or r["round"],
-                     "channels": ch, **({"yc": 1} if r["channels"] else {}), "power": power, "status": r["status"], "score": r["score"], "why": why(lg, rk, bg, cfg), **({"pens": r["pens"]} if r.get("pens") and r["status"] == "FT" else {}), "_ts": {k: round((v - dt.datetime.combine(d0, dt.time(), TZ)).total_seconds() / 60) for k, v in r["dts"].items()}, "src": "+".join(r["srcs"]), "es": r["sids"].get("es"), "yk": r["sids"].get("yk")})
+                     "channels": ch, **({"yc": 1} if r["channels"] else {}), "power": power, "status": r["status"], "score": r["score"], "why": why(lg, rk, bg, cfg), **({"pens": r["pens"]} if r.get("pens") and r["status"] == "FT" else {}), **({"mn": r["mn"]} if r.get("mn") and r["status"] == "LIVE" else {}), "_ts": {k: round((v - dt.datetime.combine(d0, dt.time(), TZ)).total_seconds() / 60) for k, v in r["dts"].items()}, "src": "+".join(r["srcs"]), "es": r["sids"].get("es"), "yk": r["sids"].get("yk")})
     rows.sort(key=lambda r: (-r["power"], r["mins"]))
     used = {r["league"] for r in rows}
     yest = []

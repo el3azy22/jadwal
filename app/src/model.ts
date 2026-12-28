@@ -6,6 +6,8 @@ export type League = { ar: string; logo?: string; cup?: number };
 export type Channel = [string, string | 0, number, Record<string, number>, string | 0];
 type RawMatch = {
   id: string; home: string; away: string; league: string; mins: number; status: string; score: [number, number] | null; pens?: [number, number] | null;
+  /** دقيقة المباراة الجارية ووقت قراءتها بالثواني، والدقيقة 0 = استراحة */
+  mn?: [number, number];
   channels: string[]; com?: Record<string, string>; cm?: string[]; v?: string; mv?: number | null; power: number;
 };
 export type Raw = {
@@ -42,7 +44,16 @@ export function st(m: Match, built: string, now = Date.now()): State {
   if (e < 0) return 'up';
   return e < (on ? 165 : 125) * 6e4 && now - Date.parse(built) < (on ? 80 : 1e5) * 6e4 ? 'live' : 'wait';
 }
-export const word = (m: Match, s: State) => (s === 'ft' ? (m.pens ? 'بركلات الترجيح' : 'انتهت') : s === 'live' ? 'مباشر' : s === 'wait' ? 'بانتظار النتيجة' : s === 'pst' ? 'مؤجلة' : '');
+/** الدقيقة الحين: نكمل العد من آخر قراءة، ونوقف عند نهاية الشوط (45+). قراءة قديمة = فاضي، وما نخمّن */
+export function minute(m: Match, now = Date.now()) {
+  if (!m.mn) return '';
+  const [b, at] = m.mn, e = Math.max(0, Math.floor((now / 1e3 - at) / 60));
+  if (e > 15) return '';
+  if (!b) return 'استراحة';
+  const end = b <= 45 ? 45 : b <= 90 ? 90 : b <= 105 ? 105 : 120;
+  return `\u200E${b + e > end ? end + '+' : `${b + e}'`}\u200E`;
+}
+export const word = (m: Match, s: State) => (s === 'ft' ? (m.pens ? 'بركلات الترجيح' : 'انتهت') : s === 'live' ? minute(m) || 'مباشر' : s === 'wait' ? 'بانتظار النتيجة' : s === 'pst' ? 'مؤجلة' : '');
 export const shown = (m: Match, s: State) => (s === 'ft' || s === 'live') && !!m.score;
 export function until(m: Match, now = Date.now()) {
   const x = Math.ceil((m.t - now) / 6e4), h = Math.floor(x / 60);
