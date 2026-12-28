@@ -1680,9 +1680,9 @@
 "p": 1
 },
 "fs:Al Shabab|oman": {
-"c": "#9D4B3B",
+"c": "#062872",
 "cc": "oman",
-"g": "esefc8aa7a.png",
+"g": "fxshababom.png",
 "in": 1,
 "k": [
 "fs:Al Shabab",
@@ -1696,7 +1696,7 @@
 "fs:Al Shorta|iraq": {
 "c": "#088837",
 "cc": "iraq",
-"g": "cm8333v4.png",
+"g": "cm8246v3.png",
 "in": 1,
 "k": [
 "fs:Al Shorta",
@@ -1826,7 +1826,7 @@
 "fs:Alverca|portugal": {
 "c": "#F6F03B",
 "cc": "portugal",
-"g": "es957a66bd.png",
+"g": "cm53811v1.png",
 "in": 1,
 "k": [
 "alverca@portugal",
@@ -4344,7 +4344,7 @@
 "p": 1
 },
 "uae_shababahli|united arab emirates": {
-"c": "#C8102E",
+"c": "#C61F25",
 "cc": "united arab emirates",
 "g": "uae_shababahli2.png",
 "in": 1,
@@ -4597,17 +4597,18 @@
 "p": 0
 },
 "yk:إيبسويتش تاون|england": {
-"c": "#0E64AB",
+"c": "#3763A3",
 "cc": "england",
 "g": "cm9v4.png",
 "in": 1,
 "k": [
 "ipswich town@england",
 "yk:إيبسويتش تاون",
-"ابسويتش تاون@england"
+"ابسويتش تاون@england",
+"ايبسويتش@england"
 ],
 "l": "الدوري الإنجليزي الممتاز",
-"n": "إبسويتش تاون",
+"n": "إيبسويتش",
 "p": 0
 },
 "yk:إيفرتون|england": {
