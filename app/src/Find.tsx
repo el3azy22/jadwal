@@ -60,14 +60,17 @@ function TeamPage({ t, all, next, back, bottom, ask }: { t: Found; all: Found[];
           {near.map(({ m, d }, i) => <View key={m.id} style={{ marginBottom: 20 }}><H style={{ marginTop: 0 }}>{`${i ? 'ثم' : 'المباراة القادمة ·'} ${when(d)}`}</H><TeamCard m={m} d={d} /></View>)}
           {months.map(([k, L]) => <View key={k} style={{ marginBottom: 20 }}>
             <H style={{ marginTop: 0 }}>{k}</H>
-            <Card>{L.map(({ c, x }, i) => { const o = all.find(a => a.i === x.opp), n = o?.n ?? next?.T[x.opp]?.n ?? '', d = dO(c.d); return (
-              <Row key={x.t} first={!i} style={{ gap: 9, paddingHorizontal: 11 }}>
+            {L.map(({ c, x }) => { const o = all.find(a => a.i === x.opp), n = o?.n ?? next?.T[x.opp]?.n ?? '', d = dO(c.d); return (
+              <Card key={x.t} style={{ marginBottom: 10 }}><Row first style={{ gap: 9, paddingHorizontal: 11 }}>
                 <View style={{ width: 46, alignItems: 'center' }}><T num s={22} lh={26} c={C.em}>{d.getUTCDate()}</T><T s={11} c={C.soft} lh={16}>{DAYS[d.getUTCDay()]}</T></View>
                 <View style={{ width: 1, alignSelf: 'stretch', backgroundColor: C.line }} />
                 <Crest s={38} n={n} logo={o?.g} color={o?.c} f={o?.f ?? next?.T[x.opp]?.f} />
-                <View style={{ flex: 1, minWidth: 0 }}><T s={15} w={600} n={1}>{n}</T><T s={11.5} c={C.soft} n={2} lh={17}>{x.l}</T></View>
+                <View style={{ flex: 1, minWidth: 0 }}><T s={16.5} w={600} n={1}>{n}</T></View>
                 {x.sure ? <View style={{ minWidth: 48, alignItems: 'center' }}><T num s={19} lh={23}>{hm(c)}</T><T s={11.5} c={C.soft} lh={17}>{c.h < 5 ? 'ليلاً' : per(c)}</T></View> : <T s={11.5} c={C.soft} lh={17} mid>{'الوقت\nيُحدد لاحقاً'}</T>}
-              </Row>); })}</Card>
+              </Row><View style={z.strip}>
+                <T s={11.5} c={C.soft} lh={18}>{x.l}</T>
+                {!!x.v && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, flexShrink: 1 }}><Icon n="pin" s={14} c={C.em} /><T s={11.5} w={500} c={C.em} lh={18} style={{ flexShrink: 1 }}>{x.v}</T></View>}
+              </View></Card>); })}
           </View>)}
           {far.length > 0 ? <T s={12} c={C.soft} mid>تظهر القناة والمعلق قبل المباراة بيوم بعد إعلانهما.</T> : next === undefined ? <T c={C.soft} mid style={{ marginTop: 12 }}>جارٍ تحميل المباريات…</T>
             : <View style={z.note}><T s={13.5} c={C.soft}>{next === null ? 'تعذّر تحميل المباريات القادمة. تأكد من اتصالك بالإنترنت.' : next.X.includes(t.i) ? 'تظهر مباريات هذا الفريق هنا قبل موعدها بيوم.' : near.length ? 'لم تُعلن مباريات أخرى للفريق حتى الآن.' : 'لا توجد مباريات قادمة معلنة للفريق حتى الآن. تظهر هنا فور إعلانها.'}</T></View>}
@@ -80,6 +83,7 @@ const z = StyleSheet.create({
   search: { flexDirection: 'row', alignItems: 'center', gap: 9, minHeight: 50, borderRadius: 15, backgroundColor: '#fff', borderWidth: 1, borderColor: C.line, paddingHorizontal: 14, marginBottom: 12 },
   input: { flex: 1, minWidth: 0, minHeight: 48, fontFamily: 'Alexandria_400Regular', fontSize: 16, lineHeight: 30, color: C.ink, outlineStyle: 'none' as never },
   note: { padding: 14, borderRadius: 16, backgroundColor: C.mist },
+  strip: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', columnGap: 10, backgroundColor: C.mist, paddingHorizontal: 15, paddingTop: 6, paddingBottom: 8 },
   back: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', minHeight: 34 },
   follow: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 42, borderRadius: 99, paddingHorizontal: 17, backgroundColor: '#fff', borderWidth: 1, borderColor: '#fff' },
 });

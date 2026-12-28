@@ -25,7 +25,7 @@ export type TeamList = { t: string; s: string; c: Pick[] };
 export type TeamsFile = { fit: Fit; dark?: string[]; sections: { id: string; t: string; lists: TeamList[] }[]; extra: Pick[]; nt: string[] };
 
 /** المباريات القادمة لكل فريق (tools/next.py): M: [وقت البداية بالثواني، الأرض، الضيف، البطولة، 1 لو الوقت غير مؤكد]. T: خصوم ليسوا في teams.json. X: فرق ما نعرف جدولها البعيد */
-export type NextFile = { built: string; L: Record<string, string>; T: Record<string, { n: string; f?: string }>; M: [number, string, string, string, 1?][]; X: string[] };
+export type NextFile = { built: string; L: Record<string, string>; T: Record<string, { n: string; f?: string }>; V?: string[]; M: [number, string, string, string, (0 | 1)?, number?][]; X: string[] };
 
 export function load(raw: Raw): Day {
   const b = dO(raw.date).getTime() - 4 * 36e5;
@@ -135,6 +135,6 @@ export function search(f: TeamsFile, q: string): Found[] {
 export function coming(t: Pick, days: Day[], f: NextFile | null, nt: string[], now = Date.now()) {
   const own = days.flatMap(d => d.ord.filter(m => same(t, m.home, m, d.raw, nt) || same(t, m.away, m, d.raw, nt)).map(m => ({ m, d })));
   const far = (f?.M ?? []).filter(([s, a, b]) => (a === t.i || b === t.i) && s * 1e3 > now && !own.some(({ m }) => Math.abs(m.t - s * 1e3) < 36 * 36e5))
-    .map(([s, a, b, l, x]) => ({ t: s * 1e3, opp: a === t.i ? b : a, l: f!.L[l] ?? '', sure: !x }));
+    .map(([s, a, b, l, x, v]) => ({ t: s * 1e3, opp: a === t.i ? b : a, l: f!.L[l] ?? '', sure: !x, v: v === undefined ? '' : f!.V?.[v] ?? '' }));
   return { near: own.filter(({ m, d }) => ['up', 'live', 'wait'].includes(st(m, d.raw.built, now))), far };
 }
