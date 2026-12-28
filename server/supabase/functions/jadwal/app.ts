@@ -1,13 +1,13 @@
+import { apiFootball, type Source, type SourceEnv } from './source.ts';
 import { type Fixture, type Names, OVER, type Ours, pair, type Push, type State, step, type Team } from './core.ts';
 
 // deno-lint-ignore no-explicit-any
 type Sql = any;
-export type Env = { sql: Sql; fetch: typeof fetch; key: string; expo?: string; now?: () => number; log?: (...a: unknown[]) => void };
+export type Env = { sql: Sql; fetch: typeof fetch; key: string; expo?: string; source?: (e: SourceEnv) => Source; now?: () => number; log?: (...a: unknown[]) => void };
 type Day = { date: string; teams: Record<string, Team>; matches: { id: string; home: string; away: string; league: string; mins: number; status: string }[] };
 type Players = { nt: string[]; p: Names };
 
-const SITE = 'https://el3azy.com/jadwal/data/', API = 'https://v3.football.api-sports.io/fixtures?', PUSH = 'https://exp.host/--/api/v2/push/';
-const MAX = 7200; // الباقة 7500 طلب في اليوم
+const SITE = 'https://el3azy.com/jadwal/data/', PUSH = 'https://exp.host/--/api/v2/push/';
 const json = (v: unknown, status = 200, h: Record<string, string> = {}) => new Response(JSON.stringify(v), { status, headers: { 'content-type': 'application/json; charset=utf-8', ...h } });
 
 export function make(E: Env) {
@@ -25,15 +25,13 @@ export function make(E: Env) {
       const v = await r.json(); await put(f, v); return v as T;
     } catch (e) { log('site', f, String(e)); return c?.v ?? null; }
   }
-  /** المصدر يعد الطلبات على يوم UTC */
-  async function api(q: string): Promise<Fixture[]> {
+  /** عداد طلبات المصدر على يوم UTC، عشان ما نتعدى الباقة */
+  async function count() {
     const k = 'used:' + new Date(now()).toISOString().slice(0, 10);
     const [u] = await sql`insert into goals.kv (k, v) values (${k}, '1') on conflict (k) do update set v = to_jsonb((goals.kv.v #>> '{}')::int + 1) returning (v #>> '{}')::int as n`;
-    if (u.n > MAX) throw new Error('daily limit');
-    const r = await E.fetch(API + q, { headers: { 'x-apisports-key': E.key }, signal: AbortSignal.timeout(10000) }), j = await r.json();
-    if (!r.ok || (j.errors && Object.keys(j.errors).length)) throw new Error('api ' + r.status + ' ' + JSON.stringify(j.errors ?? '').slice(0, 200));
-    return j.response;
+    if (u.n > src.max) throw new Error('daily limit');
   }
+  const src: Source = (E.source ?? apiFootball)({ fetch: E.fetch, key: E.key, count });
 
   const H = { 'content-type': 'application/json', accept: 'application/json', ...(E.expo ? { authorization: 'Bearer ' + E.expo } : {}) };
   async function post(path: string, body: unknown) {
@@ -86,14 +84,14 @@ export function make(E: Env) {
       // من 3 دقايق قبل البداية (عشان نحفظ 0-0) لين تخلص، وحدها 4 ساعات
       const live = ours.filter(m => t > m.t - 3 * 6e4 && t < m.t + 4 * 36e5 && !old.get(m.id)?.done);
       if (!live.length) { await receipts(); return { live: 0 }; }
-      const fs = (await api('live=all')).filter(f => !OVER.includes(f.fixture.status.short)), by = new Map<string, Fixture>();
+      const fs = (await src.live()).filter(f => !OVER.includes(f.fixture.status.short)), by = new Map<string, Fixture>();
       const fid = new Map([...old].map(([k, s]) => [s.fid, k]));
       for (const f of fs) { const id = fid.get(f.fixture.id) ?? pair(f, live.filter(m => !old.has(m.id)), T)?.id; if (id && live.some(m => m.id === id)) by.set(id, f); }
       // نحتاج التفاصيل: خلصت وطلعت من قائمة المباشر، أو نترقب اسم الهداف والقائمة بدون أحداث
       const ask = live.map(m => old.get(m.id)).filter(s => s && (!by.has(s.m) || (s.pend.length && !by.get(s.m)!.events))).map(s => s!.fid);
-      for (let i = 0; i < ask.length; i += 20) for (const f of await api('ids=' + ask.slice(i, i + 20).join('-'))) by.set(fid.get(f.fixture.id)!, f);
+      for (const f of await src.byId(ask)) by.set(fid.get(f.fixture.id)!, f);
       const bare = live.filter(m => { const f = by.get(m.id), s = old.get(m.id); return f && s && !f.events && (f.goals.home !== s.s[0] || f.goals.away !== s.s[1]); }).map(m => by.get(m.id)!.fixture.id);
-      if (bare.length) for (const f of await api('ids=' + bare.slice(0, 20).join('-'))) { const id = [...by].find(([, x]) => x.fixture.id === f.fixture.id)?.[0]; if (id) by.set(id, f); }
+      if (bare.length) for (const f of await src.byId(bare)) { const id = [...by].find(([, x]) => x.fixture.id === f.fixture.id)?.[0]; if (id) by.set(id, f); }
       const out: { p: Push; m: Ours }[] = [];
       for (const m of live) {
         const f = by.get(m.id); if (!f) continue;
