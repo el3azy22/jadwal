@@ -63,3 +63,9 @@ test('الأسماء', () => {
   assert.equal(arabic('A. Ali', L), ''); assert.equal(arabic('Ahmed Ali', L), 'أحمد علي'); assert.equal(arabic('João Pedro', L), 'جواو بيدرو'); assert.equal(arabic('', L), '');
   assert.equal(li('العين'), 'للعين'); assert.equal(li('شباب الأهلي'), 'لشباب الأهلي');
 });
+test('الاسم بكتابة ثانية نعرفه، ولو في لاعبين يشبهونه ما نكتب شي', () => {
+  const L: [string, string][] = [['rami-rabia', 'رامي ربيعة'], ['giorgos-giakoumakis', 'جياكوماكيس'], ['hussein-nagm', 'حسين نجم'], ['hussein-naaim', 'حسين نعيم'], ['ayman-el-hassouni', 'أيمن الحسوني'], ['ayman-dairani', 'أيمن ديراني'], ['mohammed-marran', 'محمد مران'], ['mahmoud-ali', 'محمود علي'], ['salem-saad', 'سالم سعد'], ['salim-saad', 'سليم سعد']];
+  const a = (n: string) => arabic(n, L);
+  assert.deepEqual(['Ramy Rabia', 'Georgios Giakoumakis', 'Hussein Najm', 'Aymane El Hassouni', 'Mohammed Maran'].map(a), ['رامي ربيعة', 'جياكوماكيس', 'حسين نجم', 'أيمن الحسوني', 'محمد مران']);
+  assert.deepEqual(['Mohamed Ali', 'Saleem Saad', 'Hussein Nadim', 'Ahmed Rabia', 'S. Saad'].map(a), ['', '', '', '', '']);
+});

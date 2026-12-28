@@ -47,20 +47,32 @@ export function pair(f: Fixture, ours: Ours[], T: Record<string, Team>): Ours | 
   return c.length && (c.length < 2 || c[0][0] - c[1][0] > 0.2) ? c[0][1] : null;
 }
 
+/** نفس الاسم بكتابة ثانية: Ramy / Rami، Najm / Nagm، Aymane / Ayman، Mohammed / Mohamed */
+const fold = (w: string) => w.replace(/ph/g, 'f').replace(/ou|oo/g, 'u').replace(/[ye]/g, 'i').replace(/o/g, 'u').replace(/g(?!h)/g, 'j').replace(/(.)\1+/g, '$1').replace(/(?<=.{3})i$/, '');
+/** فرق حرف واحد أو أقل */
+function near(a: string, b: string) {
+  if (a === b) return true;
+  if (Math.min(a.length, b.length) < 5 || Math.abs(a.length - b.length) > 1) return false;
+  let i = 0; while (i < a.length && a[i] === b[i]) i++;
+  return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i);
+}
 /** الاسم العربي من قائمة الفريق [اسمه باللاتيني، اسمه بالعربي]. لازم يطلع لاعب واحد بس، وإلا "" وما نخمّن */
 export function arabic(name: string, list: [string, string][] = []) {
-  const p = strip(name).replace(/['’`]/g, '').split(/[\s.\-]+/).filter(Boolean);
-  if (!p.length) return '';
-  const short = p.filter(x => x.length === 1), full = p.filter(x => x.length > 1);
+  const p = strip(name).replace(/['’`]/g, '').split(/[\s.\-]+/).filter(Boolean), short = p.filter(x => x.length === 1), full = p.filter(x => x.length > 1);
   if (!full.length) return '';
-  const pick = (ok: (w: string[]) => boolean) => { const r = new Set(list.filter(([s]) => ok(s.split('-').filter(Boolean))).map(x => x[1])); return r.size === 1 ? [...r][0] : r.size ? null : ''; };
-  const inits = (w: string[]) => short.every(x => w.some(y => y[0] === x && !full.includes(y)));
-  for (const ok of [
-    (w: string[]) => !short.length && w.length === full.length && w.every(x => full.includes(x)),
-    (w: string[]) => full.every(x => w.includes(x)) && inits(w),
-    // الاسم عندهم أطول من اللي في القائمة: Kodjo Fo-Doh Laba ← kodjo-laba
-    (w: string[]) => w.length > 1 && w.every(x => full.includes(x)),
-  ]) { const r = pick(ok); if (r === null) return ''; if (r) return r; }
+  const sq = list.map(([s, a]) => [s.split('-').filter(Boolean), a] as const);
+  // أول شي نفس الحروف، وبعدها نفس الاسم بكتابة ثانية
+  for (const f of [(w: string) => w, fold]) {
+    const F = full.map(f), inits = (w: string[]) => short.every(x => w.some(y => y[0] === x && !F.includes(f(y))));
+    for (const ok of [
+      (w: string[]) => !short.length && w.length === F.length && w.every(x => F.includes(f(x))),
+      (w: string[]) => F.every(x => w.some(y => f(y) === x)) && inits(w),
+      // الاسم عندهم أطول من اللي في القائمة: Kodjo Fo-Doh Laba ← kodjo-laba
+      (w: string[]) => w.length > 1 && w.every(x => F.includes(f(x))),
+      // اسم كامل من كلمتين وأكثر، وكل كلمة فرقها حرف واحد بالكثير: Georgios / Giorgos
+      ...(f === fold && !short.length && F.length > 1 ? [(w: string[]) => w.length === F.length && w.every((x, i) => near(f(x), F[i]))] : []),
+    ]) { const r = new Set(sq.filter(([w]) => ok(w)).map(x => x[1])); if (r.size > 1) return ''; if (r.size) return [...r][0]; }
+  }
   return '';
 }
 

@@ -45,15 +45,21 @@ const STATE: Record<string, string> = {
 };
 const DETAIL: Record<string, string> = { Goal: 'Normal Goal', 'Own Goal': 'Own Goal', Penalty: 'Penalty' };
 
+/** أسماء عندهم ما تشبه أسماء جدولنا (الاسم@البلد ← اسم الفريق عندنا). من مقارنة 24 إلى 28 ديسمبر 2026 */
+const ALIAS: Record<string, string> = {
+  'UTS Rabat@Morocco': 'Union Touarga', 'Difaa El Jadida@Morocco': 'Difaa El Jadidi', 'El Mokawloon@Egypt': 'Arab Contractors',
+  'Al Jazeera@Jordan': 'Jazeera Amman', 'Al Arabi@Jordan': 'Arabi Irbid', 'Al Faisaly@Jordan': 'Faisaly Amman', "Al Buqa'a@Jordan": 'Buqaa',
+};
 /** من شكل Highlightly إلى شكلنا. null = بدأت وما عندهم نتيجة: لو حسبناها 0-0 بنرسل «إلغاء هدف» بالغلط */
 export function fromHighlightly(m: HMatch): Fixture | null {
   const short = STATE[m.state.description.toLowerCase()] ?? '', sc = /^\s*(\d+)\s*-\s*(\d+)/.exec(m.state.score?.current ?? '');
   if (!short || (!sc && short !== 'NS' && short !== 'TBD' && short !== 'PST' && short !== 'CANC')) return null;
+  const country = m.country?.name ?? '', name = (n: string) => ALIAS[`${n}@${country}`] ?? n;
   return {
     fixture: { id: m.id, date: m.date.replace(/"/g, ''), status: { short, elapsed: m.state.clock || null } },
-    league: { country: m.country?.name ?? '' },
+    league: { country },
     // أرقام الفرق بالسالب: مفاتيح فرقنا فيها أرقام مصدر ثاني، وتشابه رقمين يربط فريق غلط
-    teams: { home: { id: -m.homeTeam.id, name: m.homeTeam.name }, away: { id: -m.awayTeam.id, name: m.awayTeam.name } },
+    teams: { home: { id: -m.homeTeam.id, name: name(m.homeTeam.name) }, away: { id: -m.awayTeam.id, name: name(m.awayTeam.name) } },
     goals: { home: sc ? +sc[1] : null, away: sc ? +sc[2] : null },
     events: m.events?.filter(e => DETAIL[e.type]).map(e => {
       const [a, b] = e.time.split('+');
