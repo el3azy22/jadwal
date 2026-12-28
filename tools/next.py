@@ -3,9 +3,10 @@
 المصدر: صفحة كل فريق في YSscores (أقرب 10 مباريات من كل البطولات). الأرقام في data/ys_teams.json (معرّفنا ← رقمهم) وdata/ys_comps.json.
 - الموعد مؤكد لو 365 قال نفس الوقت. 365 يأكد بس: ما نضيف منه مباراة ولا موعد. غير المؤكد عليه 1 في آخر الصف، والتطبيق يكتب يومه بدون وقت.
 - ساعة صفحاتهم تتغير حسب مكان الجهاز، فنعرف الفرق من مباريات جدولنا. لو ما قدرنا نعرفه ما نكتب شي وتبقى النسخة القديمة.
+- الملعب من صفحة المباراة، ونحفظه في data/ys_ven.json (رقم المباراة ← الاسم، فاضي = الموقع ما ذكره). ما نخمّن ملعب من اسم الأرض. كل تشغيل يقرا الجديد لين VMAX ثانية، ويعيد مباريات الأيام القريبة.
 - فريق مب في ys_teams.json يتعلمه بروحه يوم يلعب (learn).
-الصيغة: M: [[وقت البداية بالثواني، الأرض، الضيف، البطولة، 1 لو الوقت غير مؤكد]]، X: فرق ما وصلنا جدولها (مب نفس «ما عندها مباريات معلنة»)، والفريق = معرّفه في teams.json أو مفتاح في T.
-python3 next.py   (يشغّله .github/workflows/next.yml مرتين في اليوم، قرابة 10 دقايق)"""
+الصيغة: M: [[وقت البداية بالثواني، الأرض، الضيف، البطولة، 1 لو الوقت غير مؤكد، ورقم الملعب في V لو معروف]]، V: أسماء الملاعب، X: فرق ما وصلنا جدولها (مب نفس «ما عندها مباريات معلنة»)، والفريق = معرّفه في teams.json أو مفتاح في T.
+python3 next.py   (يشغّله .github/workflows/next.yml مرتين في اليوم، بين 10 و25 دقيقة)"""
 import collections, datetime as dt, html, json, re, sys, time, urllib.error
 from concurrent.futures import ThreadPoolExecutor
 import sources as S, info
@@ -17,6 +18,8 @@ SKIP = re.compile(r"تحت \d|سيدات|للناشئين|للشباب|U\d\d")
 ROW = re.compile(r'<a\s[^>]*?/ar/match/(\d+)/[^>]*?home_name="([^"]*)"\s+away_name="([^"]*)"[^>]*?data-status="(\d+)"[^>]*?home_link="[^"]*/team/(\d+)/[^"]*"\s+away_link="[^"]*/team/(\d+)/[^>]*>(.*?)</a>', re.S)
 
 # أعلام المنتخبات اللي مب في قوائم التطبيق (تطلع خصوم)
+VMAX = 900; VEN = D / "ys_ven.json"
+VRE = re.compile(r'ملعب المباراة</div>\s*<div class="content">(.*?)</div>', re.S)
 FLAG = {"أذربيجان": "AZ", "ألبانيا": "AL", "أندورا": "AD", "أندونيسيا": "ID", "أنغولا": "AO", "أوغندا": "UG", "أيرلندا": "IE", "إثيوبيا": "ET", "إفريقيا الوسطى": "CF", "البوسنة": "BA", "الدنمارك": "DK", "الصين": "CN", "الغابون": "GA", "الكونغو": "CG", "بنما": "PA", "بنين": "BJ", "بوتسوانا": "BW", "بوروندي": "BI", "تايلاند": "TH", "جبل طارق": "GI", "جنوب السودان": "SS", "روسيا": "RU", "زامبيا": "ZM", "سان مارينو": "SM", "سلوفاكيا": "SK", "سنغافورة": "SG", "طاجيكستان": "TJ", "غامبيا": "GM", "غينيا بيساو": "GW", "فنلندا": "FI", "فيتنام": "VN", "قرغيزستان": "KG", "كوريا الشمالية": "KP", "كوسوفو": "XK", "لاتفيا": "LV", "ليسوتو": "LS", "مالطا": "MT", "مدغشقر": "MG", "موزمبيق": "MZ", "مولدوفا": "MD", "ناميبيا": "NA"}
 
 def rows(s):
@@ -81,6 +84,20 @@ def games365(days):
         except Exception as e: print("365", d, repr(e)[:90]); return []
     with ThreadPoolExecutor(4) as x: return [g for r in x.map(one, sorted(days)) for g in r]
 
+def stadiums(ms, now, sec=VMAX):
+    """اسم الملعب لكل مباراة، الأقرب أول. ms: [(رقم المباراة، وقتها بتوقيت الإمارات)]"""
+    old = B.load("ys_ven.json", {}); V = {i: old[i] for i, _ in ms if i in old}; end = time.time() + sec; bad = n = 0
+    for i, t in ms:
+        if i in V and t - now > dt.timedelta(days=3): continue
+        if time.time() > end or bad > 20: break
+        try: x = VRE.search(S.get(f"{YS}match/{i}/x", PC)); V[i] = info.clean(html.unescape(re.sub(r"<[^>]+>", "", x[1]))) if x else ""; n += 1
+        except Exception as e:
+            bad += 1
+            if getattr(e, "code", 0) == 429: time.sleep(30)   # الموقع يحد عدد الطلبات
+        time.sleep(GAP)
+    print("ملاعب: قرينا", n, "فشل", bad, "معروفة", sum(map(bool, V.values())), "من", len(ms))
+    VEN.write_text(json.dumps(dict(sorted(V.items())), ensure_ascii=False, indent=0)); return V
+
 def main():
     now = dt.datetime.now(S.DXB).replace(tzinfo=None); F = B.load("teams.json", {}); T = {t["i"]: t for t in every(F)}
     mf = D / "ys_teams.json"; ids = json.load(open(mf)); mine = ours()
@@ -104,7 +121,7 @@ def main():
     if off is None: sys.exit("ما عرفنا توقيت الصفحة: نخلي النسخة القديمة")
     z = zone(off, now); print("فرق التوقيت", off, z)
     inv = {y: i for i, y in ids.items()}; M, TT, L = [], {}, {}
-    ms = [(t.replace(tzinfo=z).astimezone(S.DXB).replace(tzinfo=None), h, a, hn, an, c, cn) for _, t, h, a, hn, an, c, cn in got.values()]
+    ms = [(t.replace(tzinfo=z).astimezone(S.DXB).replace(tzinfo=None), h, a, hn, an, c, cn, i) for i, t, h, a, hn, an, c, cn in got.values()]
     ms = sorted(m for m in ms if m[0] > now - dt.timedelta(hours=3) and not any(SKIP.search(x) for x in (m[3], m[4], m[6])))
     by = collections.defaultdict(list)
     for t, h, a in games365({m[0].date() for m in ms}): by[t].append((h, a))
@@ -115,16 +132,20 @@ def main():
     def team(y, n, nt):
         if inv.get(y) in T: return inv[y]
         TT["y" + y] = {"n": n, **({"f": FLAG[n]} if n in FLAG and nt else {})}; return "y" + y
+    ven = stadiums([(m[7], m[0]) for m in ms], now); VL = {}
     nat = lambda m: any(inv.get(x, "").startswith("nt:") for x in m[1:3])   # نادي ممكن اسمه اسم دولة
+    def tail(ok, v):
+        t = [0 if ok else 1, *([VL.setdefault(v, len(VL))] if v else [])]
+        return t if any(t) or v else []
     for m in ms:
         L[m[5]] = comps.get(m[5], m[6])
-        M.append([int(m[0].replace(tzinfo=S.DXB).timestamp()), team(m[1], m[3], nat(m)), team(m[2], m[4], nat(m)), m[5], *([] if sure(m) else [1])])
+        M.append([int(m[0].replace(tzinfo=S.DXB).timestamp()), team(m[1], m[3], nat(m)), team(m[2], m[4], nat(m)), m[5], *tail(sure(m), ven.get(m[7]))])
     has = {x for m in M for x in m[1:3]}
-    print("مؤكدة", sum(len(m) == 4 for m in M), "من", len(M)); print("بلا مباريات:", [t["n"] for i, t in T.items() if i not in has])
+    print("مؤكدة", sum(not any(m[4:5]) for m in M), "من", len(M)); print("بلا مباريات:", [t["n"] for i, t in T.items() if i not in has])
     for s in F["sections"]: print(s["t"], [(l["t"], sum(t["i"] in has for t in l["c"]), len(l["c"])) for l in s["lists"]])
     print("بالبحث", "ما وصلنا جدولها", len(X), sum(t["i"] in has for t in F["extra"]), len(F["extra"]))
     old = len(json.load(open(OUT))["M"]) if OUT.exists() else 0
     if len(M) < .4 * old: sys.exit(f"المباريات نزلت من {old} إلى {len(M)}: نخلي النسخة القديمة")
-    OUT.write_text(json.dumps({"built": now.strftime("%Y-%m-%dT%H:%M+04:00"), "L": L, "T": TT, "M": M, "X": X}, ensure_ascii=False, separators=(",", ":")))
+    OUT.write_text(json.dumps({"built": now.strftime("%Y-%m-%dT%H:%M+04:00"), "L": L, "T": TT, "V": list(VL), "M": M, "X": X}, ensure_ascii=False, separators=(",", ":")))
 
 if __name__ == "__main__": main()
