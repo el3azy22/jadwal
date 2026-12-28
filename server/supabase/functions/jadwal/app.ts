@@ -137,7 +137,7 @@ export function make(E: Env) {
       if (p === 'tick' && req.method === 'POST') {
         const s = await get('tick'), h = req.headers.get('x-tick');
         if (!s || !h || h !== s.v) return json({ error: 'no' }, 401);
-        return json(await tick());
+        return json(E.key ? await tick() : { off: 'no key' });
       }
       return json({ error: 'not found' }, 404);
     } catch (e) { log('error', p, String(e)); return json({ error: 'server' }, 500); }

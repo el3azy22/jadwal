@@ -7,7 +7,7 @@ export type Channel = [string, string | 0, number, Record<string, number>, strin
 type RawMatch = {
   id: string; home: string; away: string; league: string; mins: number; status: string; score: [number, number] | null; pens?: [number, number] | null;
   channels: string[]; com?: Record<string, string>; cm?: string[]; v?: string; mv?: number | null; power: number;
-  /** الأهداف: [الطرف، الاسم بالعربي أو فاضي، الدقيقة، n عادي أو p جزاء أو o بالخطأ] */
+  /** الأهداف: [الطرف، الاسم بالعربي أو فاضي، الدقيقة، n عادي أو p جزاء أو o عكسي] */
   gl?: [0 | 1, string, string, string][];
 };
 export type Raw = {
@@ -50,7 +50,7 @@ export function scorers(m: Match, s: State) {
   return [0, 1].map(i => {
     const out: { n: string; t: string[] }[] = [];
     g.filter(x => x[0] === i).forEach(([, a, t, k]) => {
-      const w = (a || 'هدف') + (k === 'p' ? ' (جزاء)' : k === 'o' ? ' (بالخطأ)' : ''), o = a ? out.find(y => y.n === w) : undefined;
+      const w = (a || 'هدف') + (k === 'p' ? ' (جزاء)' : k === 'o' ? ' (عكسي)' : ''), o = a ? out.find(y => y.n === w) : undefined;
       if (o) o.t.push(t); else out.push({ n: w, t: [t] });
     });
     return out;
