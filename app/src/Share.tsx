@@ -38,7 +38,7 @@ export function ShareCard({ m, d, w }: { m: Match; d: Day; w: number }) {
   // خط الأسماء كلها على أطول واحد عشان ما ينقص منها شي
   const room = 332 - CW - 10 - 21, fs = Math.min(13.5, room / (Math.max(1, ...all.map(t => t.length)) * 0.58));
   const mic = (t: string) => <View key={t} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 * k, height: 27 * k, maxWidth: (room + 21) * k }}><Icon n="mic" s={15 * k} c="#BFE3F2" /><T s={fs * k} w={600} c="#fff" fit lh={24 * k} style={{ flexShrink: 1 }}>{t}</T></View>;
-  const chip = (c: string) => <Chip key={c} x={d.raw.channels[c]} k={k} wide={CW * k} uni />;
+  const chip = (c: string) => <Chip key={c} x={d.raw.channels[c]} k={k} wide={CW * k} uni="dark" />;
   // الشعار والاسم والوقت كلهم داخل نصف قطر 90، قبل بداية علامات الساعات
   const side = (i: 0 | 1) => { const t = T_[i ? m.away : m.home]; return (
     <View key={i} style={[at(i ? 183 : 107, CY - 65, 70), { alignItems: 'center' }]}>

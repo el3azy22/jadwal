@@ -1,142 +1,144 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { requireOptionalNativeModule } from 'expo';
 import * as Sharing from 'expo-sharing';
 import React, { ComponentRef, useMemo, useRef, useState } from 'react';
-import { PixelRatio, ScrollView, useWindowDimensions, View } from 'react-native';
+import { PixelRatio, useWindowDimensions, View } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
 import { useApp } from './app-context';
 import { BAR, C } from './config';
 import { chs, Day, Match, sameCh, shown, st, word } from './model';
 import { dayText, timed } from './post';
 import { NATIVE } from './Share';
-import { ap, cnt, hm, longDay, tzName } from './time';
-import { Btn, Chip, LeagueLogo, Name, Score, Status, T, TeamCrest } from './ui';
+import { ap, hm, longDay, tzName } from './time';
+import { Btn, Chip, Icon, LeagueLogo, Name, Score, Status, T, TeamCrest } from './ui';
 
 const BG = require('../assets/watch/card.jpg');
-/** مقاسات الصورة: عرضها 432 وطولها من 4:5 لين 9:16. الرأس نص ساعة، وتحته بطاقة لكل بطولة */
-const W = 432, MAX = 768, MIN = 540, TOP = 178, END = 38, BAND = 27, GAP = 8;
-/** ارتفاع سطر المباراة وارتفاع القناة في عمود القنوات */
-const ROW = 30, ROOMY = 46, CH = 24, COL = 88;
+/** يوم عادي: عمود واحد والقنوات على الجنب. يوم زحمة: عمودين، والقنوات في سطر تحت المباراة مثل القائمة. دايماً صورة وحدة.
+ *  W العرض، TOP الرأس (نص ساعة)، Q تكبير الساعة، CY مركزها، BAND عنوان البطولة، ROW أقل وأكثر ارتفاع للسطر، CW عرض العمود */
+const ONE = { W: 432, TOP: 178, Q: 1.27, CY: -21.8, BAND: 27, GAP: 8, ROW: [30, 46], CW: 408, MIN: 540, MAX: 768, two: false, name: 12.5, time: 16, ap: 9.5, crest: 25, head: [25, 16, 21, 9] };
+const TWO = { W: 690, TOP: 228, Q: 1.93, CY: -81, BAND: 32, GAP: 10, ROW: [32, 42], CW: 328, MIN: 0, MAX: 1490, two: true, name: 14.5, time: 18, ap: 10.5, crest: 28, head: [25, 17, 22, 8] };
+type Mode = typeof ONE;
+const END = 38, CH = 24, COL = 88, STRIP = 29;
 
 type Block = { id: string; x: Match[]; /** القنوات: وحدة للبطولة كلها، أو لكل مباراة */ one: boolean; cs: string[][] };
-type Page = { b: Block[]; row: number; h: number };
-const rowH = (b: Block, i: number, row: number) => (b.one ? Math.max(row, (b.cs[0].length * CH + 8) / b.x.length) : Math.max(row, b.cs[i].length * CH + 8));
-const blockH = (b: Block, row: number) => BAND + b.x.reduce((n, _, i) => n + rowH(b, i, row), 0);
-const sum = (bs: Block[], row: number) => bs.reduce((n, b) => n + blockH(b, row) + GAP, 0);
+type Column = { b: Block[]; row: number };
+type Plan = { z: Mode; cols: Column[]; h: number };
+const strip = (c: string[]) => Math.ceil(c.length / 3) * STRIP;
+const rowH = (z: Mode, b: Block, i: number, row: number) => (z.two ? row : b.one ? Math.max(row, (b.cs[0].length * CH + 8) / b.x.length) : Math.max(row, b.cs[i].length * CH + 8));
+const blockH = (z: Mode, b: Block, row: number) => z.BAND + b.x.reduce((n, _, i) => n + rowH(z, b, i, row), 0) + (z.two ? b.cs.reduce((n, c) => n + strip(c), 0) : 0);
+const sum = (z: Mode, bs: Block[], row: number) => bs.reduce((n, b) => n + blockH(z, b, row) + z.GAP, -z.GAP);
 
-/** توزيع البطولات على الصور: الأهم أول، والبطولة ما تنقسم إلا لو أكبر من صورة، والصور متقاربة في الطول */
-export function pages(d: Day, now: number): Page[] {
-  const by = new Map<string, Match[]>(), room = MAX - TOP - END;
+/** ترتيب اليوم في صورة وحدة: البطولة الأهم أول */
+export function plan(d: Day, now: number): Plan {
+  const by = new Map<string, Match[]>(), top = (x: Match[]) => Math.max(...x.map(m => m.power));
   d.ord.forEach(m => by.set(m.league, [...(by.get(m.league) ?? []), m]));
-  const top = (x: Match[]) => Math.max(...x.map(m => m.power));
   const mk = (id: string, x: Match[]): Block => {
     // المباراة المنتهية ما نكتب قناتها
     const on = x.filter(m => st(m, d.raw.built, now) !== 'ft'), one = on.length === x.length && sameCh(x), list = (m: Match) => (on.includes(m) ? chs(m, d.raw) : []);
     return { id, x, one, cs: one ? [list(x[0])] : x.map(list) };
   };
-  const all = [...by].sort(([, a], [, z]) => top(z) - top(a) || a[0].t - z[0].t).flatMap(([id, x]) => {
-    const out: Block[] = []; let part: Match[] = [];
-    x.forEach(m => { if (part.length && blockH(mk(id, [...part, m]), ROW) + GAP > room) { out.push(mk(id, part)); part = []; } part.push(m); });
-    return [...out, mk(id, part)];
-  });
-  // كل بطولة في أول صورة فيها مكان، عشان عدد الصور يكون أقل شي
-  const fill = (cap: number) => all.reduce<Block[][]>((p, b) => { const l = p.find(x => sum([...x, b], ROW) <= cap); if (l) l.push(b); else p.push([b]); return p; }, []);
-  const n = fill(room).length; let cap = room;
-  while (cap > 60 && fill(cap - 10).length === n && all.every(b => blockH(b, ROW) + GAP <= cap - 10)) cap -= 10;
-  return fill(cap).map(b => { let row = ROOMY; while (row > ROW && sum(b, row) > room) row -= 1; return { b, row, h: Math.max(MIN, Math.min(MAX, TOP + sum(b, row) + END)) }; });
+  const L = [...by].sort(([, a], [, z]) => top(z) - top(a) || a[0].t - z[0].t), all = L.map(([id, x]) => mk(id, x)), pad = (z: Mode) => z.TOP + END + 6;
+  const grow = (z: Mode, b: Block[], room: number) => { let row = z.ROW[1]; while (row > z.ROW[0] && sum(z, b, row) > room) row -= 0.5; return row; };
+  if (sum(ONE, all, ONE.ROW[0]) <= ONE.MAX - pad(ONE)) {
+    const row = grow(ONE, all, ONE.MAX - pad(ONE));
+    return { z: ONE, cols: [{ b: all, row }], h: Math.max(ONE.MIN, sum(ONE, all, row) + pad(ONE)) };
+  }
+  // عمودين متقاربين: بطولة أطول من نص الجدول تنقسم على العمودين، والباقي الأطول أول في العمود الأقصر
+  const z = TWO, r0 = z.ROW[0], half = sum(z, all, r0) / 2;
+  const parts = L.flatMap(([id, x]) => { const n = Math.ceil(x.length / 2); return x.length > 1 && blockH(z, mk(id, x), r0) > half * 1.1 ? [mk(id, x.slice(0, n)), mk(id, x.slice(n))] : [mk(id, x)]; });
+  const c: Block[][] = [[], []], rank = new Map(parts.map((b, i) => [b, i]));
+  [...parts].sort((a, b) => blockH(z, b, r0) - blockH(z, a, r0)).forEach(b => c[sum(z, c[0], r0) <= sum(z, c[1], r0) ? 0 : 1].push(b));
+  c.forEach(x => x.sort((a, b) => rank.get(a)! - rank.get(b)!));
+  if (c[1].includes(parts[0])) c.reverse();
+  const tall = Math.max(...c.map(b => sum(z, b, grow(z, b, z.MAX - pad(z)))));
+  // العمود الأقصر أسطره أوسع شوي عشان ينتهي العمودين على نفس الخط
+  const cols = c.map(b => ({ b, row: r0 + Math.max(0, tall - sum(z, b, r0)) / Math.max(1, b.reduce((n, x) => n + x.x.length, 0)) }));
+  return { z, cols, h: tall + pad(z) };
 }
 
-function Line({ m, d, h, k }: { m: Match; d: Day; h: number; k: number }) {
+function Line({ m, d, h, k, z }: { m: Match; d: Day; h: number; k: number; z: Mode }) {
   const { now } = useApp(), s = st(m, d.raw.built, now), sh = shown(m, s), V = s === 'ft' ? m.pens ?? m.score : null;
   const side = (i: 0 | 1) => {
     const t = d.raw.teams[i ? m.away : m.home], lost = !!V && V[i] < V[1 - i];
     return (
       <View style={{ flex: 1, minWidth: 0, flexDirection: i ? 'row-reverse' : 'row', alignItems: 'center', gap: 6 * k }}>
-        <TeamCrest t={t} s={25 * k} />
-        <View style={{ flex: 1, minWidth: 0 }}><Name s={12.5 * k} w={lost ? 500 : 700} c={lost ? C.soft : C.ink} al={i ? 'end' : 'start'}>{t.ar}</Name></View>
+        <TeamCrest t={t} s={z.crest * k} />
+        <View style={{ flex: 1, minWidth: 0 }}><Name s={(t.ar.length > 18 ? Math.min(11.5, z.name) : z.name) * k} w={lost ? 500 : 700} c={lost ? C.soft : C.ink} al={i ? 'end' : 'start'}>{t.ar}</Name></View>
       </View>
     );
   };
   return (
-    <View style={{ flex: 1, height: h * k, flexDirection: 'row', alignItems: 'center', gap: 4 * k }}>
+    <View style={{ height: h * k, flexDirection: 'row', alignItems: 'center', gap: 4 * k }}>
       {side(0)}
-      <View style={{ width: 58 * k, alignItems: 'center' }}>
-        {sh ? <><Score v={m.score!} s={15 * k} />{s === 'live' ? <Status s={s} label={word(m, s)} size={7.5 * k} /> : m.pens ? <T s={7.5 * k} w={500} c={C.soft} lh={11 * k} mid>{`ترجيح ${m.pens[0]} - ${m.pens[1]}`}</T> : null}</>
-          : s === 'up' ? <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 3 * k }}><T num s={16 * k} lh={21 * k} c={C.em}>{hm(m.c)}</T><T s={9.5 * k} w={600} c={C.soft} lh={15 * k}>{ap(m.c)}</T></View>
-            : <T s={8.5 * k} w={600} c={C.soft} lh={12 * k} mid>{word(m, s)}</T>}
+      <View style={{ width: (z.two ? 60 : 58) * k, alignItems: 'center' }}>
+        {sh ? <><Score v={m.score!} s={(z.time - 1) * k} />{s === 'live' ? <Status s={s} label={word(m, s)} size={7.5 * k} /> : m.pens ? <T s={7.5 * k} w={500} c={C.soft} lh={11 * k} mid>{`ترجيح ${m.pens[0]} - ${m.pens[1]}`}</T> : null}</>
+          : s === 'up' ? <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 3 * k }}><T num s={z.time * k} lh={z.time * 1.3 * k} c={C.em}>{hm(m.c)}</T><T s={z.ap * k} w={600} c={C.soft} lh={z.ap * 1.55 * k}>{ap(m.c)}</T></View>
+            : <T s={(z.two ? 9.5 : 8.5) * k} w={600} c={C.soft} lh={(z.two ? 13 : 12) * k} mid>{word(m, s)}</T>}
       </View>
       {side(1)}
     </View>
   );
 }
-export function DayCard({ p, d, w, i, n }: { p: Page; d: Day; w: number; i: number; n: number }) {
-  const { now } = useApp(), k = w / W, q = 1.27, cy = TOP - 22 - 140 * q, col = p.b.some(b => b.cs.some(c => c.length));
-  const chips = (c: string[]) => <View style={{ gap: 3 * k, alignItems: 'center' }}>{c.map(x => (x === 'na' ? <T key={x} s={9.5 * k} w={500} c={C.soft} lh={15 * k} mid>لم تُعلن القناة</T> : <Chip key={x} x={d.raw.channels[x]} k={0.76 * k} wide={(COL - 10) * k} uni />))}</View>;
+export function DayCard({ p, d, w }: { p: Plan; d: Day; w: number }) {
+  const { now } = useApp(), { z } = p, k = w / z.W, col = !z.two && p.cols[0].b.some(b => b.cs.some(c => c.length)), ck = (z.two ? 0.88 : 0.76) * k, [ic, s1, s2, y] = z.head;
+  const one = (x: string) => (x === 'na' ? <T key={x} s={(z.two ? 11 : 9.5) * k} w={500} c={C.soft} lh={(z.two ? 17 : 15) * k} mid>لم تُعلن القناة</T> : <Chip key={x} x={d.raw.channels[x]} k={ck} wide={(z.two ? 90 : COL - 10) * k} uni="white" />);
+  const side = (c: string[]) => <View style={{ width: COL * k, alignItems: 'center', justifyContent: 'center', gap: 3 * k, backgroundColor: C.pale }}>{c.map(one)}</View>;
+  const under = (c: string[]) => (c.length ? <View style={{ height: strip(c) * k, paddingHorizontal: 9 * k, flexDirection: 'row', alignItems: 'center', gap: 8 * k, backgroundColor: C.pale, borderTopWidth: k, borderColor: C.line }}><Icon n="tv" s={14 * k} c={C.soft} /><View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 5 * k }}>{c.map(one)}</View></View> : null);
+  const block = (b: Block, row: number) => (
+    <View key={b.x[0].id} style={{ borderRadius: 12 * k, overflow: 'hidden', backgroundColor: '#fff' }}>
+      <LinearGradient colors={BAR} start={{ x: 1, y: 0 }} end={{ x: 0, y: 0 }} style={{ height: z.BAND * k, paddingHorizontal: 9 * k, flexDirection: 'row', alignItems: 'center', gap: 7 * k }}><LeagueLogo raw={d.raw} id={b.id} s={(z.two ? 0.86 : 0.74) * k} /><T s={(z.two ? 14 : 12.5) * k} w={600} c="#fff" lh={(z.two ? 22 : 20) * k} fit style={{ flexShrink: 1 }}>{d.raw.leagues[b.id].ar}</T></LinearGradient>
+      <View style={{ flexDirection: 'row' }}>
+        <View style={{ flex: 1 }}>{b.x.map((m, j) => (
+          <View key={m.id} style={{ borderTopWidth: j ? k : 0, borderColor: C.line }}>
+            <View style={{ flexDirection: 'row' }}>
+              <View style={{ flex: 1, paddingStart: 9 * k, paddingEnd: (col ? 6 : 9) * k }}><Line m={m} d={d} h={rowH(z, b, j, row) - (j ? 1 : 0)} k={k} z={z} /></View>
+              {col && !b.one && side(b.cs[j])}
+            </View>
+            {z.two && !b.one && under(b.cs[j])}
+          </View>))}
+        </View>
+        {col && b.one && side(b.cs[0])}
+      </View>
+      {z.two && b.one && under(b.cs[0])}
+    </View>
+  );
   return (
     <View style={{ width: w, height: p.h * k, overflow: 'hidden', backgroundColor: '#0D3E56' }}>
-      <Image source={BG} contentFit="fill" style={{ position: 'absolute', width: 360 * q * k, height: 640 * q * k, left: ((W - 360 * q) / 2) * k, top: (cy - 248 * q) * k }} />
-      <View style={{ height: TOP * k, paddingTop: 9 * k, alignItems: 'center' }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 * k }}><Image source={require('../assets/icon.png')} style={{ width: 25 * k, height: 25 * k, borderRadius: 7 * k }} /><T s={16 * k} w={600} c="#fff" lh={26 * k}>جدول المباريات</T></View>
-        <T s={21 * k} w={700} c="#fff" lh={31 * k} mid>{longDay(d.raw.date)}</T>
+      <Image source={BG} contentFit="fill" style={{ position: 'absolute', width: 360 * z.Q * k, height: 640 * z.Q * k, left: ((z.W - 360 * z.Q) / 2) * k, top: (z.CY - 248 * z.Q) * k }} />
+      <View style={{ height: z.TOP * k, paddingTop: y * k, alignItems: 'center' }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 * k }}><Image source={require('../assets/icon.png')} style={{ width: ic * k, height: ic * k, borderRadius: 7 * k }} /><T s={s1 * k} w={600} c="#fff" lh={26 * k}>جدول المباريات</T></View>
+        <T s={s2 * k} w={700} c="#fff" lh={31 * k} mid>{longDay(d.raw.date)}</T>
       </View>
-      <View style={{ height: (p.h - TOP - END) * k, paddingHorizontal: 12 * k, gap: GAP * k, justifyContent: 'center' }}>
-        {p.b.map(b => (
-          <View key={b.id + b.x[0].id} style={{ borderRadius: 12 * k, overflow: 'hidden', backgroundColor: '#fff' }}>
-            <LinearGradient colors={BAR} start={{ x: 1, y: 0 }} end={{ x: 0, y: 0 }} style={{ height: BAND * k, paddingHorizontal: 9 * k, flexDirection: 'row', alignItems: 'center', gap: 7 * k }}><LeagueLogo raw={d.raw} id={b.id} s={0.74 * k} /><T s={12.5 * k} w={600} c="#fff" lh={20 * k} fit style={{ flexShrink: 1 }}>{d.raw.leagues[b.id].ar}</T></LinearGradient>
-            <View style={{ flexDirection: 'row' }}>
-              <View style={{ flex: 1 }}>{b.x.map((m, j) => (
-                <View key={m.id} style={{ flexDirection: 'row', paddingStart: 9 * k, paddingEnd: (col ? 6 : 9) * k, borderTopWidth: j ? k : 0, borderColor: C.line }}>
-                  <Line m={m} d={d} h={rowH(b, j, p.row)} k={k} />
-                  {col && !b.one && <View style={{ width: COL * k, marginEnd: -6 * k, marginStart: 6 * k, alignItems: 'center', justifyContent: 'center', backgroundColor: C.mist }}>{chips(b.cs[j])}</View>}
-                </View>))}
-              </View>
-              {col && b.one && <View style={{ width: COL * k, alignItems: 'center', justifyContent: 'center', backgroundColor: C.mist }}>{chips(b.cs[0])}</View>}
-            </View>
-          </View>
-        ))}
+      <View style={{ height: (p.h - z.TOP - END) * k, paddingHorizontal: 12 * k, flexDirection: 'row', justifyContent: 'space-between', alignItems: z.two ? 'flex-start' : 'center' }}>
+        {p.cols.map((c, i) => <View key={i} style={{ width: z.CW * k, gap: z.GAP * k }}>{c.b.map(b => block(b, c.row))}</View>)}
       </View>
-      <View style={{ height: END * k, paddingHorizontal: 16 * k, flexDirection: 'row', alignItems: 'center', justifyContent: n > 1 || timed(d, now) ? 'space-between' : 'center' }}>
-        {timed(d, now) && <T s={10.5 * k} w={500} c={C.sky} lh={17 * k}>{`المواعيد ${tzName()}`}</T>}
-        {n > 1 && <T s={10.5 * k} w={600} c="#fff" lh={17 * k}>{`${i + 1} من ${n}`}</T>}
-        <T s={10.5 * k} w={500} c={C.sky} lh={17 * k} style={{ writingDirection: 'ltr' }}>el3azy.com/jadwal</T>
+      <View style={{ height: END * k, paddingHorizontal: 16 * k, flexDirection: 'row', alignItems: 'center', justifyContent: timed(d, now) ? 'space-between' : 'center' }}>
+        {timed(d, now) && <T s={(z.two ? 13 : 10.5) * k} w={500} c={C.sky} lh={(z.two ? 20 : 17) * k}>{`المواعيد ${tzName()}`}</T>}
+        <T s={(z.two ? 13 : 10.5) * k} w={500} c={C.sky} lh={(z.two ? 20 : 17) * k} style={{ writingDirection: 'ltr' }}>el3azy.com/jadwal</T>
       </View>
     </View>
   );
 }
 
-/** modules/day-share: كل الصور مرة وحدة. والصورة الوحدة من match-share */
-const MANY = requireOptionalNativeModule<{ share(urls: string[], text: string, title: string): Promise<void> }>('DayShare');
 /** نفس طريقة ShareView: البطاقة تنرسم كبيرة والمعاينة نسخة مصغرة منها، والصورة تطلع بعرض 2160 */
 const BIG = 720;
 export function DayShareView({ d, title }: { d: Day; title: string }) {
-  const { width, height } = useWindowDimensions(), { now } = useApp(), P = useMemo(() => pages(d, now), [d, now]), refs = useRef<(ComponentRef<typeof View> | null)[]>([]), [err, setErr] = useState(''), busy = useRef(false);
-  const n = P.length, tall = Math.max(...P.map(p => p.h)), w = Math.min(n > 1 ? 270 : 340, width - (n > 1 ? 110 : 40), ((height - 270) * W) / tall);
+  const { width, height } = useWindowDimensions(), { now } = useApp(), p = useMemo(() => plan(d, now), [d, now]), ref = useRef<ComponentRef<typeof View>>(null), [err, setErr] = useState('');
+  const W = p.z.W, w = Math.min(350, width - 40, ((height - 250) * W) / p.h), h = (w * p.h) / W, bh = (BIG * p.h) / W;
   const go = async () => {
-    if (busy.current) return;
-    busy.current = true; setErr('');
     try {
-      const r = PixelRatio.get(), out: string[] = [], text = dayText(d, now);
-      for (let i = 0; i < n; i++) { const u = await captureRef(refs.current[i]!, { format: 'png', quality: 1, width: 2160 / r, height: (5 * P[i].h) / r }); out.push(u.startsWith('file:') ? u : 'file://' + u); }
-      if (n > 1 && MANY) await MANY.share(out, text, title);
-      else if (NATIVE) await NATIVE.share(out[0], text, title);
-      else await Sharing.shareAsync(out[0], { mimeType: 'image/png', UTI: 'public.png', dialogTitle: title });
-    } catch { setErr('تعذّرت المشاركة. أعد المحاولة.'); } finally { busy.current = false; }
+      const r = PixelRatio.get(), uri = await captureRef(ref, { format: 'png', quality: 1, width: 2160 / r, height: (2160 * p.h) / W / r });
+      if (NATIVE) return void (await NATIVE.share(uri.startsWith('file:') ? uri : 'file://' + uri, dayText(d, now), title));
+      await Sharing.shareAsync(uri, { mimeType: 'image/png', UTI: 'public.png', dialogTitle: title });
+    } catch { setErr('تعذّرت المشاركة. أعد المحاولة.'); }
   };
-  const cards = P.map((p, i) => {
-    const h = (w * p.h) / W, bh = (BIG * p.h) / W;
-    return (
-      <View key={i} style={{ borderRadius: 18, overflow: 'hidden', boxShadow: '0 10px 22px #0b34483d' }}>
-        <View style={{ width: w, height: h }}><View style={{ position: 'absolute', left: (w - BIG) / 2, top: (h - bh) / 2, transform: [{ scale: w / BIG }] }}><View ref={v => { refs.current[i] = v; }} collapsable={false}><DayCard p={p} d={d} w={BIG} i={i} n={n} /></View></View></View>
-      </View>
-    );
-  });
   return (
     <View style={{ alignItems: 'center' }}>
-      <T s={18} w={700} style={{ marginBottom: n > 1 ? 2 : 14 }}>{title}</T>
-      {n > 1 && <T s={13} c={C.soft} mid style={{ marginBottom: 12 }}>{`${cnt(d.M.length)} في ${n === 2 ? 'صورتين' : `${n} صور`}، تُرسل معاً`}</T>}
-      {n > 1 ? <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ alignSelf: 'stretch', marginHorizontal: -18 }} contentContainerStyle={{ gap: 12, paddingHorizontal: 18, paddingBottom: 24, alignItems: 'center' }}>{cards}</ScrollView> : cards}
-      <Btn label="مشاركة" icon="share" onPress={go} style={{ alignSelf: 'stretch', marginTop: n > 1 ? 0 : 16 }} />
+      <T s={18} w={700} style={{ marginBottom: 14 }}>{title}</T>
+      <View style={{ borderRadius: 18, overflow: 'hidden', boxShadow: '0 14px 30px #0b34483d' }}>
+        <View style={{ width: w, height: h }}><View style={{ position: 'absolute', left: (w - BIG) / 2, top: (h - bh) / 2, transform: [{ scale: w / BIG }] }}><View ref={ref} collapsable={false}><DayCard p={p} d={d} w={BIG} /></View></View></View>
+      </View>
+      <Btn label="مشاركة" icon="share" onPress={go} style={{ alignSelf: 'stretch', marginTop: 16 }} />
       {!!err && <T s={13} mid style={{ marginTop: 8 }}>{err}</T>}
     </View>
   );
