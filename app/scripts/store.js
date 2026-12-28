@@ -70,6 +70,16 @@ module.exports = async ({ token, identifier, mode }) => {
     console.log("SUBMITTED", (await patch("reviewSubmissions", open.id, { submitted: true })).attributes.state);
     return show("After");
   }
+  if (mode === "withdraw") {
+    // Only while it still waits in the queue: once Apple has started the review, the owner decides
+    const state = version.attributes.appVersionState || version.attributes.appStoreState;
+    if (state !== "WAITING_FOR_REVIEW") throw new Error(`NO_WITHDRAW the version is ${state}`);
+    const sent = await get(`reviewSubmissions?filter[app]=${app.id}&filter[platform]=IOS&filter[state]=WAITING_FOR_REVIEW`);
+    if (sent?.length !== 1) throw new Error(`NO_WITHDRAW ${sent?.length ?? 0} submissions are waiting`);
+    console.log("SUBMITTED", (await patch("reviewSubmissions", sent[0].id, { canceled: true })).attributes.state);
+    await new Promise((r) => setTimeout(r, 15000));
+    return show("After");
+  }
   if (mode !== "push") return show("Now");
 
   const dir = path.join(__dirname, "../store"), L = JSON.parse(fs.readFileSync(path.join(dir, "listing.json"), "utf8"));
