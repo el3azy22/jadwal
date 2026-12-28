@@ -96,7 +96,7 @@ const Mini = ({ c }: { c: Clock }) => (
   </Svg>
 );
 /** بطاقة «فريقي»: كل المهم عن مباراة فريقك بلون الفريقين */
-function TeamCard({ m, d }: { m: Match; d: Day }) {
+export function TeamCard({ m, d }: { m: Match; d: Day }) {
   const { sheet, now } = useApp(), s = st(m, d.raw.built, now), sh = shown(m, s), A = d.raw.teams[m.home], B = d.raw.teams[m.away], mv = moved(m, s, true);
   const col = (t: typeof A) => <View style={{ flex: 1, alignItems: 'center', gap: 7, minWidth: 0 }}><TeamCrest t={t} s={52} /><Name s={14} w={700}>{t.ar}</Name></View>;
   return (

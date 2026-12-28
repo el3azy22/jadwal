@@ -40,6 +40,8 @@ for d in (day, day + dt.timedelta(1)):
     if f.exists(): al += json.load(open(f))["alerts"]
 if (R / "data/status_ahead.json").exists(): al += json.load(open(R / "data/status_ahead.json"))["alerts"]
 if cur and st.get("ahead", "") < str(day - dt.timedelta(1)): al.append("مقارنة الأيام الياية بالمصدر الثاني ما اشتغلت")
+nx = OUT / "data/next.json"   # تكتبه next.yml مرتين في اليوم
+if nx.exists() and now - dt.datetime.fromisoformat(json.load(open(nx))["built"]) > dt.timedelta(hours=40): al.append("مباريات الفرق القادمة ما تحدثت من يومين")
 built = json.load(open(OUT / "data/today.json")) if (OUT / "data/today.json").exists() else {}
 if st.get("full") != last: al.append("آخر بناء كامل فشل")
 al = list(dict.fromkeys(al))   # نفس التنبيه من اليوم وباكر مرة وحدة

@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { BASE } from './config';
-import { Pick, Raw, TeamsFile } from './model';
+import { NextFile, Pick, Raw, TeamsFile } from './model';
 import { setZone } from './time';
 
 export type Settings = {
@@ -48,6 +48,9 @@ export async function dropOldDays(keep: string[]) {
 }
 export async function fetchTeams(): Promise<TeamsFile | null> {
   try { const f = await fetchJson<TeamsFile>('teams.json'); put('teams', f); return f; } catch { return get<TeamsFile>('teams'); }
+}
+export async function fetchNext(): Promise<NextFile | null> {
+  try { const f = await fetchJson<NextFile>('next.json'); put('next', f); return f; } catch { return get<NextFile>('next'); }
 }
 export const cachedTeams = () => get<TeamsFile>('teams');
 /** لو تحدّثت مفاتيح فريق في القائمة، يتحدث عند اللي يتابعه */
