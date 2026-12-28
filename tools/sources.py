@@ -4,7 +4,7 @@
  "home"/"away": {"key"(es:ID أو yk:الاسم أو apif:ID), "en","ar","logo"(رابط)}, "channels"(قناة من المصدر أو None)}
 المصادر: ESPN (JSON عام، أوروبا + السعودية + الكؤوس)، يلا كورة (عربي: الإمارات + مصر + السعودية + القنوات)،
 API-Football (اختياري، فقط لو الحساب فعّال)."""
-import json, re, gzip, urllib.request, urllib.parse, datetime as dt, pathlib, hashlib
+import json, re, gzip, html, urllib.request, urllib.parse, datetime as dt, pathlib, hashlib
 from zoneinfo import ZoneInfo
 
 ROOT = pathlib.Path(__file__).resolve().parent
@@ -191,6 +191,22 @@ def fetch_crest(url, out):
 PRG = ZoneInfo("Europe/Prague")   # أوقات الصفحة بتوقيت أوروبا الوسطى، ويومها يبدأ 03:00 بتوقيت الإمارات (نفس نافذة السهرة)
 FS_EXCLUDE = re.compile(r"\bW\b|Women|\bU\d\d\b|U-\d\d|Reserve|Primavera|Youth|Junior|Development|Premier League 2|Next Gen|Fall Season|Amateur", re.I)
 
+# أسماء بطولات في Flashscore تختلف عن مفاتيحنا في fs_comps.json (صفحات مؤرشفة من ديسمبر 2025 ويونيو وأكتوبر وديسمبر 2026)
+FS_SAME = {"ASIA: AFC Champions League": "ASIA: AFC Champions League Elite", "ASIA: AFC Champions League 2": "ASIA: AFC Champions League Two",
+           "WORLD: FIFA Arab Cup": "WORLD: Arab Cup", "WORLD: FIFA Club World Cup": "WORLD: Club World Cup"}
+FS_INTL = ("ASIA", "AFRICA", "WORLD", "EUROPE", "SOUTH AMERICA", "NORTH & CENTRAL AMERICA")
+def fs_comp(head, comps):
+    """عنوان البطولة في الصفحة ← مفتاحها عندنا. البطولات الدولية يضيف لها الموقع المرحلة («- League phase»، «- League A»، «- Play Offs»)،
+    فنشيلها من الآخر لين نلقى بطولتنا. التصفيات بطولة مستقلة: ما تنحسب من البطولة نفسها، إلا تمهيدي دوري أبطال آسيا"""
+    name = html.unescape(head).strip(); pre = name.split(":")[0]
+    if name in comps or pre not in FS_INTL: return name
+    p = name.replace(": World Championship", ": World Cup").split(" - ")
+    while p:
+        k = " - ".join(p); k = FS_SAME.get(k, k)
+        if k in comps and ("Qualification" not in name or "Qualification" in k or k.startswith("ASIA: AFC Champions League")): return k
+        p.pop()
+    return name
+
 def fs_day(day, comps, today=None, open_prefixes=()):
     """day: 'YYYY-MM-DD' (يوم بتوقيت أوروبا الوسطى = نافذة السهرة بتوقيت الإمارات). comps: data/fs_comps.json
     open_prefixes: دول (مثل "IRAQ") تنقبل كل بطولاتها حتى لو الاسم مب في comps — البطولات العربية ما تضيع لو Flashscore غيّر الاسم"""
@@ -205,8 +221,8 @@ def fs_day(day, comps, today=None, open_prefixes=()):
     global KICK
     KICK = json.load(open(kf)) if kf.exists() else {}
     for h, seg in zip(re.findall(r"<h4>([^<]+)", s), re.split(r"<h4>[^<]+", s)[1:]):
-        comp = h.strip()
-        if (comp not in comps and comp.split(":")[0] not in open_prefixes) or FS_EXCLUDE.search(comp): continue
+        comp = fs_comp(h, comps)
+        if (comp not in comps and comp.split(":")[0] not in open_prefixes) or FS_EXCLUDE.search(html.unescape(h)): continue
         for it in re.finditer(r'<span(?: class="(\w+)")?>([^<]*)</span>([^<]+?) <a href="/match/(\w+)/[^"]*" class="(\w+)">([^<]*)</a>', seg):
             cls, tm, names, mid, st_cls, sc = it.groups()
             if " - " not in names: continue
@@ -232,6 +248,31 @@ def fs_day(day, comps, today=None, open_prefixes=()):
         print("Flashscore: الصفحة ليوم ثاني، ما نستخدمها", day); (SRC / f"fs_{day}.html").unlink(missing_ok=True); return []
     return out
 KICK = {}
+
+# ---------- مباريات مؤكدة مثبّتة (data/pinned.json) ----------
+YS_ST = {"0": "NS", "3": "LIVE", "4": "FT", "14": "PST"}
+def pinned_day(day, lists=()):
+    """مباراة أكدناها من مصدرين ويمكن مصدرنا الأساسي ما يكتبها. ما تنضاف لو أي مصدر (lists) عنده الفريقين في نفس البطولة، بأي وقت.
+    صفحة البطولة في YSscores تعطي النتيجة والحالة، ولو قالت إنها في يوم ثاني ما نعرضها. لو الصفحة ما ردت نعتمد الموعد المثبّت"""
+    f = DATA / "pinned.json"; out = []
+    for p in json.load(open(f)) if f.exists() else []:
+        if p["date"] != day: continue
+        if any(m.get("fs_comp") == p["league"] and {m["home"]["en"], m["away"]["en"]} == {p["home"], p["away"]} for l in lists for m in l): continue
+        st, sc = "NS", None
+        try:
+            s = get("https://www.ysscores.com/ar/" + p["ys"], cache=SRC / ("ys_l" + re.sub(r"\D", "", p["ys"]) + ".html"), ttl=3000)
+            i = s.find(f'/ar/match/{p["match"]}/')
+            if i >= 0:
+                d = re.findall(r'class="date">[^<]*?(\d{4}-\d\d-\d\d|\d\d-\d\d-\d{4})', s[:i]); d = d[-1] if d else day
+                if (d if d[4] == "-" else "-".join(reversed(d.split("-")))) != day: print("مثبّتة انتقلت ليوم ثاني:", p["home"], p["away"], d); continue
+                b = s[i:].split('class="mb-row-shell"')[0]; x = re.search(r'data-status="(\d+)"', b); st = YS_ST.get(x[1], "NS") if x else "NS"
+                r = re.findall(r'(?:first|second)-team-result[^">]*">\s*(\d+)\s*<', b)
+                if st in ("LIVE", "FT") and len(r) == 2: sc = [int(r[0]), int(r[1])]
+        except Exception as e: print("مثبّتة: YSscores ما رد", repr(e)[:90])
+        t = lambda n: {"key": "fs:" + n, "akey": f"fs:{p['league']}|{n}", "en": n, "ar": None, "logo": None}
+        out.append({"src": "pin", "sid": p["match"], "league": "fs:" + p["league"], "fs_comp": p["league"], "dt": dt.datetime.fromisoformat(f"{day}T{p['time']}:00+04:00").astimezone(DXB),
+                    "round": "", "status": st, "score": sc, "channels": None, "home": t(p["home"]), "away": t(p["away"])})
+    return out
 
 import time
 WIKI_BUDGET = [40]

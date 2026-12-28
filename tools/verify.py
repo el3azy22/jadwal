@@ -13,7 +13,7 @@ FM = {"39": 47, "140": 87, "135": 55, "78": 54, "61": 53, "2": 42, "3": 73, "307
       "EUROPE: Conference League": 10216, "FRANCE: Coupe de France": 134, "ENGLAND: FA Cup": 132, "GERMANY: DFB Pokal": 209, "ASIA: AFC Champions League Elite": 525, "AFRICA: CAF Champions League": 526,
       "KUWAIT: Premier League": 529, "MOROCCO: Botola Pro": 530, "ALGERIA: Ligue 1": 516, "TUNISIA: Ligue Professionnelle 1": 544, "QATAR: QSL": 535, "QATAR: Stars League": 535, "SPAIN: Super Cup": 139}
 OFF = {"ufa", "uefa", "pl", "l1"}
-NAME = {"ufa": "اتحاد الإمارات", "uefa": "اليويفا", "pl": "الدوري الإنجليزي", "l1": "الدوري الفرنسي", "fm": "FotMob", "365": "365", "es": "ESPN", "fs": "Flashscore", "yk": "يلا كورة"}
+NAME = {"ufa": "اتحاد الإمارات", "uefa": "اليويفا", "pl": "الدوري الإنجليزي", "l1": "الدوري الفرنسي", "fm": "FotMob", "365": "365", "es": "ESPN", "fs": "Flashscore", "yk": "يلا كورة", "pin": "مثبّتة"}
 
 def en_sim(keys, name):
     from build import norm_en

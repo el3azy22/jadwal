@@ -1,0 +1,5 @@
+{
+"_note": "بطولات دولية في Flashscore شفناها وقررنا ما نعرضها (بداية العنوان). أي بطولة دولية ثانية ما تطابق fs_comps.json يطلع عنها تنبيه من audit.py",
+"skip": ["ASIA: ASEAN", "ASIA: FIFA ASEAN Cup", "EUROPE: Premier League", "EUROPE: Champions League - Qualification", "EUROPE: Europa League - Qualification", "EUROPE: Conference League - Qualification",
+"NORTH & CENTRAL AMERICA: CONCACAF Central American Cup", "NORTH & CENTRAL AMERICA: CONCACAF Caribbean Cup", "NORTH & CENTRAL AMERICA: CONCACAF Nations League", "WORLD: Club Friendly", "WORLD: Kings League"]
+}

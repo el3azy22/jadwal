@@ -34,6 +34,12 @@ def country(lid):
     comp = lid[3:] if lid.startswith("fs:") else next((k for k, c in COMPS.items() if not k.startswith("_") and c[4] == lid), "")
     cc = comp.split(":")[0]
     return "" if cc in INTL else cc.lower()
+SFX = {"Uae": "united arab emirates", "Sau": "saudi arabia", "Qat": "qatar", "Kuw": "kuwait", "Bhr": "bahrain", "Oma": "oman", "Yem": "yemen", "Irq": "iraq", "Jor": "jordan", "Syr": "syria", "Lbn": "lebanon", "Lib": "lebanon", "Ple": "palestine",
+       "Egy": "egypt", "Mar": "morocco", "Alg": "algeria", "Tun": "tunisia", "Lby": "libya", "Sud": "sudan"}
+def club_of(en, league):
+    """«Al Nasr (Uae)» في بطولات آسيا والخليج والعرب والعالم ← (Al Nasr، united arab emirates): نفس النادي اللي في دوريه، باسمه وشعاره ومفتاحه في «فرقي»"""
+    x = re.match(r"(.+) \((\w{3})\)$", en or "")
+    return (x[1], SFX.get(x[2], "")) if x and re.match(r"(fs:(ASIA|WORLD):|1168$)", league) else (en, "")   # غير العربي: نشيل اللاحقة من الاسم بس
 def team_keys(cid, ar, en, cc, plain):
     """مفاتيح مطابقة «فرقي»: المعرّف + الاسم@البلد، والاسم المجرّد فقط إذا ما يلتبس"""
     names = {norm_ar(ar) if ar else "", norm_en(en) if en else ""} - {""}
@@ -53,18 +59,24 @@ class Teams:
         # نادي من Flashscore اسمه العربي يطابق نادي إماراتي: نربطه بالإماراتي فقط لو البطولة مب دوري دولة عربية ثانية
         # (الجزيرة الكويتي كان ياخذ شعار الجزيرة الإماراتي، 17 ديسمبر)
         cc = (t.get("akey") or "")[3:].split("|")[0].split(":")[0]
+        en, tc = club_of(t.get("en"), "fs:" + cc + ":")
+        if tc == "united arab emirates" and s.ar_nm.get(en) in s.yk_ar: return "uae_" + s.yk[s.yk_ar[s.ar_nm[en]]][1][4:-4]
+        if tc:   # نفس معرّف النادي في دوري بلده، عشان لونه المعتمد وشعاره
+            own = {v for x, v in s.alias.items() if x.startswith("fs:" + tc.upper() + ":") and x.endswith("|" + en)}
+            if len(own) == 1: return own.pop()
         if k.startswith("fs:") and s.ar_nm.get(k[3:]) in s.yk_ar and cc not in ARAB_PREFIXES - {"UNITED ARAB EMIRATES"}: return "uae_" + s.yk[s.yk_ar[s.ar_nm[k[3:]]]][1][4:-4]
         return k
     def register(s, cid, t, league=""):
-        lg_of[cid] = league; cc = country(league)
+        lg_of[cid] = league; base, tc = club_of(t.get("en"), league); cc = country(league) or tc
         if cid in s.out:
             o = s.out[cid]; o["k"] = sorted(set(o["k"]) | set(team_keys(cid, o["ar"], t.get("en"), cc, not cc)))
             if not s.out[cid]["ar"] and t.get("ar"): s.out[cid]["ar"] = t["ar"]
             return
-        ar = s.ar_id.get(cid) or (s.ar_nm.get(t["en"]) if t.get("en") else None)
+        ar = s.ar_id.get(cid) or s.ar_nm.get(base) or s.ar_nm.get(t.get("en"))
+        if ar and tc: ar = s.cfg["names"].get("fs:" + base) or s.cfg["names"].get(ar) or ar
         if not ar and t["key"].startswith("yk:"): ar = s.yk.get(t["key"][3:], [None])[0] or t["ar"]
         if not ar and t.get("ar"): ar = t["ar"]
-        if not ar: ar = t.get("en") or cid; s.missing[cid] = t.get("en") or t.get("ar")
+        if not ar: ar = base or cid; s.missing[cid] = base or t.get("ar")
         logo = ""
         fixed = LOGO_FIX.get(norm_ar(ar) + "@" + cc) or LOGO_FIX.get(cid, "")   # شعار مصحّح يدوياً (data/logo_fix.json) له الأولوية المطلقة، و«الاسم@البلد» قبل المعرّف: «Al Arabi» معرّف واحد لنادي الكويت ونادي قطر
         if S.has_crest(fixed or "-"): logo = fixed
@@ -89,7 +101,7 @@ class Teams:
         if logo and cid not in s.cfg["colors"] and not (color and in_crest(color, logo)): color = crest_color(logo) or color   # لون الفريق لازم يكون من ألوان شعاره
         en = t.get("en") or next((k for k, v in s.ar_nm.items() if v == ar), "")
         s.out[cid] = {"ar": ar, "logo": logo, "color": color,
-                      "k": team_keys(cid, ar, en, cc, not cc)}
+                      "k": team_keys(cid, ar, base if tc else en, cc, not cc)}
 
 LOGO_FIX = load("logo_fix.json", {})
 LOGO_MEM = load("logo_mem.json", {})   # آخر شعار معروف لكل فريق (الاسم@البلد) — يغطي غياب أي مصدر
@@ -153,7 +165,7 @@ def merge(lists, teams):
             h, a = teams.canon(m["home"]), teams.canon(m["away"])
             best = None
             for r in rows:
-                if r["league"] != m["league"]: continue
+                if r["league"] != m["league"] or r["sids"].get(m["src"], m["sid"]) != m["sid"]: continue   # نفس المصدر ما يكتب المباراة مرتين: الوداد–حسنية أكادير انحسبت وداد تمارة–طنجة وضاعت (27 ديسمبر)
                 if not m.get("notime") and abs((r["dt"] - m["dt"]).total_seconds()) > 7200: continue
                 sh, sa = sim_pair(m["home"], r["mh"], teams), sim_pair(m["away"], r["ma"], teams)
                 if h == r["h"] and not h.startswith(SRC_PFX): sh = 1.0
@@ -225,6 +237,7 @@ def collect(day, L, key):
             NEW_COMPS.add(m["fs_comp"])
             L["fs:" + m["fs_comp"]] = {"ar": c[0], "logo": "", "group": "arab", "cup": c[2], "weight": c[3], "channels": ["na"], "post": 1}
         if c[5] or c[1] == "arab": fs.append(m)
+    fs += S.pinned_day(day, [fs])
     for m in fs:
         c = COMPS[m["fs_comp"]]
         m["league"] = c[4] if c[4] and c[4] in L else "fs:" + m["fs_comp"]
@@ -318,6 +331,10 @@ def main():
         import verify
         alerts = verify.run(out, prev)
     except Exception as e: print("verify: تعذّر", repr(e)); alerts = ["تأكيد المواعيد تعطّل"]
+    try:
+        import audit
+        alerts += audit.run(out)   # مباراة ناقصة عندنا، أو بطولة ما طابقت اسمها
+    except Exception as e: print("audit: تعذّر", repr(e)); alerts.append("مقارنة الجدول بالمصدر الثاني تعطّلت")
     alerts += [f"بطولة عربية جديدة تظهر باسم إنجليزي، أضف اسمها العربي في fs_comps.json: {c}" for c in sorted(NEW_COMPS) if any(m["league"] == "fs:" + c for m in out["matches"])]
     for m in out["matches"]: m.pop("_ts", None)
     out["matches"].sort(key=lambda m: (-m["power"], m["mins"]))
