@@ -106,12 +106,14 @@ export function step(o: State | null, f: Fixture, x: Info, now: number): { st: S
   const at = (i: Side, n: number) => (ok ? g.filter(y => y.i === i)[n - 1] : undefined);
   const e = f.fixture.status.elapsed, clock = e ? e + (f.fixture.status.extra ? '+' + f.fixture.status.extra : '') : '';
   // الاسم وصل بعد الإشعار: نحدّث نفس الإشعار بدون صوت
-  st.pend = st.pend.filter(p => { const y = at(p.i, p.n); if (!y?.a) return true; const q: [number, number] = [...s]; push.push(msg(x, p.i, q, y, y.t, p.cid, false)); return false; });
+  st.pend = st.pend.filter(p => { const y = at(p.i, p.n); if (!y?.p) return true; if (!y.a) return false; const q: [number, number] = [...s]; push.push(msg(x, p.i, q, y, y.t, p.cid, false)); return false; });
   for (const i of [0, 1] as Side[]) if (s[i] > o.s[i]) {
     const y = at(i, s[i]), cid = `g${st.fid}-${i}-${s[i]}-${st.rev}`;
     push.push(msg(x, i, s, y, y?.t ?? clock, cid, true));
-    if (!y?.a) st.pend.push({ i, n: s[i], cid, at: now });
+    if (!y?.p) st.pend.push({ i, n: s[i], cid, at: now });
   }
-  st.s = s; if (ok) st.g = g; else st.g = [];
+  // قائمة بدون أحداث والنتيجة نفسها: الهدافين اللي عندنا يتمون
+  if (ok) st.g = g; else if (f.events || s[0] !== o.s[0] || s[1] !== o.s[1]) st.g = [];
+  st.s = s;
   return { st, push };
 }

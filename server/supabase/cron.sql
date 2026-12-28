@@ -1,4 +1,4 @@
--- يتشغل مرة وحدة عقب النشر، وبدّل REF برقم المشروع. كل 15 ثانية نفس سرعة تحديث المصدر
+-- يتشغل مرة وحدة عقب النشر، وبدّل REF برقم المشروع. كل 15 ثانية، والمصدر اللي يتحدث أبطأ نسأله على مهله (every في source.ts)
 create extension if not exists pg_cron;
 create extension if not exists pg_net;
 select cron.schedule('goals-tick', '15 seconds', $$
@@ -10,5 +10,5 @@ select cron.schedule('goals-clean', '10 0 * * *', $$
   delete from goals.live where day < current_date - 3;
   delete from goals.tickets where at < now() - interval '1 day';
   delete from goals.devices where seen < now() - interval '90 days';
-  delete from goals.kv where k like 'used:%' and at < now() - interval '3 days';
+  delete from goals.kv where (k like 'used:%' or k like 'hl:%') and at < now() - interval '3 days';
 $$);

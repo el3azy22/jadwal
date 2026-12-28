@@ -31,7 +31,7 @@ export function make(E: Env) {
     const [u] = await sql`insert into goals.kv (k, v) values (${k}, '1') on conflict (k) do update set v = to_jsonb((goals.kv.v #>> '{}')::int + 1) returning (v #>> '{}')::int as n`;
     if (u.n > src.max) throw new Error('daily limit');
   }
-  const src: Source = (E.source ?? apiFootball)({ fetch: E.fetch, key: E.key, count });
+  const src: Source = (E.source ?? apiFootball)({ fetch: E.fetch, key: E.key, count, now, get: async k => (await get(k))?.v, put });
 
   const H = { 'content-type': 'application/json', accept: 'application/json', ...(E.expo ? { authorization: 'Bearer ' + E.expo } : {}) };
   async function post(path: string, body: unknown) {
@@ -75,6 +75,7 @@ export function make(E: Env) {
     // لفة وحدة في نفس الوقت، وإلا يوصل الهدف مرتين
     const t = now(), [lock] = await sql`update goals.kv set v = to_jsonb(${t + 60000}::bigint) where k = 'lease' and (v #>> '{}')::bigint < ${t} returning k`;
     if (!lock) return { busy: true };
+    let free = 0;
     try {
       const [day, pl] = await Promise.all([site<Day>('today.json', 3 * 6e4), site<Players>('players.json', 30 * 6e4)]);
       if (!day) return { off: 'no schedule' };
@@ -84,7 +85,8 @@ export function make(E: Env) {
       // من 3 دقايق قبل البداية (عشان نحفظ 0-0) لين تخلص، وحدها 4 ساعات
       const live = ours.filter(m => t > m.t - 3 * 6e4 && t < m.t + 4 * 36e5 && !old.get(m.id)?.done);
       if (!live.length) { await receipts(); return { live: 0 }; }
-      const fs = (await src.live()).filter(f => !OVER.includes(f.fixture.status.short)), by = new Map<string, Fixture>();
+      if (src.every) free = t + src.every - 2000;
+      const fs = (await src.live(live, ours, T)).filter(f => !OVER.includes(f.fixture.status.short)), by = new Map<string, Fixture>();
       const fid = new Map([...old].map(([k, s]) => [s.fid, k]));
       for (const f of fs) { const id = fid.get(f.fixture.id) ?? pair(f, live.filter(m => !old.has(m.id)), T)?.id; if (id && live.some(m => m.id === id)) by.set(id, f); }
       // نحتاج التفاصيل: خلصت وطلعت من قائمة المباشر، أو نترقب اسم الهداف والقائمة بدون أحداث
@@ -108,7 +110,7 @@ export function make(E: Env) {
       }
       if (sent.length) log('sent', JSON.stringify(sent));
       return { live: live.length, paired: by.size, sent: sent.length };
-    } finally { await sql`update goals.kv set v = '0' where k = 'lease'`; }
+    } finally { await sql`update goals.kv set v = to_jsonb(${free}::bigint) where k = 'lease'`; }
   }
 
   const list = (v: unknown, n: number) => (Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === 'string' && x.length > 0 && x.length < 140))].slice(0, n) : []);
@@ -135,7 +137,16 @@ export function make(E: Env) {
       if (p === 'tick' && req.method === 'POST') {
         const s = await get('tick'), h = req.headers.get('x-tick');
         if (!s || !h || h !== s.v) return json({ error: 'no' }, 401);
-        return json(E.key ? await tick() : { off: 'no key' });
+        if (!E.key) return json({ off: 'no key' });
+        // وقت التجربة نوقف اللفات من القاعدة (on = false) عشان ما تخلص طلبات الباقة المجانية
+        return json((await get('on'))?.v === false ? { off: 'paused' } : await tick());
+      }
+      if (p === 'probe' && req.method === 'POST') {
+        const s = await get('tick'), h = req.headers.get('x-tick');
+        if (!s || !h || h !== s.v) return json({ error: 'no' }, 401);
+        const { path } = await req.json();
+        if (!E.key || !src.probe || typeof path !== 'string' || !/^\/[a-z]/.test(path)) return json({ error: E.key ? 'path' : 'no key' }, 400);
+        return json(await src.probe(path));
       }
       return json({ error: 'not found' }, 404);
     } catch (e) { log('error', p, String(e)); return json({ error: 'server' }, 500); }

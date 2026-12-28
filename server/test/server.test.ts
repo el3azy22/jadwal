@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test, { after, before } from 'node:test';
 import { make } from '../supabase/functions/jadwal/app.ts';
+import { highlightly } from '../supabase/functions/jadwal/source.ts';
 
 const skip = !process.env.PG;
 let sql: any, now = Date.parse('2026-12-24T15:34:00Z'), live: any[] = [], byId: any[] = [], calls: string[] = [], sent: any[] = [], dead = '', apiDown = false, tick = '';
@@ -59,4 +60,20 @@ test('المصدر تعطل: القفل ينفتح ونكمل بعدها', { ski
 test('خلصت وطلعت من المباشر: نجيب النهاية مرة، وبعدها ولا طلب', { skip }, async () => {
   live = []; byId = [f(2, 1, [goal], 'FT')]; await go(); assert.match(calls.at(-1)!, /^ids=7$/); const n = calls.length;
   assert.deepEqual(await go(), { live: 0 }); assert.equal(calls.length, n);
+});
+test('Highlightly: سؤال كل دقيقة، والهدف باسمه، والإيقاف من القاعدة', { skip }, async () => {
+  await sql`delete from goals.live`; now = Date.parse('2026-12-24T15:34:00Z'); dead = ''; sent = [];
+  let score = '0 - 0', n = 0;
+  const one = (events?: any) => ({ id: 70, date: '2026-12-24T15:35:00.000Z', country: { name: 'United Arab Emirates' }, league: { id: 5 }, homeTeam: { id: 1, name: 'Sharjah' }, awayTeam: { id: 2, name: 'Al Ain' }, state: { description: 'First half', clock: 9, score: { current: score } }, ...(events ? { events } : {}) });
+  const net = (async (u: string, o: any) => { if (!u.includes('highlightly')) return fake(u, o); n++; return new Response(JSON.stringify(/matches\/70/.test(u) ? [one([{ team: { id: 2 }, time: '9', type: 'Goal', player: 'R. Rabia' }])] : { data: [one()], pagination: { totalCount: 1 } })); }) as any;
+  const was = app; app = make({ sql, fetch: net, key: 'k', source: highlightly, now: () => now, log: () => {} });
+  await post('register', { token: tok(9), keys: ['c|uae_ain'], on: [], off: [] });
+  for (let i = 0; i < 4; i++) await go();
+  assert.equal(n, 1); score = '0 - 1'; for (let i = 0; i < 4; i++) await go();
+  assert.equal(sent.length, 1); assert.equal(sent[0].body, 'رامي ربيعة\nالشارقة 0 - 1 العين'); assert.equal(n, 3);
+  for (let i = 0; i < 4; i++) await go(); assert.equal(sent.length, 1); assert.equal(n, 4);
+  assert.equal((await sql`select st from goals.live`)[0].st.g.length, 1);
+  assert.equal((await post('probe', { path: '/leagues' })).status, 401); assert.equal((await post('probe', { path: '@evil.com/x' }, { 'x-tick': tick })).status, 400);
+  assert.equal((await (await post('probe', { path: '/leagues' }, { 'x-tick': tick })).json()).status, 200);
+  await sql`insert into goals.kv (k, v) values ('on', 'false')`; now += 6e4; assert.deepEqual(await go(), { off: 'paused' }); await sql`delete from goals.kv where k = 'on'`; app = was;
 });
