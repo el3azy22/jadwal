@@ -190,7 +190,7 @@ export function Chip({ x, na, dim, k = 1, wide, uni }: { x?: Channel; na?: boole
   const logo = CRESTS ? x[1] : 0, own = ownLogo(x[0], x[1]), self = logo && SELF.test(logo), n = /((?:XTRA |الفرنسية |الإنجليزية )?\d)$/.exec(x[0]);
   const lab = own ? own[4] : !self ? x[0] : n ? n[1] : x[0].endsWith('Max') ? 'Max' : '', dark = uni || (own ? own[3] : !!logo && !!x[2]), li = uni && CRESTS ? LIGHT[OWN_LIGHT[x[0]] ?? String(logo)] : undefined;
   return (
-    <View accessible accessibilityLabel={x[0]} style={[u.chip, (k !== 1 || !!wide) && { gap: 5 * k, minHeight: 26 * k, paddingVertical: 3 * k, paddingHorizontal: 8 * k, borderRadius: 8 * k, borderWidth: k, width: wide, justifyContent: 'center' }, dark ? { backgroundColor: C.deep, borderColor: '#ffffff33' } : null]}>
+    <View accessible accessibilityLabel={x[0]} style={[u.chip, (k !== 1 || !!wide) && { gap: 5 * k, minHeight: 26 * k, paddingVertical: 3 * k, paddingHorizontal: 8 * k, borderRadius: 8 * k, borderWidth: k, width: wide, justifyContent: 'center' }, uni && { height: 27 * k, paddingVertical: 0 }, dark ? { backgroundColor: C.deep, borderColor: '#ffffff33' } : null]}>
       {li ? <Image source={li[0]} contentFit="contain" style={{ width: li[2] * li[1] * k, height: li[2] * k }} /> : own ? <OwnLogo o={own} h={own[2] * k} /> : logo ? <ChLogo id={logo} h={16 * k} max={54 * k} /> : null}
       {lab ? <T s={12 * k * (uni ? Math.min(1, (own ? 14.5 : 18) / lab.length) : 1)} w={self ? 700 : 600} c={dark ? '#fff' : C.ink} lh={17 * k} n={wide ? 1 : undefined} fit={!!wide} style={wide ? { flexShrink: 1 } : undefined}>{lab}</T> : null}
     </View>
