@@ -6,7 +6,7 @@
 - الملعب من صفحة المباراة، ونحفظه في data/ys_ven.json (رقم المباراة ← الاسم، فاضي = الموقع ما ذكره). ما نخمّن ملعب من اسم الأرض. كل تشغيل يقرا الجديد لين VMAX ثانية، ويعيد مباريات الأيام القريبة.
 - فريق مب في ys_teams.json يتعلمه بروحه يوم يلعب (learn).
 الصيغة: M: [[وقت البداية بالثواني، الأرض، الضيف، البطولة، 1 لو الوقت غير مؤكد، ورقم الملعب في V لو معروف]]، V: أسماء الملاعب، X: فرق ما وصلنا جدولها (مب نفس «ما عندها مباريات معلنة»)، والفريق = معرّفه في teams.json أو مفتاح في T.
-python3 next.py   (يشغّله .github/workflows/next.yml مرتين في اليوم، بين 10 و25 دقيقة)"""
+python3 next.py   (يشغّله .github/workflows/next.yml مرتين في اليوم، بين 10 و35 دقيقة)"""
 import collections, datetime as dt, html, json, re, sys, time, urllib.error
 from concurrent.futures import ThreadPoolExecutor
 import sources as S, info
@@ -18,7 +18,7 @@ SKIP = re.compile(r"تحت \d|سيدات|للناشئين|للشباب|U\d\d")
 ROW = re.compile(r'<a\s[^>]*?/ar/match/(\d+)/[^>]*?home_name="([^"]*)"\s+away_name="([^"]*)"[^>]*?data-status="(\d+)"[^>]*?home_link="[^"]*/team/(\d+)/[^"]*"\s+away_link="[^"]*/team/(\d+)/[^>]*>(.*?)</a>', re.S)
 
 # أعلام المنتخبات اللي مب في قوائم التطبيق (تطلع خصوم)
-VMAX = 900; VEN = D / "ys_ven.json"
+VMAX = 1500; VEN = D / "ys_ven.json"
 VRE = re.compile(r'ملعب المباراة</div>\s*<div class="content">(.*?)</div>', re.S)
 FLAG = {"أذربيجان": "AZ", "ألبانيا": "AL", "أندورا": "AD", "أندونيسيا": "ID", "أنغولا": "AO", "أوغندا": "UG", "أيرلندا": "IE", "إثيوبيا": "ET", "إفريقيا الوسطى": "CF", "البوسنة": "BA", "الدنمارك": "DK", "الصين": "CN", "الغابون": "GA", "الكونغو": "CG", "بنما": "PA", "بنين": "BJ", "بوتسوانا": "BW", "بوروندي": "BI", "تايلاند": "TH", "جبل طارق": "GI", "جنوب السودان": "SS", "روسيا": "RU", "زامبيا": "ZM", "سان مارينو": "SM", "سلوفاكيا": "SK", "سنغافورة": "SG", "طاجيكستان": "TJ", "غامبيا": "GM", "غينيا بيساو": "GW", "فنلندا": "FI", "فيتنام": "VN", "قرغيزستان": "KG", "كوريا الشمالية": "KP", "كوسوفو": "XK", "لاتفيا": "LV", "ليسوتو": "LS", "مالطا": "MT", "مدغشقر": "MG", "موزمبيق": "MZ", "مولدوفا": "MD", "ناميبيا": "NA"}
 
@@ -135,7 +135,7 @@ def main():
     ven = stadiums([(m[7], m[0]) for m in ms], now); VL = {}
     nat = lambda m: any(inv.get(x, "").startswith("nt:") for x in m[1:3])   # نادي ممكن اسمه اسم دولة
     def tail(ok, v):
-        t = [0 if ok else 1, *([VL.setdefault(v, len(VL))] if v else [])]
+        t = [0 if ok else 1, *([VL.setdefault(info.VF.get(v, v), len(VL))] if v else [])]
         return t if any(t) or v else []
     for m in ms:
         L[m[5]] = comps.get(m[5], m[6])
