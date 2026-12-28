@@ -218,7 +218,9 @@ const lt=m=>{const l=D.leagues[m.league].logo;return`<span class="lt"><i${PALE[`
 /* الحالة: up لم تبدأ، live جارية، wait انتهى وقتها والنتيجة النهائية ما وصلت، ft انتهت، pst مؤجلة */
 function st(m){const e=Date.now()-m.t;if(m.status==='PST')return'pst';if(m.status==='FT')return'ft';if(e<0)return'up';return e<(m.status==='LIVE'?165:125)*6e4&&Date.now()-Date.parse(D.built)<(m.status==='LIVE'?80:1e5)*6e4?'live':'wait'}
 const until=m=>{const x=Math.ceil((m.t-Date.now())/6e4),h=Math.floor(x/60);return x>=1440?'':h?`تبدأ بعد ${h} س ${x%60} د`:`تبدأ بعد ${x} د`};
-const word=(m,s)=>s==='ft'?(m.pens?'بركلات الترجيح':'انتهت'):s==='live'?'مباشر':s==='wait'?'بانتظار النتيجة':s==='pst'?'مؤجلة':'';
+/* الدقيقة الحين: نكمل العد من آخر قراءة ونوقف عند نهاية الشوط (45+). قراءة قديمة = فاضي، وما نخمّن (نفس app/src/model.ts) */
+function minute(m){if(!m.mn)return'';const[b,at]=m.mn,e=Math.max(0,Math.floor((Date.now()/1e3-at)/60)),z=b<=45?45:b<=90?90:b<=105?105:120;return e>15?'':!b?'استراحة':`\u200E${b+e>z?z+'+':b+e+"'"}\u200E`}
+const word=(m,s)=>s==='ft'?(m.pens?'بركلات الترجيح':'انتهت'):s==='live'?minute(m)||'مباشر':s==='wait'?'بانتظار النتيجة':s==='pst'?'مؤجلة':'';
 const shown=(m,s)=>(s==='ft'||s==='live')&&m.score;
 
 /* القنوات */
@@ -252,7 +254,7 @@ function place(){const W=$('watch').clientWidth;if(W)document.querySelectorAll('
   let X=Math.min(x+n.style.getPropertyValue('--k')*(h<6?2.4:-2.4),r+Math.sqrt((40.2-r)**2-y*y)-w);if((h===5||h===7)&&H[6])X=Math.max(X,7.2+w);
   t.style.left=`calc(50% + ${((X-x)*(h<6?1:-1)).toFixed(2)}cqw)`;t.style.marginBottom=W<300&&(h===4&&H[5]||h===8&&H[7])?'.5cqw':''})}
 let ha=null;
-function tick(){if(!D)return;const n=loc(Date.now()),h=$('hand');if($('sec').hidden){$('sec').hidden=false;$('sec').style.animationDelay=-((Date.now()/1000)%60)+'s'}const a=(n.h%12+n.m/60)*30;if(ha===null)ha=a;else ha+=((a-ha)%360+540)%360-180;h.style.rotate=ha+'deg';
+function tick(){if(!D)return;document.querySelectorAll('.mt .md.lv small').forEach(e=>{const m=M[e.closest('.mt').dataset.i];if(m)e.textContent=word(m,st(m))});const q=$('hub').querySelector('.st.lv');if(q&&M[cur])q.textContent=word(M[cur],st(M[cur]));const n=loc(Date.now()),h=$('hand');if($('sec').hidden){$('sec').hidden=false;$('sec').style.animationDelay=-((Date.now()/1000)%60)+'s'}const a=(n.h%12+n.m/60)*30;if(ha===null)ha=a;else ha+=((a-ha)%360+540)%360-180;h.style.rotate=ha+'deg';
   setHTML($('zone'),`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>المواعيد <u>${esc(tzName())}</u></span>`);
   if(AUTO){const b=M.indexOf(best());if(b>=0)cur=b}pick()}
 let wa=null;

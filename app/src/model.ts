@@ -6,6 +6,8 @@ export type League = { ar: string; logo?: string; cup?: number };
 export type Channel = [string, string | 0, number, Record<string, number>, string | 0];
 type RawMatch = {
   id: string; home: string; away: string; league: string; mins: number; status: string; score: [number, number] | null; pens?: [number, number] | null;
+  /** دقيقة المباراة الجارية ووقت قراءتها بالثواني، والدقيقة 0 = استراحة */
+  mn?: [number, number];
   channels: string[]; com?: Record<string, string>; cm?: string[]; v?: string; mv?: number | null; power: number;
   /** الأهداف: [الطرف، الاسم بالعربي أو فاضي، الدقيقة، n عادي أو p جزاء أو o عكسي] */
   gl?: [0 | 1, string, string, string][];
@@ -25,7 +27,7 @@ export type TeamList = { t: string; s: string; c: Pick[] };
 export type TeamsFile = { fit: Fit; dark?: string[]; sections: { id: string; t: string; lists: TeamList[] }[]; extra: Pick[]; nt: string[] };
 
 /** المباريات القادمة لكل فريق (tools/next.py): M: [وقت البداية بالثواني، الأرض، الضيف، البطولة، 1 لو الوقت غير مؤكد]. T: خصوم ليسوا في teams.json. X: فرق ما نعرف جدولها البعيد */
-export type NextFile = { built: string; L: Record<string, string>; T: Record<string, { n: string; f?: string }>; M: [number, string, string, string, 1?][]; X: string[] };
+export type NextFile = { built: string; L: Record<string, string>; T: Record<string, { n: string; f?: string }>; V?: string[]; M: [number, string, string, string, (0 | 1)?, number?][]; X: string[] };
 
 export function load(raw: Raw): Day {
   const b = dO(raw.date).getTime() - 4 * 36e5;
@@ -44,7 +46,16 @@ export function st(m: Match, built: string, now = Date.now()): State {
   if (e < 0) return 'up';
   return e < (on ? 165 : 125) * 6e4 && now - Date.parse(built) < (on ? 80 : 1e5) * 6e4 ? 'live' : 'wait';
 }
-export const word = (m: Match, s: State) => (s === 'ft' ? (m.pens ? 'بركلات الترجيح' : 'انتهت') : s === 'live' ? 'مباشر' : s === 'wait' ? 'بانتظار النتيجة' : s === 'pst' ? 'مؤجلة' : '');
+/** الدقيقة الحين: نكمل العد من آخر قراءة، ونوقف عند نهاية الشوط (45+). قراءة قديمة = فاضي، وما نخمّن */
+export function minute(m: Match, now = Date.now()) {
+  if (!m.mn) return '';
+  const [b, at] = m.mn, e = Math.max(0, Math.floor((now / 1e3 - at) / 60));
+  if (e > 15) return '';
+  if (!b) return 'استراحة';
+  const end = b <= 45 ? 45 : b <= 90 ? 90 : b <= 105 ? 105 : 120;
+  return `\u200E${b + e > end ? end + '+' : `${b + e}'`}\u200E`;
+}
+export const word = (m: Match, s: State) => (s === 'ft' ? (m.pens ? 'بركلات الترجيح' : 'انتهت') : s === 'live' ? minute(m) || 'مباشر' : s === 'wait' ? 'بانتظار النتيجة' : s === 'pst' ? 'مؤجلة' : '');
 export const shown = (m: Match, s: State) => (s === 'ft' || s === 'live') && !!m.score;
 /** هدافو كل طرف بالترتيب، واللاعب مرة وحدة بكل دقايقه. ما نعرضهم إلا لو عددهم يطابق النتيجة */
 export function scorers(m: Match, s: State) {
@@ -139,6 +150,6 @@ export function search(f: TeamsFile, q: string): Found[] {
 export function coming(t: Pick, days: Day[], f: NextFile | null, nt: string[], now = Date.now()) {
   const own = days.flatMap(d => d.ord.filter(m => same(t, m.home, m, d.raw, nt) || same(t, m.away, m, d.raw, nt)).map(m => ({ m, d })));
   const far = (f?.M ?? []).filter(([s, a, b]) => (a === t.i || b === t.i) && s * 1e3 > now && !own.some(({ m }) => Math.abs(m.t - s * 1e3) < 36 * 36e5))
-    .map(([s, a, b, l, x]) => ({ t: s * 1e3, opp: a === t.i ? b : a, l: f!.L[l] ?? '', sure: !x }));
+    .map(([s, a, b, l, x, v]) => ({ t: s * 1e3, opp: a === t.i ? b : a, l: f!.L[l] ?? '', sure: !x, v: v === undefined ? '' : f!.V?.[v] ?? '' }));
   return { near: own.filter(({ m, d }) => ['up', 'live', 'wait'].includes(st(m, d.raw.built, now))), far };
 }
