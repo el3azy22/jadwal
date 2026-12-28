@@ -92,7 +92,8 @@ export function goals(f: Fixture, s: [number, number], keys: [string, string], N
 export const OVER = ['FT', 'AET', 'PEN', 'AWD', 'WO', 'ABD', 'CANC', 'PST', 'SUSP'];
 const LATE = 8 * 6e4, GAP = 10 * 6e4;
 const kind = { n: '', p: ' (ركلة جزاء)', o: ' (هدف عكسي)' };
-type Info = { m: Ours; T: Record<string, Team>; N: Names };
+/** hold: كم مرة ورا بعض لازم تتم النتيجة أقل قبل ما نقول «إلغاء هدف» */
+type Info = { m: Ours; T: Record<string, Team>; N: Names; hold?: number };
 const line = (x: Info, s: [number, number]) => `${x.T[x.m.home].ar} ${s[0]} - ${s[1]} ${x.T[x.m.away].ar}`;
 /** اسم الفريق بعد اللام: للعين، لشباب الأهلي */
 export const li = (n: string) => (n.startsWith('ال') ? 'لل' + n.slice(2) : 'ل' + n);
@@ -109,8 +110,8 @@ export function step(o: State | null, f: Fixture, x: Info, now: number): { st: S
   if (!o || now - o.at > GAP) return { st: { m: x.m.id, fid: f.fixture.id, s, g: ok ? g : [], at: now, rev: (o?.rev ?? 0) + 1, down: 0, pend: [], done }, push };
   const st: State = { ...o, at: now, done, pend: o.pend.filter(p => now - p.at < LATE) };
   if (s[0] < o.s[0] || s[1] < o.s[1]) {
-    // المصدر أحياناً يرجع لنتيجة أقدم لحظة: ما نقول «انلغى» إلا لو تكررت مرتين
-    if (o.down < 1) return { st: { ...st, down: o.down + 1, done: false }, push };
+    // المصدر أحياناً يرجع لنتيجة أقدم لحظة: ما نقول «انلغى» إلا لو تكررت
+    if (o.down < (x.hold ?? 1)) return { st: { ...st, down: o.down + 1, done: false }, push };
     for (const i of [0, 1] as Side[]) if (s[i] < o.s[i]) push.push({ cid: `g${st.fid}-${i}-${o.s[i]}-${o.rev}`, sound: true, title: `إلغاء هدف ${x.T[i ? x.m.away : x.m.home].ar}`, body: line(x, s) });
     st.rev++; st.pend = st.pend.filter(p => p.n <= s[p.i]);
   }

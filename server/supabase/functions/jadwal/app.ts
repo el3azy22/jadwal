@@ -98,7 +98,7 @@ export function make(E: Env) {
       for (const m of live) {
         const f = by.get(m.id); if (!f) continue;
         // انربطت وهي 0-0 أو قبل البداية: من الحين نتابعها
-        const r = step(old.get(m.id) ?? null, f, { m, T, N }, t);
+        const r = step(old.get(m.id) ?? null, f, { m, T, N, hold: src.hold }, t);
         // نحفظ قبل ما نرسل: لو تعطلنا في النص يضيع إشعار، وهذا أهون من إشعارين
         await sql`insert into goals.live (match, st, day) values (${m.id}, ${sql.json(r.st)}, ${day.date}) on conflict (match) do update set st = excluded.st`;
         r.push.forEach(p => out.push({ p, m }));

@@ -44,3 +44,8 @@ test('مباراة ما لقيناها: نعيد البحث كل ساعة ومب
   assert.equal(calls.length, 1); later(36e5); await src.live([m], [m], T); assert.equal(calls.length, 2);
 });
 test('مباراة برقمها ترجع في قائمة', async () => { const { src } = make(u => [hm('0 - 1', 'Finished', [goal('9', 2, 'Rami Rabia')], { id: +u.pathname.split('/').pop()! })]); assert.equal((await src.byId([70]))[0].events!.length, 1); });
+test('النتيجة تنقص كم دقيقة وترد: ولا إشعار غلط، ولو تمت ناقصة نقول انلغى', () => {
+  const run = (list: string[]) => { let s: State | null = null, now = KO; return list.map(x => { const r = step(s, fromHighlightly(hm(x)) as Fixture, { m, T, N, hold: 4 }, now += 6e4); s = r.st; return r.push.length; }); };
+  assert.deepEqual(run(['0 - 0', '0 - 1', '0 - 0', '0 - 0', '0 - 0', '0 - 0', '0 - 1', '0 - 0', '0 - 1']), [0, 1, 0, 0, 0, 0, 0, 0, 0]);
+  assert.deepEqual(run(['0 - 0', '0 - 1', '0 - 0', '0 - 0', '0 - 0', '0 - 0', '0 - 0', '0 - 0']), [0, 1, 0, 0, 0, 0, 1, 0]);
+});

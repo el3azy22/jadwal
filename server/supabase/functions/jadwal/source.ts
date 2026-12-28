@@ -11,6 +11,8 @@ export type Source = {
   max: number;
   /** كل كم ملي ثانية نسأل. بدونها: كل لفة */
   every?: number;
+  /** كم مرة نأكد قبل «إلغاء هدف» (step في core.ts) */
+  hold?: number;
   /** المباريات الجارية الحين. want الجارية من جدولنا، وall كل مباريات اليوم. events اختياري: لو ناقص نسأل byId عند تغير النتيجة */
   live: (want: Ours[], all: Ours[], T: Record<string, Team>) => Promise<Fixture[]>;
   /** مباريات بأرقامها مع أحداثها */
@@ -92,7 +94,7 @@ export function highlightly(e: SourceEnv): Source {
   const shape = (l: HMatch[]) => l.map(fromHighlightly).filter(f => f !== null);
   const dubai = (t: number) => new Date(t + 4 * 36e5).toISOString().slice(0, 10);
   return {
-    max: 7200, every: 60000, // الباقة المدفوعة 7500 طلب في اليوم، والمصدر يتحدث كل دقيقة
+    max: 7200, every: 60000, hold: 4, // الباقة المدفوعة 7500 طلب في اليوم، والمصدر يتحدث كل دقيقة. ونتيجته أحياناً تنقص هدف كم دقيقة وترد (شفناها في مباراة في مالي 28 ديسمبر 2026)
     async live(want, all, T) {
       const out: Fixture[] = [];
       for (const d of new Set(want.map(m => dubai(m.t)))) {
