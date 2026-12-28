@@ -81,7 +81,7 @@ function Line({ m, d, h, k, z }: { m: Match; d: Day; h: number; k: number; z: Mo
 }
 export function DayCard({ p, d, w }: { p: Plan; d: Day; w: number }) {
   const { now } = useApp(), { z } = p, k = w / z.W, col = !z.two && p.cols[0].b.some(b => b.cs.some(c => c.length)), ck = (z.two ? 0.88 : 0.76) * k, [ic, s1, s2, y] = z.head;
-  const one = (x: string) => (x === 'na' ? <T key={x} s={(z.two ? 11 : 9.5) * k} w={500} c={C.soft} lh={(z.two ? 17 : 15) * k} mid>لم تُعلن القناة</T> : <Chip key={x} x={d.raw.channels[x]} k={ck} wide={(z.two ? 90 : COL - 10) * k} uni="white" />);
+  const one = (x: string) => (x === 'na' ? <T key={x} s={(z.two ? 11 : 9.5) * k} w={500} c={C.soft} lh={(z.two ? 17 : 15) * k} mid>لم تُعلن القناة</T> : <Chip key={x} x={d.raw.channels[x]} k={ck} wide={(z.two ? 90 : COL - 10) * k} uni />);
   const side = (c: string[]) => <View style={{ width: COL * k, alignItems: 'center', justifyContent: 'center', gap: 3 * k, backgroundColor: C.pale }}>{c.map(one)}</View>;
   const under = (c: string[]) => (c.length ? <View style={{ height: strip(c) * k, paddingHorizontal: 9 * k, flexDirection: 'row', alignItems: 'center', gap: 8 * k, backgroundColor: C.pale, borderTopWidth: k, borderColor: C.line }}><Icon n="tv" s={14 * k} c={C.soft} /><View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 5 * k }}>{c.map(one)}</View></View> : null);
   const block = (b: Block, row: number) => (
