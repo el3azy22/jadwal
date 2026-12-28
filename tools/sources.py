@@ -207,6 +207,14 @@ def fs_comp(head, comps):
         p.pop()
     return name
 
+def minute(tm, at):
+    """عنوان المباراة الجارية في Flashscore ← [الدقيقة، وقت القراءة بالثواني]، والدقيقة 0 = استراحة. الصفحة والتطبيق يكملون العد منها. وأي كلام ثاني (وقت إضافي، ركلات) = None"""
+    tm = html.unescape(tm).strip()
+    if re.search(r"half.?time|^HT$|^break", tm, re.I): return [0, at]
+    x = re.match(r"(\d{1,3})\s*(?:\+\s*\d*)?\s*['’′]?$", tm)
+    if x and 0 < int(x[1]) <= 120: return [int(x[1]), at - 60 * ("+" in tm)]   # 45+ كأنها 45 من دقيقة، فتنكتب 45+
+    print("Flashscore: دقيقة ما نعرفها:", tm); return None
+
 def fs_day(day, comps, today=None, open_prefixes=()):
     """day: 'YYYY-MM-DD' (يوم بتوقيت أوروبا الوسطى = نافذة السهرة بتوقيت الإمارات). comps: data/fs_comps.json
     open_prefixes: دول (مثل "IRAQ") تنقبل كل بطولاتها حتى لو الاسم مب في comps — البطولات العربية ما تضيع لو Flashscore غيّر الاسم"""
@@ -215,6 +223,7 @@ def fs_day(day, comps, today=None, open_prefixes=()):
     if abs(off) > 7: return []
     try: s = get(f"https://www.flashscore.mobi/?d={off}", cache=SRC / f"fs_{day}.html", ttl=900)
     except Exception as e: print("Flashscore failed", e); return []
+    at = int((SRC / f"fs_{day}.html").stat().st_mtime)
     s = re.sub(r'<img[^>]*class="rcard[^>]*>', "", s)   # صورة الكرت الأحمر بين أسماء الفرق كانت تُسقط المباراة
     out = []
     kf = DATA / "fs_kick.json"
@@ -240,7 +249,7 @@ def fs_day(day, comps, today=None, open_prefixes=()):
             if t is None:
                 if st == "NS": continue  # بدون وقت ولا نتيجة
                 t = dt.datetime.strptime(f"{day} 12:00", "%Y-%m-%d %H:%M").replace(tzinfo=PRG).astimezone(DXB)
-            out.append({"notime": not KICK.get(mid), "src": "fs", "sid": mid, "league": "fs:" + comp, "fs_comp": comp, "dt": t, "round": "", "status": st, "score": score, "channels": None,
+            out.append({"notime": not KICK.get(mid), "src": "fs", "sid": mid, "league": "fs:" + comp, "fs_comp": comp, "dt": t, "round": "", "status": st, "score": score, "mn": minute(tm, at) if st == "LIVE" else None, "channels": None,
                         "home": {"key": "fs:" + home, "akey": f"fs:{comp}|{home}", "en": home, "ar": None, "logo": None},
                         "away": {"key": "fs:" + away, "akey": f"fs:{comp}|{away}", "en": away, "ar": None, "logo": None}})
     json.dump(KICK, open(kf, "w"))
