@@ -281,6 +281,7 @@ def ys_channel(t):
     t = re.sub(r"بي\s*[إا]ن\s*سبورتس?", "beIN SPORTS", t); t = re.sub(r"[إا]كسترا", "XTRA", t)
     c = channel(t)
     if c: return c
+    if re.fullmatch(r"\s*(?:(?:قناة|قنوات|تطبيق|منصة)\s+)?(?:ثمانية|thmanyah)\s*", t, re.I): return "t0"   # «قنوات ثمانية» و«تطبيق ثمانية» هي ثمانية نفسها: مربع واحد
     for pat, c in ((r"الشارقة|sharjah", "shj"), (r"أبو\s?ظبي|abu dhabi", "ad"), (r"دبي|dubai", "dx"), (r"الكويت", "kw"), (r"المغربية", "ma"), (r"الجزائري", "dz")):
         if re.search(pat, t, re.I): return c
     return ""

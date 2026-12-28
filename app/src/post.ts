@@ -21,3 +21,13 @@ export function postText(m: Match, d: Day, now = Date.now()) {
   const rows = info.filter(r => { const n = size(r) + 1; if (n > left) return false; left -= n; return true; });
   return [...head, ...rows, ...tail, STORE].join('\n');
 }
+/** في وقت مكتوب في الجدول؟ عقب ما تخلص كل المباريات ما في داعي لسطر التوقيت */
+export const timed = (d: Day, now: number) => d.M.some(m => st(m, d.raw.built, now) === 'up');
+/** كلام المنشور مع جدول اليوم: التاريخ، ثم البطولات الأهم على قد المساحة، ثم رابط التطبيق */
+export function dayText(d: Day, now = Date.now()) {
+  const top = new Map<string, number>(); d.M.forEach(m => top.set(m.league, Math.max(top.get(m.league) ?? 0, m.power)));
+  const head = `⚽ مباريات ${longDay(d.raw.date)}`, zone = timed(d, now) ? [`⏰ المواعيد ${tzName()}`] : [], tail = ['', '', '📲 حمّل جدول المباريات:'];
+  let left = MAX - LINK - 1 - size([head, ...zone, ...tail].join('\n'));
+  const L = [...top].sort((a, z) => z[1] - a[1]).map(([id]) => `🏆 ${d.raw.leagues[id].ar}`).slice(0, 5).filter(r => { const n = size(r) + 1; if (n > left) return false; left -= n; return true; });
+  return [head, ...L, ...zone, ...tail, STORE].join('\n');
+}
