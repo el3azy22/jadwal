@@ -49,11 +49,11 @@
   },
   "review": {
     "demoAccountRequired": false,
-    "notes": "The app shows today's football schedule: kick-off times, broadcasters, commentators, stadiums and scores. It is in Arabic only.\nNo account or sign-in is needed. There are no ads, purchases, tracking or video streams.\n\nHow to test:\n1. On first launch pick a team, or tap \"تخطي\" (skip).\n2. Home shows a watch. Tap a crest near an hour to open the matches at that hour, or scroll down for the full list.\n3. Tap a match for its channels and commentators, then use the buttons to set a reminder, add it to the calendar or share an image.\n4. Tab \"تنبيهاتي\" has the reminder settings. Reminders are local notifications made on the device.\n5. The home screen widget shows the next match of the chosen team.\n\nTomorrow's schedule is published every morning (UAE time), so the \"غداً\" (tomorrow) tab can be empty before that.\nThe app is not affiliated with any club, league or broadcaster, and says so in the app. The app shows club crests and league and channel logos next to their names, only to identify the match and the broadcaster. The App Store screenshots show the same screens as the app."
+    "notes": "The app shows today's football schedule: kick-off times, broadcasters, commentators, stadiums and scores. It is in Arabic only.\nNo account or sign-in is needed. There are no ads, purchases, tracking or video streams.\n\nHow to test:\n1. On first launch pick a team, or tap \"تخطي\" (skip).\n2. Home shows a watch. Tap a crest near an hour to open the matches at that hour, or scroll down for the full list.\n3. Tap a match for its channels and commentators, then use the buttons to set a reminder, add it to the calendar or share an image.\n4. Tab \"تنبيهاتي\" has the reminder settings. Reminders are local notifications made on the device.\n5. The home screen widget shows the next match of the chosen team.\n\nNew in 1.0.2: tab \"بحث\" finds a team and opens its page with its coming matches, a button above the list shares the day's schedule as one image, and a live match shows its minute.\n\nTomorrow's schedule is published every morning (UAE time), so the \"غداً\" (tomorrow) tab can be empty before that.\nThe app is not affiliated with any club, league or broadcaster, and says so in the app. The app shows club crests and league and channel logos next to their names, only to identify the match and the broadcaster. The App Store screenshots show the same screens as the app."
   },
   "free": true,
   "everywhere": true,
-  "build": "12",
+  "build": "14",
   "closed": [
     "CHN"
   ]
