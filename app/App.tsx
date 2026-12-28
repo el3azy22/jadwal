@@ -13,6 +13,7 @@ import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-cont
 import { AppCtx, Ctx, PageState, SheetState } from './src/app-context';
 import { startBackground } from './src/background';
 import { C } from './src/config';
+import { DayShareView } from './src/DayShare';
 import { FindPage } from './src/Find';
 import { Home } from './src/Home';
 import { Day, load, Match, over, Raw, st, TeamsFile } from './src/model';
@@ -122,7 +123,7 @@ function Main({ initial }: { initial: Settings }) {
           </View>
         </>}
         <Sheet open={!!sheet} close={close}>
-          {sheet?.k === 'match' && m && at ? <MatchSheet m={m} d={at} hour={sheet.hour} /> : sheet?.k === 'share' && m && at ? <ShareView m={m} d={at} /> : sheet?.k === 'hour' && day?.H[sheet.h].length ? <HourSheet h={sheet.h} d={day} /> : sheet?.k === 'device' ? <DeviceSheet d={day ?? days[0] ?? null} done={() => setSheet(sheet.from ?? null)} /> : null}
+          {sheet?.k === 'match' && m && at ? <MatchSheet m={m} d={at} hour={sheet.hour} /> : sheet?.k === 'share' && m && at ? <ShareView m={m} d={at} /> : sheet?.k === 'day' && day ? <DayShareView d={day} title={sheet.title} /> : sheet?.k === 'hour' && day?.H[sheet.h].length ? <HourSheet h={sheet.h} d={day} /> : sheet?.k === 'device' ? <DeviceSheet d={day ?? days[0] ?? null} done={() => setSheet(sheet.from ?? null)} /> : null}
         </Sheet>
       </View>
     </DarkCtx.Provider></FitCtx.Provider></AppCtx.Provider>

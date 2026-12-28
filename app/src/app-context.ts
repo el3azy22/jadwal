@@ -2,7 +2,7 @@ import { createContext, useContext } from 'react';
 import { Day, Match, Pick, TeamsFile } from './model';
 import { Settings } from './store';
 
-export type SheetState = { k: 'match'; id: string; hour?: number } | { k: 'hour'; h: number } | { k: 'device'; from?: SheetState } | { k: 'share'; id: string } | null;
+export type SheetState = { k: 'match'; id: string; hour?: number } | { k: 'hour'; h: number } | { k: 'device'; from?: SheetState } | { k: 'share'; id: string } | { k: 'day'; title: string } | null;
 export type PageState = 'teams' | 'chans' | null;
 export type Ctx = {
   S: Settings; set: (p: Partial<Settings>) => void; day: Day | null; days: Day[]; teams: TeamsFile | null; nt: string[]; now: number;

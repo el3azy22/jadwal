@@ -24,7 +24,7 @@ export function T({ s = 14, w = 400, c = C.ink, lh, num, mid, style, children, n
 }
 /** اسم الفريق سطر واحد دائماً: لو المساحة ما تكفي يصغر الخط */
 let ctx: CanvasRenderingContext2D | null = null;
-export function Name({ children, s = 13.5, w = 600, c, style }: { children: string; s?: number; w?: 500 | 600 | 700; c?: string; style?: StyleProp<ViewStyle> }) {
+export function Name({ children, s = 13.5, w = 600, c, style, al }: { children: string; s?: number; w?: 500 | 600 | 700; c?: string; style?: StyleProp<ViewStyle>; /** بدونه الاسم في الوسط */ al?: 'start' | 'end' }) {
   const [W, setW] = useState(0);
   let size = s;
   if (web && W) {
@@ -33,7 +33,7 @@ export function Name({ children, s = 13.5, w = 600, c, style }: { children: stri
   }
   return (
     <View style={[{ alignSelf: 'stretch' }, style]} onLayout={e => setW(e.nativeEvent.layout.width)}>
-      <T s={size} w={w} c={c} lh={Math.round(s * 1.45)} mid fit>{children}</T>
+      <T s={size} w={w} c={c} lh={Math.round(s * 1.45)} mid={!al} fit style={al === 'end' ? END : undefined}>{children}</T>
     </View>
   );
 }
