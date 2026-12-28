@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """المباريات القادمة لكل فريق في التطبيق ← ../data/next.json (صفحة الفريق، طلب إبراهيم 28 ديسمبر 2026).
-المصدر: صفحة كل فريق في YSscores (أقرب 5 مباريات من كل البطولات). الأرقام في data/ys_teams.json (معرّفنا ← رقمهم) وdata/ys_comps.json.
+المصدر: صفحة كل فريق في YSscores (أقرب 10 مباريات من كل البطولات). الأرقام في data/ys_teams.json (معرّفنا ← رقمهم) وdata/ys_comps.json.
 - الموعد مؤكد لو 365 قال نفس الوقت. 365 يأكد بس: ما نضيف منه مباراة ولا موعد. غير المؤكد عليه 1 في آخر الصف، والتطبيق يكتب يومه بدون وقت.
 - ساعة صفحاتهم تتغير حسب مكان الجهاز، فنعرف الفرق من مباريات جدولنا. لو ما قدرنا نعرفه ما نكتب شي وتبقى النسخة القديمة.
 - فريق مب في ys_teams.json يتعلمه بروحه يوم يلعب (learn).
@@ -12,6 +12,7 @@ import sources as S, info
 import build as B
 from zoneinfo import ZoneInfo
 D = B.DATA; OUT = B.ROOT.parent / "data/next.json"; YS = "https://www.ysscores.com/ar/"; GAP = 1.0
+PC = {"User-Agent": "Mozilla/5.0"}   # صفحة الجوال فيها أقرب 5 مباريات بس، وصفحة الكمبيوتر 10
 SKIP = re.compile(r"تحت \d|سيدات|للناشئين|للشباب|U\d\d")
 ROW = re.compile(r'<a\s[^>]*?/ar/match/(\d+)/[^>]*?home_name="([^"]*)"\s+away_name="([^"]*)"[^>]*?data-status="(\d+)"[^>]*?home_link="[^"]*/team/(\d+)/[^"]*"\s+away_link="[^"]*/team/(\d+)/[^>]*>(.*?)</a>', re.S)
 
@@ -89,7 +90,7 @@ def main():
     for i, y in ids.items():
         if i not in T: continue
         for k in range(2):
-            try: s = S.get(f"{YS}team/{y}/x", cache=S.SRC / f"ys_t{y}.html", ttl=6 * 3600); break
+            try: s = S.get(f"{YS}team/{y}/x", PC, cache=S.SRC / f"ys_t{y}.html", ttl=6 * 3600); break
             except urllib.error.HTTPError as e:
                 if e.code != 429 or k: s = ""; bad += 1; break
                 time.sleep(30)   # الموقع يحد عدد الطلبات
