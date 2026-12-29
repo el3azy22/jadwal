@@ -3,6 +3,7 @@
 // secret variables EXPO_ASC_API_KEY_PATH (file) and EXPO_ASC_ISSUER_ID, which it then saves as credentials.
 // EAS CLI only offers this through interactive prompts, and this project has no developer computer.
 // The key is read in memory only: nothing secret is printed or written to disk.
+// With EXPO_APNS_KEY_PATH (file) and EXPO_APNS_KEY_ID set, the default run also saves the push key and assigns it to the app.
 // Usage: node scripts/ios-credentials.js <path to an installed eas-cli> [ids | testflight | store [push | submit]]
 const fs = require("fs");
 const path = require("path");
@@ -12,6 +13,7 @@ const load = (p) => require(path.join(cli, "build", p));
 const { CredentialsContext } = load("credentials/context.js");
 const { resolveAscApiKeyForAppCredentialsAsync, AppStoreApiKeyPurpose } = load("credentials/ios/actions/AscApiKeyUtils.js");
 const { AssignAscApiKey } = load("credentials/ios/actions/AssignAscApiKey.js");
+const { AssignPushKey } = load("credentials/ios/actions/AssignPushKey.js");
 const { AuthenticationMode, AppleTeamType } = load("credentials/ios/appstore/authenticateTypes.js");
 const { getOwnerAccountForProjectIdAsync } = load("project/projectUtils.js");
 const { Token, BundleId } = require(require.resolve("@expo/apple-utils", { paths: [cli] }));
@@ -31,6 +33,22 @@ async function saveKeyFromEnvAsync(ctx, account) {
     throw new Error("BAD_KEY: EXPO_ASC_API_KEY_PATH is not a .p8 key file");
   }
   return ctx.ios.createAscApiKeyAsync(ctx.graphqlClient, account, { keyP8, keyId: keyId.trim(), issuerId: issuer.trim() });
+}
+
+// Goal notifications: Apple's API can't create a push key, so the owner makes it on developer.apple.com
+async function savePushKeyFromEnvAsync(ctx, app, team) {
+  const file = process.env.EXPO_APNS_KEY_PATH;
+  const apnsKeyId = (process.env.EXPO_APNS_KEY_ID || "").trim();
+  if (!file) return console.log("NO_PUSH_KEY: EXPO_APNS_KEY_PATH is not set, skipped");
+  if (await ctx.ios.getPushKeyForAppAsync(ctx.graphqlClient, app)) return console.log("PUSH_KEY_ALREADY_SET");
+  if (!/^[A-Z0-9]{10}$/.test(apnsKeyId)) throw new Error("BAD_PUSH_KEY_ID: EXPO_APNS_KEY_ID is not a 10 character Key ID");
+  const apnsKeyP8 = (file.includes("BEGIN PRIVATE KEY") ? file : fs.readFileSync(file, "utf8")).trim();
+  if (!/^-----BEGIN PRIVATE KEY-----[\s\S]+-----END PRIVATE KEY-----$/.test(apnsKeyP8)) {
+    throw new Error("BAD_PUSH_KEY: EXPO_APNS_KEY_PATH is not a .p8 key file");
+  }
+  const key = await ctx.ios.createPushKeyAsync(ctx.graphqlClient, app.account, { apnsKeyP8, apnsKeyId, ...team });
+  await new AssignPushKey(app).runAsync(ctx, key);
+  console.log("PUSH_KEY_READY");
 }
 
 CredentialsContext.prototype.bestEffortAppStoreAuthenticateAsync = async function () {
@@ -111,13 +129,14 @@ CredentialsContext.prototype.bestEffortAppStoreAuthenticateAsync = async functio
     // the group itself: that is done once by hand on developer.apple.com, before the profiles are made.
     const { ensureBundleIdExistsWithNameAsync } = load("credentials/ios/appstore/ensureAppExists.js");
     const widget = exp.extra.eas.build.experimental.ios.appExtensions[0];
-    const ids = [["Jadwal", identifier, widget.entitlements], ["Jadwal Widget", widget.bundleIdentifier, widget.entitlements]];
+    const ids = [["Jadwal", identifier, { ...widget.entitlements, "aps-environment": "production" }], ["Jadwal Widget", widget.bundleIdentifier, widget.entitlements]];
     for (const [name, bundleIdentifier, entitlements] of ids) {
       await ensureBundleIdExistsWithNameAsync(this.appStore.authCtx, { name, bundleIdentifier }, { entitlements });
     }
     console.log("IDS_READY");
     process.exit(0);
   }
+  await savePushKeyFromEnvAsync(this, app, { teamId, teamName: found.teamName });
 };
 
 require(require.resolve("@oclif/core", { paths: [cli] }))

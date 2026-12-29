@@ -1,0 +1,71 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { arabic, type Fixture, li, pair, type State, step } from '../supabase/functions/jadwal/core.ts';
+
+// مباراة حقيقية (24 ديسمبر 2026، الشارقة 1-2 العين) بشكل بيانات API-Football. المعرّفات والحروف اللاتينية من عندنا، فهذي تجربة منطق ومب تجربة المصدر
+const T = { sh: { ar: 'الشارقة', k: ['sharjah@united arab emirates', 'uae_sharjah'] }, ain: { ar: 'العين', k: ['ain@united arab emirates', 'uae_ain'] }, nk: { ar: 'النصر', k: ['2939', 'nassr@saudi arabia'] }, nu: { ar: 'النصر', k: ['nasr@united arab emirates'] } };
+const KO = Date.parse('2026-12-24T15:35:00Z'), m = { id: 'x1', home: 'sh', away: 'ain', league: 'l', t: KO };
+const N = { ain: [['rami-rabia', 'رامي ربيعة'], ['giorgos-giakoumakis', 'جيورجيوس جياكوماكيس']], sh: [['kodjo-laba', 'كودجو لابا']] } as Record<string, [string, string][]>;
+const X = { m, T, N };
+const ev = (min: number, team: number, name: string | null, detail = 'Normal Goal', extra: number | null = null) => ({ time: { elapsed: min, extra }, team: { id: team }, player: { id: 1, name }, type: 'Goal', detail, comments: null });
+const fx = (h: number, a: number, events: ReturnType<typeof ev>[] = [], el = 10, short = '1H'): Fixture => ({ fixture: { id: 7, date: '2026-12-24T15:35:00+00:00', status: { short, elapsed: el } }, league: { country: 'United-Arab-Emirates' }, teams: { home: { id: 1, name: 'Sharjah FC' }, away: { id: 2, name: 'Al-Ain' } }, goals: { home: h, away: a }, events });
+function run(fs: Fixture[], gap = 15e3) { let s: State | null = null, now = KO; return fs.map(f => { const r = step(s, f, X, now += gap); s = r.st; return r; }); }
+
+test('هدف باسم صاحبه ودقيقته', () => {
+  const r = run([fx(0, 0), fx(0, 1, [ev(9, 2, 'Rami Rabia')])]);
+  assert.deepEqual(r[1].push.map(p => [p.title, p.body, p.sound]), [['هدف للعين في الدقيقة 9', 'رامي ربيعة\nالشارقة 0 - 1 العين', true]]);
+});
+test('المباراة كاملة: ثلاث إشعارات بس، والهدافين بالترتيب', () => {
+  const A = ev(9, 2, 'R. Rabia'), B = ev(43, 2, 'G. Giakoumakis'), C = ev(45, 1, 'Kodjo Fo-Doh Laba');
+  const r = run([fx(0, 0), fx(0, 1, [A]), fx(0, 1, [A]), fx(0, 2, [A, B]), fx(1, 2, [A, B, C]), fx(1, 2, [A, B, C], 90, 'FT')]);
+  assert.equal(r.flatMap(x => x.push).length, 3);
+  assert.deepEqual(r[5].st.g.map(g => [g.i, g.a, g.t]), [[1, 'رامي ربيعة', '9'], [1, 'جيورجيوس جياكوماكيس', '43'], [0, 'كودجو لابا', '45']]);
+  assert.ok(r[5].st.done);
+});
+test('الاسم وصل متأخر: نفس الإشعار يتحدث بدون صوت، مرة وحدة', () => {
+  const r = run([fx(0, 0), fx(0, 1), fx(0, 1, [ev(9, 2, null)]), fx(0, 1, [ev(9, 2, 'Rami Rabia')]), fx(0, 1, [ev(9, 2, 'Rami Rabia')])]);
+  assert.deepEqual(r.map(x => x.push.length), [0, 1, 0, 1, 0]);
+  assert.equal(r[1].push[0].cid, r[3].push[0].cid); assert.equal(r[3].push[0].sound, false); assert.equal(r[1].push[0].body, 'الشارقة 0 - 1 العين');
+});
+test('لاعب ما نعرف اسمه بالعربي: ما نخمّن ولا نكتب لاتيني', () => assert.equal(run([fx(0, 0), fx(0, 1, [ev(9, 2, 'Unknown Man')])])[1].push[0].body, 'الشارقة 0 - 1 العين'));
+test('الهدف الملغي: ننطر تأكيد، وبعدها إشعار واحد مكان الأول', () => {
+  const g = [ev(9, 2, 'Rami Rabia')], r = run([fx(0, 0), fx(0, 1, g), fx(0, 0), fx(0, 0), fx(0, 0), fx(0, 1, [ev(30, 2, 'Rami Rabia')])]);
+  assert.deepEqual(r.map(x => x.push.map(p => p.title)), [[], ['هدف للعين في الدقيقة 9'], [], ['إلغاء هدف العين'], [], ['هدف للعين في الدقيقة 30']]);
+  assert.equal(r[3].push[0].cid, r[1].push[0].cid); assert.notEqual(r[5].push[0].cid, r[1].push[0].cid);
+});
+test('المصدر رجع لحظة لنتيجة أقدم: ولا إشعار زيادة', () => { const g = [ev(9, 2, 'Rami Rabia')]; assert.deepEqual(run([fx(0, 0), fx(0, 1, g), fx(0, 0), fx(0, 1, g)]).map(x => x.push.length), [0, 1, 0, 0]); });
+test('بدينا نتابع والمباراة ماشية، أو السيرفر وقف: ما نرسل أهداف قديمة', () => {
+  assert.equal(run([fx(1, 2, [], 60)])[0].push.length, 0);
+  assert.deepEqual(run([fx(0, 0), fx(1, 1)], 11 * 6e4).map(x => x.push.length), [0, 0]);
+});
+test('هدف عكسي وركلة جزاء، والطرف من النتيجة مهما كتبه المصدر', () => {
+  for (const team of [1, 2]) {
+    const r = run([fx(0, 0), fx(1, 0, [ev(20, team, 'Rami Rabia', 'Own Goal')])]);
+    assert.deepEqual([r[1].push[0].title, r[1].push[0].body], ['هدف للشارقة في الدقيقة 20', 'رامي ربيعة (هدف عكسي)\nالشارقة 1 - 0 العين']);
+  }
+  assert.match(run([fx(0, 0), fx(0, 1, [ev(45, 2, 'Rami Rabia', 'Penalty', 2)])])[1].push[0].title + run([fx(0, 0), fx(0, 1, [ev(45, 2, 'Rami Rabia', 'Penalty', 2)])])[1].push[0].body, /45\+2.*ركلة جزاء/s);
+});
+test('الأحداث ناقصة عن النتيجة: الهدافين ما ينعرضون لين تكتمل', () => assert.deepEqual(run([fx(0, 0), fx(0, 2, [ev(9, 2, 'Rami Rabia')])])[1].st.g, []));
+test('ركلات الترجيح وضايعة الجزاء مب أهداف', () => {
+  const p = { ...ev(120, 2, 'Rami Rabia', 'Penalty'), comments: 'Penalty Shootout' };
+  assert.deepEqual(run([fx(0, 0), fx(0, 0, [p, ev(50, 2, 'Rami Rabia', 'Missed Penalty')])])[1], { st: { ...run([fx(0, 0), fx(0, 0)])[1].st }, push: [] });
+});
+test('ربط المباراة: النصر السعودي مب الإماراتي، والوقت لازم يطابق', () => {
+  const f = fx(0, 0), sa = { id: 's', home: 'nk', away: 'sh', league: 'l', t: KO }, ae = { id: 'e', home: 'nu', away: 'ain', league: 'l', t: KO };
+  const with_ = (country: string, id: number, name: string, away = 'Nobody'): Fixture => ({ ...f, league: { country }, teams: { home: { id, name }, away: { id: 99, name: away } } });
+  assert.equal(pair(f, [m], T)?.id, 'x1'); assert.equal(pair(f, [{ ...m, t: KO + 2 * 36e5 }], T), null);
+  assert.equal(pair(with_('United-Arab-Emirates', 55, 'Al Nasr', 'Al Ain'), [sa, ae], T)?.id, 'e');
+  assert.equal(pair(with_('World', 2939, 'Al-Nassr'), [sa, ae], T)?.id, 's');
+  assert.equal(pair(with_('Oman', 77, 'Al Nasr', 'Dhofar'), [sa, ae], T), null);
+});
+test('الأسماء', () => {
+  const L: [string, string][] = [['ahmed-ali', 'أحمد علي'], ['adel-ali', 'عادل علي'], ['joao-pedro', 'جواو بيدرو']];
+  assert.equal(arabic('A. Ali', L), ''); assert.equal(arabic('Ahmed Ali', L), 'أحمد علي'); assert.equal(arabic('João Pedro', L), 'جواو بيدرو'); assert.equal(arabic('', L), '');
+  assert.equal(li('العين'), 'للعين'); assert.equal(li('شباب الأهلي'), 'لشباب الأهلي');
+});
+test('الاسم بكتابة ثانية نعرفه، ولو في لاعبين يشبهونه ما نكتب شي', () => {
+  const L: [string, string][] = [['rami-rabia', 'رامي ربيعة'], ['giorgos-giakoumakis', 'جياكوماكيس'], ['hussein-nagm', 'حسين نجم'], ['hussein-naaim', 'حسين نعيم'], ['ayman-el-hassouni', 'أيمن الحسوني'], ['ayman-dairani', 'أيمن ديراني'], ['mohammed-marran', 'محمد مران'], ['mahmoud-ali', 'محمود علي'], ['salem-saad', 'سالم سعد'], ['salim-saad', 'سليم سعد']];
+  const a = (n: string) => arabic(n, L);
+  assert.deepEqual(['Ramy Rabia', 'Georgios Giakoumakis', 'Hussein Najm', 'Aymane El Hassouni', 'Mohammed Maran'].map(a), ['رامي ربيعة', 'جياكوماكيس', 'حسين نجم', 'أيمن الحسوني', 'محمد مران']);
+  assert.deepEqual(['Mohamed Ali', 'Saleem Saad', 'Hussein Nadim', 'Ahmed Rabia', 'S. Saad'].map(a), ['', '', '', '', '']);
+});

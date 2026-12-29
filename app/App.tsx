@@ -18,11 +18,12 @@ import { FindPage } from './src/Find';
 import { Home } from './src/Home';
 import { Day, load, Match, over, Raw, st, TeamsFile } from './src/model';
 import * as N from './src/notify';
+import { register } from './src/push';
 import { sync } from './src/refresh';
 import { wants } from './src/reminders';
 import { Channels, Reminders, SettingsScreen } from './src/Screens';
 import { DeviceSheet, HourSheet, MatchSheet, ShareView } from './src/Sheets';
-import { cachedTeams, dropOldDays, fetchDay, fetchTeams, readSettings, refreshPicks, Settings, writeSettings } from './src/store';
+import { cachedTeams, dropOldDays, fetchDay, fetchPush, fetchTeams, readSettings, refreshPicks, Settings, writeSettings } from './src/store';
 import { TeamsPage } from './src/Teams';
 import { loc, realDay, setZone, shift } from './src/time';
 import { DarkCtx, Dir, FitCtx, Icon, IconName, Sheet, T } from './src/ui';
@@ -39,7 +40,7 @@ function Main({ initial }: { initial: Settings }) {
   const [S, setS] = useState(initial), [teams, setTeams] = useState<TeamsFile | null>(null);
   const [now, setNow] = useState(Date.now()), [today, setToday] = useState(realDay()), [cur, setCur] = useState(today);
   const [raws, setRaws] = useState<Record<string, { raw: Raw; off: boolean }>>({}), [miss, setMiss] = useState<Record<string, boolean>>({});
-  const [tab, setTab] = useState<Tab>('home'), [sheet, setSheet] = useState<SheetState>(null), [page, setPage] = useState<PageState>(null), [perm, setPerm] = useState<N.Perm>('ask');
+  const [tab, setTab] = useState<Tab>('home'), [sheet, setSheet] = useState<SheetState>(null), [page, setPage] = useState<PageState>(null), [perm, setPerm] = useState<N.Perm>('ask'), [push, setPush] = useState('');
   const want = useRef<string | null>(null);
 
   const set = useCallback((p: Partial<Settings>) => { if (p.tz !== undefined) setZone(p.tz); setS(o => ({ ...o, ...p })); }, []);
@@ -53,7 +54,7 @@ function Main({ initial }: { initial: Settings }) {
 
   useEffect(() => { pull([today, shift(today, 1)], today).then(() => pull([shift(today, -1)], today)); dropOldDays([-1, 0, 1].map(n => shift(today, n))); }, [today, pull]);
   const gotTeams = useCallback((f: TeamsFile | null) => { if (!f) return; setTeams(f); setS(o => (o.teams.length ? refreshPicks(o, f) : o)); }, []);
-  useEffect(() => { cachedTeams().then(c => { gotTeams(c); return fetchTeams(); }).then(gotTeams); startBackground(); N.perm().then(setPerm); }, [gotTeams]);
+  useEffect(() => { cachedTeams().then(c => { gotTeams(c); return fetchTeams(); }).then(gotTeams); startBackground(); fetchPush().then(setPush); N.perm().then(setPerm); }, [gotTeams]);
 
   // نفس الأيام تنبني من جديد لو تغيّر التوقيت المختار
   const built = useMemo(() => Object.fromEntries(Object.entries(raws).map(([k, v]) => [k, load(v.raw)])) as Record<string, Day>, [raws, S.tz]);
@@ -62,6 +63,7 @@ function Main({ initial }: { initial: Settings }) {
   const late = loc(now).d > today, tmr = shift(today, 1), rolled = late && !!built[tmr]?.M.length && !!built[today] && over(built[today], now), shownDay = rolled ? tmr : today, was = useRef(shownDay);
   useEffect(() => { const p = was.current; was.current = shownDay; if (p !== shownDay) setCur(c => (c === p ? shownDay : c)); }, [shownDay]);
   useEffect(() => { if (!days.length) return; const id = setTimeout(() => sync(S, days, teams), 400); return () => clearTimeout(id); }, [S, days, teams, perm]);
+  useEffect(() => { const id = setTimeout(() => register(push, S, perm === 'granted'), 1500); return () => clearTimeout(id); }, [push, S.teams, S.bells, S.goals, perm, today]);
 
   // النتائج: كل دقيقتين وقت المباريات، وكل 5 دقائق في غير وقتها، وفور الرجوع للتطبيق
   const last = useRef(Date.now());
@@ -104,7 +106,7 @@ function Main({ initial }: { initial: Settings }) {
     if (v && perm !== 'granted') { if (perm === 'denied') { setSheet(null); setPage(null); setTab('bell'); } else ask(); }
   };
   const follow: Ctx['follow'] = t => { if (Platform.OS !== 'web') Haptics.selectionAsync(); setS(o => ({ ...o, teams: o.teams.some(x => x.i === t.i) ? o.teams.filter(x => x.i !== t.i) : [...o.teams, t] })); };
-  const ctx: Ctx = { S, set, day, days, teams, nt, now, sheet: setSheet, page: setPage, bell, belled, follow };
+  const ctx: Ctx = { S, set, day, days, teams, nt, now, goals: !!push, sheet: setSheet, page: setPage, bell, belled, follow };
   const doneFirst = () => { set({ onb: true }); if (S.teams.length && perm === 'ask') ask(); };
   const at = sheet && 'id' in sheet ? Object.values(built).find(d => d.M.some(m => m.id === sheet.id)) : day, m = sheet && 'id' in sheet ? at?.M.find(x => x.id === sheet.id) : undefined;
   const close = () => setSheet(null);

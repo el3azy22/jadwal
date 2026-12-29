@@ -5,14 +5,14 @@ import { setZone } from './time';
 
 export type Settings = {
   prov?: string; tz: string; teams: (Pick & { off?: boolean })[]; chans: string[]; onlyMine: boolean;
-  remind: boolean; lead: 10 | 30 | 60; ch: boolean; com: boolean;
+  remind: boolean; lead: 10 | 30 | 60; ch: boolean; com: boolean; goals: boolean;
   /** جرس كل مباراة: 1 ذكّرني، 2 ذكّرني عند البداية (الوقت المختار فات)، 0 لا تذكرني */
   bells: Record<string, 0 | 1 | 2>; onb: boolean;
 };
-export const DEF: Settings = { tz: '', teams: [], chans: [], onlyMine: false, remind: true, lead: 30, ch: true, com: true, bells: {}, onb: false };
+export const DEF: Settings = { tz: '', teams: [], chans: [], onlyMine: false, remind: true, lead: 30, ch: true, com: true, goals: true, bells: {}, onb: false };
 
-const get = async <T,>(k: string): Promise<T | null> => { try { const v = await AsyncStorage.getItem(k); return v ? JSON.parse(v) : null; } catch { return null; } };
-const put = (k: string, v: unknown) => AsyncStorage.setItem(k, JSON.stringify(v)).catch(() => {});
+export const get = async <T,>(k: string): Promise<T | null> => { try { const v = await AsyncStorage.getItem(k); return v ? JSON.parse(v) : null; } catch { return null; } };
+export const put = (k: string, v: unknown) => AsyncStorage.setItem(k, JSON.stringify(v)).catch(() => {});
 
 export async function readSettings(): Promise<Settings> {
   const s = { ...DEF, ...(await get<Partial<Settings>>('settings')) };
@@ -48,6 +48,10 @@ export async function dropOldDays(keep: string[]) {
 }
 export async function fetchTeams(): Promise<TeamsFile | null> {
   try { const f = await fetchJson<TeamsFile>('teams.json'); put('teams', f); return f; } catch { return get<TeamsFile>('teams'); }
+}
+/** عنوان سيرفر الأهداف. فاضي = الخاصية مغلقة وما يظهر منها شي */
+export async function fetchPush(): Promise<string> {
+  try { const u = (await fetchJson<{ url?: string }>('push.json')).url ?? ''; put('push:url', u); return u; } catch { return (await get<string>('push:url')) ?? ''; }
 }
 export async function fetchNext(): Promise<NextFile | null> {
   try { const f = await fetchJson<NextFile>('next.json'); put('next', f); return f; } catch { return get<NextFile>('next'); }

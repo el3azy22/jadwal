@@ -1,4 +1,5 @@
 import * as Notifications from 'expo-notifications';
+import Constants from 'expo-constants';
 import { Plan } from './reminders';
 
 Notifications.setNotificationHandler({
@@ -8,6 +9,8 @@ export type Perm = 'granted' | 'denied' | 'ask';
 const read = (p: Notifications.NotificationPermissionsStatus): Perm => (p.granted ? 'granted' : p.canAskAgain ? 'ask' : 'denied');
 export const perm = async () => read(await Notifications.getPermissionsAsync());
 export const askPerm = async () => read(await Notifications.requestPermissionsAsync());
+/** عنوان هالجهاز عند خدمة الإشعارات، نستخدمه للأهداف بس */
+export const pushToken = async () => (await Notifications.getExpoPushTokenAsync({ projectId: Constants.expoConfig?.extra?.eas?.projectId })).data;
 
 let chain: Promise<unknown> = Promise.resolve();
 /** يعيد جدولة كل التنبيهات من جديد، مرة وحدة في كل وقت */

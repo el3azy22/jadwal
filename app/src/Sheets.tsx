@@ -4,7 +4,7 @@ import { addToCalendar } from './calendar';
 import { useApp } from './app-context';
 import { BAR, C } from './config';
 import { ChFoot, MatchRow, moved, Pens } from './Home';
-import { chs, Day, Match, sameCh, shown, st, where, word } from './model';
+import { chs, Day, Match, sameCh, scorers, shown, st, where, word } from './model';
 import { ShareView } from './Share';
 import { cnt, hm, per, TZ } from './time';
 import { Btn, Card, Chip, H, Icon, LeagueTag, Moved, Name, Row, Score, Status, T, TeamCrest } from './ui';
@@ -18,7 +18,7 @@ export function MatchSheet({ m, d, hour }: { m: Match; d: Day; hour?: number }) 
   const { S, now, sheet, bell, belled } = useApp(), [note, setNote] = useState('');
   const s = st(m, d.raw.built, now), sh = shown(m, s), T_ = d.raw.teams, com = m.com ?? {}, P = S.prov ? d.raw.providers[S.prov] : undefined, any = Object.keys(com).length > 0 || !!m.cm?.length, mv = moved(m, s, true), at = P ? where(m, d.raw, S.prov!) : null;
   const side = (k: string) => <View style={{ flex: 1, minWidth: 0, alignItems: 'center', gap: 8 }}><TeamCrest t={T_[k]} s={64} /><Name s={16} w={700}>{T_[k].ar}</Name></View>;
-  const on = belled(m);
+  const on = belled(m), gl = scorers(m, s);
   return (
     <View>
       {hour !== undefined && <Back label={`كل مباريات الساعة ${hour || 12}`} go={() => sheet({ k: 'hour', h: hour })} />}
@@ -30,6 +30,11 @@ export function MatchSheet({ m, d, hour }: { m: Match; d: Day; hour?: number }) 
       </View>
       {mv ? <View style={{ marginTop: -6, marginBottom: 14 }}><Moved label={mv} /></View> : null}
       {m.pens && s === 'ft' ? <View style={{ marginBottom: 14 }}><Pens p={m.pens} /></View> : null}
+      {gl && <View style={{ flexDirection: 'row', marginBottom: 16 }}>
+        {gl.map((x, i) => <View key={i} style={[{ flex: 1, minWidth: 0, gap: 6 }, i ? { paddingStart: 12, borderStartWidth: 1, borderColor: C.line } : { paddingEnd: 12 }]}>
+          {x.map((g, j) => <View key={j} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}><T s={14} w={500} lh={22} style={{ flex: 1 }}>{g.n}</T><View style={{ alignItems: 'flex-end' }}>{g.t.map(t => <T key={t} num s={15} lh={22} c={C.em}>{`\u200e${t}'\u200e`}</T>)}</View></View>)}
+        </View>)}
+      </View>}
       {!!m.v && <Card><View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12 }}><View style={{ width: 42, height: 42, borderRadius: 13, backgroundColor: C.mist, alignItems: 'center', justifyContent: 'center' }}><Icon n="pin" s={25} w={1.8} /></View><View style={{ flex: 1 }}><T s={12.5} c={C.soft} lh={18}>الملعب</T><T s={15.5} w={700} lh={23}>{m.v}</T></View></View></Card>}
       <H>القنوات والمعلقون</H>
       <Card>
