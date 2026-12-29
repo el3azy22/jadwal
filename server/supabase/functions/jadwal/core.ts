@@ -97,9 +97,11 @@ type Info = { m: Ours; T: Record<string, Team>; N: Names; hold?: number };
 const line = (x: Info, s: [number, number]) => `${x.T[x.m.home].ar} ${s[0]} - ${s[1]} ${x.T[x.m.away].ar}`;
 /** اسم الفريق بعد اللام: للعين، لشباب الأهلي */
 export const li = (n: string) => (n.startsWith('ال') ? 'لل' + n.slice(2) : 'ل' + n);
+/** 90+4 عقب كلام عربي تنقلب 4+90، والعلامة \u200e تثبتها */
+const ltr = (t: string) => (t.includes('+') ? `\u200e${t}\u200e` : t);
 function msg(x: Info, i: Side, s: [number, number], g: Goal | undefined, min: string, cid: string, sound: boolean): Push {
   const n = x.T[i ? x.m.away : x.m.home].ar;
-  return { cid, sound, title: `هدف ${li(n)}${min ? ` في الدقيقة ${min}` : ''}`, body: (g?.a ? g.a + kind[g.k] + '\n' : '') + line(x, s) };
+  return { cid, sound, title: `هدف ${li(n)}${min ? ` في الدقيقة ${ltr(min)}` : ''}`, body: (g?.a ? g.a + kind[g.k] + '\n' : '') + line(x, s) };
 }
 
 /** خطوة وحدة: من الحالة السابقة وبيانات المصدر الآن إلى الحالة اليديدة والإشعارات */

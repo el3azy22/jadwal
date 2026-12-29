@@ -69,3 +69,8 @@ test('الاسم بكتابة ثانية نعرفه، ولو في لاعبين �
   assert.deepEqual(['Ramy Rabia', 'Georgios Giakoumakis', 'Hussein Najm', 'Aymane El Hassouni', 'Mohammed Maran'].map(a), ['رامي ربيعة', 'جياكوماكيس', 'حسين نجم', 'أيمن الحسوني', 'محمد مران']);
   assert.deepEqual(['Mohamed Ali', 'Saleem Saad', 'Hussein Nadim', 'Ahmed Rabia', 'S. Saad'].map(a), ['', '', '', '', '']);
 });
+
+test('الوقت بدل الضايع ما ينقلب في العنوان', () => {
+  const r = run([fx(0, 0), fx(0, 1, [ev(90, 2, 'Rami Rabia', 'Normal Goal', 4)])]);
+  assert.equal(r[1].push[0].title, 'هدف للعين في الدقيقة \u200e90+4\u200e');
+});
