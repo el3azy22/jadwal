@@ -62,18 +62,18 @@ export function make(E: Env) {
   const drop = (t: string[]) => (t.length ? sql`delete from goals.devices where token = any(${t})` : null);
   /** 100 جهاز في الطلب، و5 طلبات في الثانية بحد أقصى (Expo يسمح بـ600 إشعار في الثانية) */
   async function send(p: Push, m: string, keys: string[]) {
-    const to: string[] = (await sql`select token from goals.devices where (keys && ${keys} or ${m} = any(on_)) and not ${m} = any(off_)`).map((r: { token: string }) => r.token);
+    const all: { token: string; pic: boolean }[] = await sql`select token, pic from goals.devices where (keys && ${keys} or ${m} = any(on_)) and not ${m} = any(off_)`;
     const dead: string[] = [], tk: { id: string; token: string }[] = [], jobs: Promise<void>[] = [];
-    for (let i = 0; i < to.length; i += 100) {
-      if (i) await new Promise(f => setTimeout(f, 200));
+    for (const pic of [false, true]) for (let to = all.filter(x => (x.pic && !!p.pic) === pic).map(x => x.token), i = 0; i < to.length; i += 100) {
+      if (jobs.length) await new Promise(f => setTimeout(f, 200));
       const part = to.slice(i, i + 100);
-      jobs.push(post('send', { to: part, title: p.title, body: p.body, ...(p.sound ? { sound: 'default' } : { interruptionLevel: 'passive' }), collapseId: p.cid, threadId: m.slice(-60), ttl: 1800, priority: 'high', data: { id: m } }).then(d => {
+      jobs.push(post('send', { to: part, title: p.title, body: pic ? p.pic!.body : p.body, ...(pic ? { categoryId: 'goal' } : {}), ...(p.sound ? { sound: 'default' } : { interruptionLevel: 'passive' }), collapseId: p.cid, threadId: m.slice(-60), ttl: 1800, priority: 'high', data: { id: m, ...(pic ? p.pic!.data : {}) } }).then(d => {
         (Array.isArray(d) ? d : []).forEach((x, j) => { if (x.status === 'ok') tk.push({ id: x.id, token: part[j] }); else if (x.details?.error === 'DeviceNotRegistered') dead.push(part[j]); else log('ticket', x.message); });
       }));
     }
     await Promise.all(jobs); await drop(dead);
     if (tk.length) await sql`insert into goals.tickets (id, token) select * from unnest(${tk.map(x => x.id)}::text[], ${tk.map(x => x.token)}::text[]) on conflict do nothing`;
-    return to.length;
+    return all.length;
   }
   /** عقب ربع ساعة نسأل عن الإيصالات: الجهاز اللي انحذف منه التطبيق نشيله */
   async function receipts() {
@@ -151,7 +151,7 @@ export function make(E: Env) {
     if (typeof b?.token !== 'string' || !/^Expo(nent)?PushToken\[[\w-]{10,64}\]$/.test(b.token)) return json({ error: 'token' }, 400);
     const keys = list(b.keys, 2000), on = list(b.on, 80), off = list(b.off, 80);
     if (!keys.length && !on.length) { await sql`delete from goals.devices where token = ${b.token}`; return json({ ok: true }); }
-    await sql`insert into goals.devices (token, keys, on_, off_) values (${b.token}, ${keys}, ${on}, ${off}) on conflict (token) do update set keys = excluded.keys, on_ = excluded.on_, off_ = excluded.off_, seen = now()`;
+    await sql`insert into goals.devices (token, keys, on_, off_, pic) values (${b.token}, ${keys}, ${on}, ${off}, ${b.pic === true}) on conflict (token) do update set keys = excluded.keys, on_ = excluded.on_, off_ = excluded.off_, pic = excluded.pic, seen = now()`;
     return json({ ok: true });
   }
   /** الهدافون لصفحتنا: tools/live.py يقراها ويكتبها في بيانات اليوم. [الطرف، الاسم، الدقيقة، النوع] */

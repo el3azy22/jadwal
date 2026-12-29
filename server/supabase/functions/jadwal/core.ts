@@ -4,9 +4,10 @@ export type Side = 0 | 1;
 export type Goal = { i: Side; p: string; a: string; t: string; k: 'n' | 'p' | 'o' };
 export type Pend = { i: Side; n: number; cid: string; at: number };
 export type State = { m: string; fid: number; s: [number, number]; g: Goal[]; at: number; rev: number; down: number; pend: Pend[]; done: boolean };
-export type Push = { cid: string; title: string; body: string; sound: boolean };
+/** pic: للأجهزة اللي تعرض صورة عند الضغط المطول. نصها النتيجة بس، والهداف في الصورة. إلغاء الهدف بدونها */
+export type Push = { cid: string; title: string; body: string; sound: boolean; pic?: { body: string; data: Record<string, unknown> } };
 export type Ours = { id: string; home: string; away: string; league: string; t: number };
-export type Team = { ar: string; k: string[] };
+export type Team = { ar: string; k: string[]; logo?: string | null };
 export type Names = Record<string, [string, string][]>;
 type Ev = { time: { elapsed: number; extra: number | null }; team: { id: number }; player: { id: number | null; name: string | null }; type: string; detail: string; comments: string | null };
 export type Fixture = {
@@ -101,8 +102,9 @@ export const li = (n: string) => (n.startsWith('ال') ? 'لل' + n.slice(2) : '
 /** 90+4 عقب كلام عربي تنقلب 4+90، والعلامة \u200e تثبتها */
 const ltr = (t: string) => (t.includes('+') ? `\u200e${t}\u200e` : t);
 function msg(x: Info, i: Side, s: [number, number], g: Goal | undefined, min: string, cid: string, sound: boolean): Push {
-  const n = x.T[i ? x.m.away : x.m.home].ar;
-  return { cid, sound, title: `هدف ${li(n)}${min ? ` في الدقيقة ${ltr(min)}` : ''}`, body: (g?.a ? g.a + kind[g.k] + '\n' : '') + line(x, s) };
+  const n = x.T[i ? x.m.away : x.m.home].ar, side = (k: string) => [x.T[k].ar, x.T[k].logo ?? ''];
+  const pic = { body: line(x, s), data: { h: side(x.m.home), a: side(x.m.away), s: [...s], i, min, p: g?.a ?? '', g: g?.k ?? 'n' } };
+  return { pic, cid, sound, title: `هدف ${li(n)}${min ? ` في الدقيقة ${ltr(min)}` : ''}`, body: (g?.a ? g.a + kind[g.k] + '\n' : '') + line(x, s) };
 }
 
 /** خطوة وحدة: من الحالة السابقة وبيانات المصدر الآن إلى الحالة اليديدة والإشعارات */

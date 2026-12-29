@@ -29,7 +29,7 @@ before(async () => {
   if (skip) return;
   const { default: postgres } = await import(process.env.PGLIB ?? 'postgres');
   sql = postgres(process.env.PG!, { onnotice: () => {} });
-  await sql.unsafe('drop schema if exists goals cascade'); await sql.unsafe(readFileSync(new URL('../supabase/migrations/20261228120000_goals.sql', import.meta.url), 'utf8'));
+  await sql.unsafe('drop schema if exists goals cascade'); for (const f of ['20261228120000_goals', '20261230160000_pic']) await sql.unsafe(readFileSync(new URL(`../supabase/migrations/${f}.sql`, import.meta.url), 'utf8'));
   tick = (await sql`select v from goals.kv where k = 'tick'`)[0].v;
   app = make({ sql, fetch: fake, key: 'k', now: () => now, log: () => {} });
 });
@@ -84,6 +84,16 @@ test('Highlightly: سؤال كل دقيقة، والهدف باسمه، والإ
   await sql`insert into goals.kv (k, v) values ('on', 'false')`; now += 6e4; assert.deepEqual(await go(), { off: 'paused' }); await sql`delete from goals.kv where k = 'on'`; app = was;
 });
 
+test('صورة الهدف: للأجهزة اللي تعرضها بس', { skip }, async () => {
+  await sql`delete from goals.live`; await sql`delete from goals.devices`; await sql`update goals.kv set v = '0' where k = 'lease'`; dead = ''; sent = []; now = Date.parse('2026-12-24T15:34:00Z');
+  await post('register', { token: tok(1), keys: ['c|uae_ain'], on: [], off: [] }); await post('register', { token: tok(2), keys: ['c|uae_ain'], on: [], off: [], pic: true });
+  live = [f(0, 0)]; await go(); live = [f(0, 1, [{ ...goal, time: { elapsed: 90, extra: 4 } }])]; await go();
+  assert.equal(sent.length, 2); const [a, b] = sent; assert.deepEqual([a.to, b.to], [[tok(1)], [tok(2)]]);
+  assert.equal(a.body, 'رامي ربيعة\nالشارقة 0 - 1 العين'); assert.equal(a.categoryId, undefined); assert.deepEqual(a.data, { id: 'm-1' });
+  assert.equal(b.title, a.title); assert.equal(b.body, 'الشارقة 0 - 1 العين'); assert.equal(b.categoryId, 'goal');
+  assert.deepEqual(b.data, { id: 'm-1', h: ['الشارقة', ''], a: ['العين', ''], s: [0, 1], i: 1, min: '90+4', p: 'رامي ربيعة', g: 'n' });
+  sent = []; live = [f(0, 0)]; await go(); await go(); assert.equal(sent.length, 1); assert.match(sent[0].title, /^إلغاء/); assert.equal(sent[0].categoryId, undefined); assert.deepEqual(sent[0].to.sort(), [tok(1), tok(2)].sort());
+});
 test('باقي وقت اللعب', () => {
   const T = Date.parse('2026-12-24T12:00:00Z'), M = 6e4;
   assert.equal(playLeft([T], T), 130 * M); assert.equal(playLeft([T, T + 60 * M], T), 190 * M); assert.equal(playLeft([T, T + 300 * M], T), 260 * M);
