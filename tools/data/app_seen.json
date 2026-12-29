@@ -2881,6 +2881,20 @@
 "n": "النادي الرياضي لحمام الأنف",
 "p": 0
 },
+"fs:Haras El Hodood|egypt": {
+"c": "#9A0623",
+"cc": "egypt",
+"g": "cm8307v3.png",
+"in": 1,
+"k": [
+"fs:Haras El Hodood",
+"haras el hodood@egypt",
+"حرس الحدود@egypt"
+],
+"l": "دوري الدرجة الثانية المصري",
+"n": "حرس الحدود",
+"p": 1
+},
 "fs:Harrach|algeria": {
 "c": null,
 "cc": "algeria",
@@ -3394,6 +3408,20 @@
 "l": "الدوري البرتغالي",
 "n": "ماريتيمو",
 "p": 0
+},
+"fs:Masar|egypt": {
+"c": "#0D6B09",
+"cc": "egypt",
+"g": "cm89524v2.png",
+"in": 1,
+"k": [
+"fs:Masar",
+"masar@egypt",
+"مسار@egypt"
+],
+"l": "دوري الدرجة الثانية المصري",
+"n": "مسار",
+"p": 1
 },
 "fs:Megrine|tunisia": {
 "c": "#A2131F",
