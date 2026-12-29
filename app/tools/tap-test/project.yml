@@ -1,0 +1,16 @@
+# يضغط على المباريات في التطبيق نفسه على آيفون تجريبي (.github/workflows/tap-test.yml)
+name: TapTest
+options: { bundleIdPrefix: ae.el3azy.test, deploymentTarget: { iOS: "16.4" } }
+settings: { SWIFT_VERSION: "5.0", CODE_SIGN_IDENTITY: "-", TARGETED_DEVICE_FAMILY: "1", MARKETING_VERSION: "1.0", CURRENT_PROJECT_VERSION: "1" }
+targets:
+  Host: { type: application, platform: iOS, sources: [Host.swift], info: { path: gen/Host.plist, properties: { UILaunchScreen: {} } } }
+  UITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests.swift, rows.json]
+    settings: { GENERATE_INFOPLIST_FILE: "YES" }
+    dependencies: [{ target: Host }]
+schemes:
+  Host:
+    build: { targets: { Host: all, UITests: [test] } }
+    test: { targets: [UITests] }
