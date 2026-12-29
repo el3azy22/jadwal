@@ -59,7 +59,8 @@ jobs:
           grep -E 'error:|passed|failed|^SEEN|TEST' "$RUNNER_TEMP/t.log" | tail -260
           # لو الصورة ما طلعت: شو قال النظام عن الإضافة
           [ $code = 0 ] || xcrun simctl spawn "$id" log show --last 6m --style compact --predicate 'process == "Notify" OR eventMessage CONTAINS "ae.el3azy.test.Host.notify"' 2>/dev/null | grep -iE 'error|fault|exception|fail|crash|principal|class' | cut -c1-300 | tail -40 | sed 's/^/NLOG /'
-          for f in ~/Library/Logs/DiagnosticReports/Notify*; do [ -f "$f" ] && grep -m12 -E '"(type|signal|symbol|reason|message)"|exception' "$f" | cut -c1-300 | sed 's/^/NLOG /'; done; true
+          [ $code = 0 ] || xcrun simctl spawn "$id" log show --last 6m --style compact --predicate 'process == "Notify"' 2>/dev/null | cut -c1-260 | tail -60 | sed 's/^/NLOG /'
+          sleep 5; python3 crash.py || true
           mkdir -p "$RUNNER_TEMP/look/cases"
           xcrun xcresulttool export attachments --path "$RUNNER_TEMP/r.xcresult" --output-path "$RUNNER_TEMP/look" || true
           cp "$(xcrun simctl get_app_container "$id" ae.el3azy.test.Host data)"/Documents/*.png "$RUNNER_TEMP/look/cases/" || true
