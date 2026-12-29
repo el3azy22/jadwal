@@ -6,10 +6,11 @@ final class UITests: XCTestCase {
     let app = XCUIApplication(), sb = XCUIApplication(bundleIdentifier: "com.apple.springboard")
     app.launchEnvironment["CASE"] = id; app.launch()
     let ok = sb.alerts.buttons.element(boundBy: 1)
-    if ok.waitForExistence(timeout: 6) { ok.tap() }
+    if ok.waitForExistence(timeout: 15) { ok.tap() }
     XCUIDevice.shared.press(.home)
-    let b = sb.otherElements["NotificationShortLookView"].firstMatch
-    XCTAssertTrue(b.waitForExistence(timeout: 30)); shot("\(id)-small")
+    let b = sb.descendants(matching: .any)["NotificationShortLookView"].firstMatch, seen = b.waitForExistence(timeout: 90)
+    shot("\(id)-small")
+    guard seen else { print(sb.debugDescription.components(separatedBy: "\n").filter { $0.contains("Notif") || $0.contains("Alert") }.prefix(30).map { "SEEN " + $0 }.joined(separator: "\n")); return XCTFail("no banner") }
     b.press(forDuration: 1.6); sleep(4); shot("\(id)-big")
     // بدون الزر ما في مشاركة
     XCTAssertTrue(sb.buttons["شارك المباراة"].exists || sb.staticTexts["شارك المباراة"].exists)

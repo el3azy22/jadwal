@@ -42,10 +42,11 @@ jobs:
           xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" -b >/dev/null
           code=0
           xcodebuild test -project NotifyTest.xcodeproj -scheme Host -destination "id=$id" -resultBundlePath "$RUNNER_TEMP/r.xcresult" > "$RUNNER_TEMP/t.log" 2>&1 || code=$?
-          grep -E 'error:|passed|failed|TEST' "$RUNNER_TEMP/t.log" | tail -30
+          grep -E 'error:|passed|failed|^SEEN|TEST' "$RUNNER_TEMP/t.log" | tail -60
           mkdir -p "$RUNNER_TEMP/look/cases"
           xcrun xcresulttool export attachments --path "$RUNNER_TEMP/r.xcresult" --output-path "$RUNNER_TEMP/look" || true
           cp "$(xcrun simctl get_app_container "$id" ae.el3azy.test.Host data)"/Documents/*.png "$RUNNER_TEMP/look/cases/" || true
+          python3 show.py "$RUNNER_TEMP/look"
           exit $code
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
