@@ -327,7 +327,9 @@ def main():
         us = {m[x] for m in out["matches"] for x in ("home", "away")}; out["teams"] = {k: v for k, v in out["teams"].items() if k in us}
         ul = {m["league"] for m in out["matches"]}; out["leagues"] = {k: v for k, v in out["leagues"].items() if k in ul}
         print("مباريات بدون قناة معروفة ما نعرضها:", len(gone))
-    alerts = []
+    alerts = []; health = []
+    try: health = info.HEALTH
+    except NameError: health = ["قراءة القنوات والمعلقين تعطّلت"]
     try:
         import verify
         alerts = verify.run(out, prev)
@@ -336,6 +338,7 @@ def main():
         import audit
         alerts += audit.run(out)   # مباراة ناقصة عندنا، أو بطولة ما طابقت اسمها
     except Exception as e: print("audit: تعذّر", repr(e)); alerts.append("مقارنة الجدول بالمصدر الثاني تعطّلت")
+    alerts += health
     alerts += [f"بطولة عربية جديدة تظهر باسم إنجليزي، أضف اسمها العربي في fs_comps.json: {c}" for c in sorted(NEW_COMPS) if any(m["league"] == "fs:" + c for m in out["matches"])]
     for m in out["matches"]: m.pop("_ts", None)
     out["matches"].sort(key=lambda m: (-m["power"], m["mins"]))
