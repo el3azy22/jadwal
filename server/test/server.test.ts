@@ -75,5 +75,12 @@ test('Highlightly: سؤال كل دقيقة، والهدف باسمه، والإ
   assert.equal((await sql`select st from goals.live`)[0].st.g.length, 1);
   assert.equal((await post('probe', { path: '/leagues' })).status, 401); assert.equal((await post('probe', { path: '@evil.com/x' }, { 'x-tick': tick })).status, 400);
   assert.equal((await (await post('probe', { path: '/leagues' }, { 'x-tick': tick })).json()).status, 200);
+  // عقب وقفة طويلة (بين الشوطين) الهدافون يتمون
+  now += 12 * 6e4; await go(); assert.equal((await sql`select st from goals.live`)[0].st.g.length, 1); assert.equal(sent.length, 1);
+  // التوفير: محد يتابع المباراة = ولا طلب، ومتابعة = كل 90 ثانية
+  await sql`insert into goals.kv (k, v) values ('thrift', '90')`; await sql`update goals.devices set keys = '{c|other}', on_ = '{}'`;
+  now += 6e4; let q = n; assert.deepEqual(await go(), { live: 0 }); assert.equal(n, q);
+  await sql`update goals.devices set keys = '{c|uae_ain}' where token = ${tok(9)}`; for (let i = 0; i < 12; i++) await go(); assert.equal(n, q + 2);
+  await sql`delete from goals.kv where k = 'thrift'`; now += 9e4;
   await sql`insert into goals.kv (k, v) values ('on', 'false')`; now += 6e4; assert.deepEqual(await go(), { off: 'paused' }); await sql`delete from goals.kv where k = 'on'`; app = was;
 });

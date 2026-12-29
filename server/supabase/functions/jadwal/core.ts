@@ -90,7 +90,8 @@ export function goals(f: Fixture, s: [number, number], keys: [string, string], N
 }
 
 export const OVER = ['FT', 'AET', 'PEN', 'AWD', 'WO', 'ABD', 'CANC', 'PST', 'SUSP'];
-const LATE = 8 * 6e4, GAP = 10 * 6e4;
+const LATE = 8 * 6e4;
+export const GAP = 10 * 6e4;
 const kind = { n: '', p: ' (ركلة جزاء)', o: ' (هدف عكسي)' };
 /** hold: كم مرة ورا بعض لازم تتم النتيجة أقل قبل ما نقول «إلغاء هدف» */
 type Info = { m: Ours; T: Record<string, Team>; N: Names; hold?: number };

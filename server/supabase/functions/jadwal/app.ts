@@ -1,5 +1,5 @@
 import { apiFootball, type Source, type SourceEnv } from './source.ts';
-import { type Fixture, type Names, OVER, type Ours, pair, type Push, type State, step, type Team } from './core.ts';
+import { GAP, type Fixture, type Names, OVER, type Ours, pair, type Push, type State, step, type Team } from './core.ts';
 
 // deno-lint-ignore no-explicit-any
 type Sql = any;
@@ -82,17 +82,25 @@ export function make(E: Env) {
       const T = day.teams, t0 = Date.parse(day.date + 'T00:00:00+04:00'), nt = pl?.nt ?? [], N = pl?.p ?? {};
       const ours: Ours[] = day.matches.filter(m => T[m.home] && T[m.away] && m.status !== 'PST').map(m => ({ id: m.id, home: m.home, away: m.away, league: m.league, t: t0 + m.mins * 6e4 }));
       const old = new Map<string, State>((await sql`select match, st from goals.live where match = any(${ours.map(m => m.id)})`).map((r: any) => [r.match, r.st]));
+      const keysOf = (m: Ours) => [m.home, m.away, ...T[m.home].k, ...T[m.away].k].map(k => (nt.includes(m.league) ? 'n|' : 'c|') + k);
       // من 3 دقايق قبل البداية (عشان نحفظ 0-0) لين تخلص، وحدها 4 ساعات
-      const live = ours.filter(m => t > m.t - 3 * 6e4 && t < m.t + 4 * 36e5 && !old.get(m.id)?.done);
+      let live = ours.filter(m => t > m.t - 3 * 6e4 && t < m.t + 4 * 36e5 && !old.get(m.id)?.done);
+      // الباقة المجانية (thrift = كم ثانية بين الأسئلة): بس المباريات اللي يتابعها جهاز مسجل
+      const thrift = Number((await get('thrift'))?.v) || 0;
+      if (thrift && live.length) {
+        const yes = await Promise.all(live.map(async m => (await sql`select 1 from goals.devices where (keys && ${keysOf(m)} or ${m.id} = any(on_)) and not ${m.id} = any(off_) limit 1`).length > 0));
+        live = live.filter((_, i) => yes[i]);
+      }
       if (!live.length) { await receipts(); return { live: 0 }; }
-      if (src.every) free = t + src.every - 2000;
+      if (src.every) free = t + Math.max(src.every, thrift * 1000) - 2000;
       const fs = (await src.live(live, ours, T)).filter(f => !OVER.includes(f.fixture.status.short)), by = new Map<string, Fixture>();
       const fid = new Map([...old].map(([k, s]) => [s.fid, k]));
       for (const f of fs) { const id = fid.get(f.fixture.id) ?? pair(f, live.filter(m => !old.has(m.id)), T)?.id; if (id && live.some(m => m.id === id)) by.set(id, f); }
       // نحتاج التفاصيل: خلصت وطلعت من قائمة المباشر، أو نترقب اسم الهداف والقائمة بدون أحداث
       const ask = live.map(m => old.get(m.id)).filter(s => s && (!by.has(s.m) || (s.pend.length && !by.get(s.m)!.events))).map(s => s!.fid);
       for (const f of await src.byId(ask)) by.set(fid.get(f.fixture.id)!, f);
-      const bare = live.filter(m => { const f = by.get(m.id), s = old.get(m.id); return f && s && !f.events && (f.goals.home !== s.s[0] || f.goals.away !== s.s[1]); }).map(m => by.get(m.id)!.fixture.id);
+      // النتيجة تغيرت، أو أول مرة نشوفها (أو عقب وقفة) وفيها أهداف: نجيب الهدافين
+      const bare = live.filter(m => { const f = by.get(m.id), s = old.get(m.id); const [h, a] = s && t - s.at <= GAP ? s.s : [0, 0]; return f && !f.events && ((f.goals.home ?? 0) !== h || (f.goals.away ?? 0) !== a); }).map(m => by.get(m.id)!.fixture.id);
       if (bare.length) for (const f of await src.byId(bare)) { const id = [...by].find(([, x]) => x.fixture.id === f.fixture.id)?.[0]; if (id) by.set(id, f); }
       const out: { p: Push; m: Ours }[] = [];
       for (const m of live) {
@@ -105,8 +113,7 @@ export function make(E: Env) {
       }
       const sent = [];
       for (const { p, m } of out) {
-        const x = nt.includes(m.league) ? 'n|' : 'c|', keys = [m.home, m.away, ...T[m.home].k, ...T[m.away].k].map(k => x + k);
-        sent.push([p.title, await send(p, m.id, keys)]);
+        sent.push([p.title, await send(p, m.id, keysOf(m))]);
       }
       if (sent.length) log('sent', JSON.stringify(sent));
       return { live: live.length, paired: by.size, sent: sent.length };
