@@ -1,0 +1,50 @@
+# مؤقت: يجرب كتابة الإشعار الصغير على آيفون إنجليزي وعربي. بدون أسرار
+name: notify-text
+on:
+  push:
+    branches: [claude/project-thread-y0grp0]
+    paths: [app/tools/notify-text-test/**, .github/workflows/notify-text.yml]
+permissions:
+  contents: read
+concurrency:
+  group: notify-text
+  cancel-in-progress: true
+jobs:
+  text:
+    if: github.repository == 'el3azy22/jadwal'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-15, macos-26-intel]
+        lang: [en, ar]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Try the texts
+        working-directory: app/tools/notify-text-test
+        env:
+          L: ${{ matrix.lang }}
+        run: |
+          brew install xcodegen >/dev/null 2>&1
+          i=gen/Assets.xcassets/AppIcon.appiconset; mkdir -p $i; cp ../../assets/icon.png $i/
+          echo '{"images":[{"filename":"icon.png","idiom":"universal","platform":"ios","size":"1024x1024"}],"info":{"author":"xcode","version":1}}' > $i/Contents.json
+          xcodegen -q
+          id=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];r=sorted((k for k in d if 'iOS' in k and d[k]),key=lambda k:[int(x) for x in k.split('iOS-')[1].split('-')])[-1];print(r,file=sys.stderr);print(next(x['udid'] for x in d[r] if 'Pro' in x['name'] and 'Max' not in x['name']))")
+          xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" -b >/dev/null
+          if [ "$L" = ar ]; then
+            xcrun simctl spawn "$id" defaults write "Apple Global Domain" AppleLanguages -array ar-AE
+            xcrun simctl spawn "$id" defaults write "Apple Global Domain" AppleLocale -string ar_AE
+            xcrun simctl shutdown "$id"; xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" -b >/dev/null
+          fi
+          xcodebuild build-for-testing -project TextTest.xcodeproj -scheme Host -destination "id=$id" -derivedDataPath "$RUNNER_TEMP/dd" > "$RUNNER_TEMP/b.log" 2>&1 || { grep error: "$RUNNER_TEMP/b.log"; exit 1; }
+          sleep 45
+          for try in 1 2 3; do
+            code=0
+            xcodebuild test-without-building -project TextTest.xcodeproj -scheme Host -destination "id=$id" -derivedDataPath "$RUNNER_TEMP/dd" -parallel-testing-enabled NO > "$RUNNER_TEMP/t.log" 2>&1 || code=$?
+            grep -qE 'failed to initialize|Timed out' "$RUNNER_TEMP/t.log" || break
+          done
+          grep -E 'error:|passed|failed|^SEEN|^IMG|^ADD' "$RUNNER_TEMP/t.log"
+          exit $code
