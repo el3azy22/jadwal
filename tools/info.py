@@ -34,7 +34,7 @@ def channel(t):
                    (r"(?:أبو\s?ظبي|ad sports|abu dhabi)\D{0,12}([12])\b", "ad%s"), (r"(?:دبي|dubai)\D{0,12}([12])\b", "dx%s")):
         m = re.search(pat, t, re.I)
         if m: return f % m.group(1)
-    for pat, c in ((r"شاهد|shahid", "shd"), (r"mbc\s*action|أكشن", "mba"), (r"on\s*sport\s*max", "onm"), (r"on\s*sport|أون", "on"), (r"عُ?مان", "om"), (r"الأردن", "jo"), (r"bein", "bn")):
+    for pat, c in ((r"شاهد|shahid", "shd"), (r"mbc\s*action|أكشن", "mba"), (r"on\s*sport\s*plus|أون\s*سبورت\s*بلس", "onp"), (r"on\s*sport\s*max", "onm"), (r"on\s*sport|أون", "on"), (r"عُ?مان", "om"), (r"الأردن", "jo"), (r"bein", "bn")):
         if re.search(pat, t, re.I): return c
     return ""
 
@@ -227,7 +227,7 @@ def apply_guide(out, old):
     M, T = out["matches"], out["teams"]; G = guide(out["date"]); g = gmatch(M, T, G); n = 0
     for m in M:
         cs = g.get(m["id"]) or (old.get(m["id"], {}).get("g") if not G else None)
-        com = m.get("com") or {}; key = next(iter(com), None)
+        com = m.get("com") or {}; key = next(iter(com), None); m.pop("g", None)
         if cs:
             n += 1; m["g"] = cs; rest = [c for c in m["channels"] if not bein(c) and c not in ("na", "tod")]
             first = [key] if key in cs else []
@@ -303,13 +303,17 @@ def ys_rows(s):
         mn = (int(t.group(1)) % 12 + (12 if t.group(3) == "م" else 0)) * 60 + int(t.group(2)) if t and t.group(3) else None
         out.append((x.group(1), html.unescape(x.group(2)), html.unescape(x.group(3)), mn))
     return out
-def ys_pick(ours, rows):
+def ys_off(ours, rows):
+    """فرق توقيت الصفحة عن الإمارات بالدقايق، من المباريات المتطابقة بالاسم. None: ما عرفناه"""
+    df = [(o[1] - r[3]) % 1440 for o in ours for r in rows if r[3] is not None and sim(o[2], r[1]) + sim(o[3], r[2]) == 2]
+    return max(set(df), key=df.count) if df else None
+def ys_pick(ours, rows, off=None, league=False):
     """ours: [(مفتاح، دقيقة، أرض، ضيف)] ← {مفتاح: رابط}. كل رابط لمباراة وحدة. توقيت الصفحة يتغير حسب مكان الجهاز، فنعرف الفرق من المباريات المتطابقة بالاسم.
-    اسمان متشابهان في دوريين (حطين × الطليعة في سوريا والسعودية): الوقت يفصل بينهما، وبلا وقت نتركهما"""
+    اسمان متشابهان في دوريين (حطين × الطليعة في سوريا والسعودية): الوقت يفصل بينهما، وبلا وقت نتركهما.
+    league: الصفحة صفحة نفس البطولة ونفس اليوم. يكفي اسم واحد واضح ونفس الوقت، لأن الفريق ما يلعب مباراتين مع بعض («بتروجت» عندهم «السويس بتروجيت»)"""
     c = [(sim(o[2], r[1]) + sim(o[3], r[2]), min(sim(o[2], r[1]), sim(o[3], r[2])), i, j) for i, o in enumerate(ours) for j, r in enumerate(rows)]
     c = [x for x in c if x[1] >= .65 and x[0] >= 1.65]
-    df = [(ours[i][1] - rows[j][3]) % 1440 for t, _, i, j in c if t == 2 and rows[j][3] is not None]
-    off = max(set(df), key=df.count) if df else None
+    if off is None: off = ys_off(ours, rows)
     def late(i, j):
         if off is None or rows[j][3] is None: return None
         x = (ours[i][1] - rows[j][3] - off) % 1440; return min(x, 1440 - x)
@@ -319,26 +323,39 @@ def ys_pick(ours, rows):
         if i in ui or j in uj: continue
         if any(x[3] == j and x[2] != i and x[2] not in ui and x[:2] == (t, l) for x in c): uj.add(j); continue   # مباراتان بنفس التشابه والوقت: ما نخمّن
         ui.add(i); uj.add(j); out[ours[i][0]] = rows[j][0]
+    if league and off is not None:
+        near = lambda i, j: max(sim(ours[i][2], rows[j][1]), sim(ours[i][3], rows[j][2])) >= .9 and (late(i, j) if late(i, j) is not None else 99) <= 5
+        for i in set(range(len(ours))) - ui:
+            js = [j for j in range(len(rows)) if j not in uj and near(i, j)]
+            if len(js) == 1 and sum(near(k, js[0]) for k in set(range(len(ours))) - ui) == 1: out[ours[i][0]] = rows[js[0]][0]
     return out
 def ys_list():
     """مباريات اليوم من صفحة YSscores"""
     s = S.get(YS + "fixtures", cache=S.SRC / "ys_fixtures.html", ttl=600)
     return ys_rows(s)
-def ys_league(path):
-    """مباريات بطولة من صفحتها في YSscores (الجولة الحالية والجايات): تغطي باكر وأمس بعد، وصفحة اليوم لليوم فقط"""
-    s = S.get(YS + path, cache=S.SRC / ("ys_l" + re.sub(r"\D", "", path) + ".html"), ttl=3000)
-    return ys_rows(s)
+def ys_league(path, day):
+    """مباريات بطولة من صفحتها في YSscores: تغطي باكر وأمس بعد، وصفحة اليوم لليوم فقط. نأخذ مباريات اليوم المطلوب (وجاره، لأن توقيت الصفحة غير توقيتنا)"""
+    s = S.get(YS + path, cache=S.SRC / ("ys_l" + re.sub(r"\D", "", path) + ".html"), ttl=3000); d = dt.date.fromisoformat(day); out = {}
+    for b in re.split(r'(?=<div class="matches-week-title)', s)[1:]:
+        x = re.search(r'class="date">[^<]*?(\d\d)-(\d\d)-(\d{4})', b)
+        if x and abs((dt.date(int(x[3]), int(x[2]), int(x[1])) - d).days) <= 1: out.update({r[0]: r for r in ys_rows(b)})   # الجارية تنكتب مرتين في الصفحة
+    return list(out.values())
+def ys_paths(leagues):
+    """بطولتنا ← صفحتها في YSscores، من data/ys_comps.json بالاسم"""
+    ids = {v[0]: k for k, v in json.load(open(DATA / "ys_comps.json")).items() if k != "_note"}
+    return {l: f"championship/{ids[x['ar']]}/x" for l, x in leagues.items() if x["ar"] in ids}
 # بطولات قنواتها تختلف من مباراة لمباراة: القنوات من المصدر فقط. إذا ما ذكرها يطلع «لم تُعلن القناة» بلا قناة ثابتة
 YS_ONLY = {"301": "championship/9468/UAE-Pro-League"}
-def ys_info(url):
+def ys_info(url, ttl=3000):
     """[(نص القناة، المعلق)] من قسم «معلومات اللقاء»"""
     u = urllib.parse.quote(url, safe=":/%"); c = S.SRC / ("ys_" + re.sub(r"\D", "", url.split("/match/")[1].split("/")[0]) + ".html")
+    fresh = c.exists() and time.time() - c.stat().st_mtime < ttl
     for k in range(2):
-        try: p = S.get(u, cache=c, ttl=3000); break
+        try: p = S.get(u, cache=c, ttl=ttl); break
         except urllib.error.HTTPError as e:
             if e.code != 429 or k: raise
             time.sleep(20)   # الموقع يحد عدد الطلبات: ننطر ونعيد مرة وحدة
-    time.sleep(1.5)
+    if not fresh: time.sleep(1.5)   # محفوظة عندنا: ما طلبنا شي من الموقع
     t = re.sub(r"<script.*?</script>|<style.*?</style>", "", p, flags=re.S)
     t = [x.strip(" \u200f\u200e") for x in html.unescape(re.sub(r"<[^>]+>", "\n", t)).split("\n")]; t = [x for x in t if x]
     if "معلومات اللقاء" not in t: return []
@@ -349,45 +366,61 @@ def ys_info(url):
         ch = b[1] if len(b) > 1 else ""; k = b[3] if len(b) > 3 and b[2] == "المعلق" else ""
         return [(ch, k)]
     return []
-def merge(chs, src, others):
-    """قنوات المباراة من كل المصادر مع بعض. اللي كانت عندنا واختفت من مصدر تبقى، إلا إذا مصدر ثاني قرأناه الحين ما يذكرها بعد"""
-    keep = [c for c in chs if c != "na" and (c in src or c == "tod" or not others or any(c in o for o in others))]
+def merge(chs, src, others, lock=()):
+    """قنوات المباراة من كل المصادر مع بعض. اللي كانت عندنا واختفت من مصدر تبقى، إلا إذا مصدر ثاني قرأناه الحين ما يذكرها بعد.
+    رقم القناة تبدّل عند المصدر (أبوظبي 1 ← أبوظبي 2): ناخذ اليديد ونشيل القديم. lock: قنوات من الجدول الرسمي ما يغيرها غيره"""
+    moved = lambda c: c not in src and c not in lock and c not in ("tod", "shd") and any(net(x) == net(c) and x not in (net(x), "bn") for x in src)
+    keep = [c for c in chs if c != "na" and not moved(c) and (c in src or c == "tod" or not others or any(c in o for o in others))]
     for c in [*src, *(c for o in others for c in o)]:
         if c in keep: continue
         same = [x for x in keep if net(x) == net(c) and x != "tod"]
         if same == ["bn"] and c != "bn": keep[keep.index("bn")] = c           # beIN عامة ← رقم القناة
-        elif not same or (c != net(c) and c != "bn" and any(x in src for x in same)): keep.append(c)   # قناة ثانية من نفس الشبكة: فقط إذا المصدر ذكر الثنتين
+        elif not same or (c != net(c) and c != "bn" and any(c in o and x in o for o in (src, *others) for x in same)): keep.append(c)   # قناة ثانية من نفس الشبكة: فقط إذا المصدر ذكر الثنتين
         # نفس الشبكة برقم ثاني: نثق بمصدرنا (جدول beIN الرسمي) وما نضيف
-    if any(c[0] in "bx" for c in keep) and "tod" not in keep: keep.append("tod")
+    if any(c[0] in "bx" for c in keep) or "tod" in keep: keep = [c for c in keep if c != "tod"] + ["tod"]   # المنصة بعد القنوات
     return keep or ["na"]
-def ys_apply(out, seen=None, extra=None):
+HEALTH = []   # خلل في مصدر القنوات: يطلع في data/status.json عشان المراقبة تشوفه
+def ys_apply(out, seen=None, extra=None, ids=None, ttl=3000):
     """كل القنوات الناقلة ومعلق كل قناة. نعيد القراءة كل ساعة لين تخلص المباراة، لأن المعلق والقناة يتغيرون في يومها.
     seen: قنوات كل مباراة من المصادر الثانية في هاللفة {المباراة: [قائمة القنوات]}
-    extra: قنوات من مصدر ثاني قايمته ناقصة عندنا (فيها قناة ما عرفناها): نضيفها وما نمسح بسببها"""
-    T = out["teams"]; M = out["matches"]; rows = ys_list(); n = 0; more = {}; seen = seen or {}; extra = extra or {}
-    for l in {m["league"] for m in M} & set(YS_ONLY):
-        try: more[l] = ys_league(YS_ONLY[l])
+    extra: قنوات من مصدر ثاني قايمته ناقصة عندنا (فيها قناة ما عرفناها): نضيفها وما نمسح بسببها
+    ids: مباريات بعينها بس (channels.py قبل بداية المباراة). يرجع عدد المباريات اللي تغيرت"""
+    T = out["teams"]; M = out["matches"]; n = 0; url = {}; read = 0; seen = seen or {}; extra = extra or {}
+    try: rows = ys_list()   # صفحة اليوم. لو طاحت نكمل بصفحات البطولات
+    except Exception as e: rows = []; print("YSscores", repr(e))
+    row = lambda m: (m["id"], m["mins"], T[m["home"]]["ar"], T[m["away"]]["ar"]); off = ys_off([row(m) for m in M], rows)
+    full = lambda m: m["status"] == "FT" and (r := [c for c in m["channels"] if c not in ("na", "tod")]) and all(c in (m.get("com") or {}) for c in r)
+    url.update(ys_pick([row(m) for m in M if m["league"] not in YS_ONLY], rows, off))
+    more = {}; paths = {**ys_paths(out["leagues"]), **YS_ONLY}   # اللي مب في صفحة اليوم (مباريات باكر كلها، واسم فريق مكتوب بشكل ثاني): من صفحة بطولتها
+    for l in {m["league"] for m in M if m["id"] not in url and not full(m) and (ids is None or m["id"] in ids)}:
+        if l not in paths: continue
+        try: more[l] = ys_league(paths[l], out["date"])
         except Exception as e: print("YSscores", l, repr(e))
-    url = {}
-    for l in {m["league"] for m in M if m["league"] in more} | {None}:
-        url.update(ys_pick([(m["id"], m["mins"], T[m["home"]]["ar"], T[m["away"]]["ar"]) for m in M if (m["league"] == l if l else m["league"] not in more)], more[l] if l else rows))
+    if off is None: off = next((o for l in more if (o := ys_off([row(m) for m in M if m["league"] == l], more[l])) is not None), None)
+    for l in more: url.update(ys_pick([row(m) for m in M if m["league"] == l and m["id"] not in url], [r for r in more[l] if r[0] not in url.values()], off, True))
+    if not rows and not more and M: HEALTH.append("مصدر القنوات والمعلقين (YSscores) ما يرد")
     for m in M:
-        com = dict(m.get("com") or {}); real = [c for c in m["channels"] if c not in ("na", "tod")]; only = m["league"] in YS_ONLY
-        if m["status"] == "FT" and real and all(c in com for c in real): continue
+        if ids is not None and m["id"] not in ids: continue
+        com = dict(m.get("com") or {})
+        if full(m): continue
         info = []
         if m["id"] in url:
-            try: info = ys_info(url[m["id"]])
+            try: info = ys_info(url[m["id"]], ttl)
             except Exception as e: print("YSscores", url[m["id"]], repr(e))
+        read += bool(info)
         rd = [(ys_code(t, out), k.strip()) for t, k in info]; rd = [x for x in rd if x[0]]
         src = list(dict.fromkeys(c for c, _ in rd)); others = seen.get(m["id"], [])
         more1 = extra.get(m["id"], [])
         if not src and not others and not more1: continue
         b = (list(m["channels"]), dict(com))
-        chs = merge(m["channels"], src, others) if src else m["channels"]
+        had = m["channels"] if m.get("yc") or not src else [c for c in m["channels"] if c in ("tod", "shd")]   # القناة الثابتة للبطولة تخمين: أول ما المصدر يسمّي القناة ناخذ كلامه
+        chs = merge(had, src, others, m.get("g") or ()) if src else had
+        if src and not m.get("yc") and "shd" in chs and "mba" in chs: chs = [c for c in chs if c != "shd"] + ["shd"]
         if not src:   # المصدر الأول ساكت: نضيف من الثاني وما نمسح
             for o in others: chs = merge(chs, o, [])
         if more1: chs = merge(chs, more1, [])
         said = {c: k for c, k in rd if known(k)}
+        lost = [] if said else [k for c, k in com.items() if c not in chs]
         com = {c: k for c, k in com.items() if c in chs and not (who(k) in {who(x) for x in said.values()} and who(said.get(c, "")) != who(k))}   # المصدر يذكره على قناة غير هذي
         com.update({c: k for c, k in said.items() if c in chs and who(com.get(c, "")) != who(k)})   # معلق جديد أو تبدّل
         m["yc"] = 1
@@ -395,8 +428,11 @@ def ys_apply(out, seen=None, extra=None):
             m["channels"] = chs
             if com: m["com"] = com; m.pop("cm", None)
             else: m.pop("com", None)
+            if lost: place(m, (m.get("cm") or []) + lost)   # قناته تبدلت والمصدر ما ذكر المعلق مع اليديدة: اسمه يبقى للمباراة
             n += 1
-    print(f"YSscores: حدّثنا {n} مباراة من {len(rows)} في الصفحة")
+    if ids is None and len(url) >= 4 and not read: HEALTH.append("صفحات القنوات والمعلقين في YSscores تغيّر شكلها، وما نقرا منها شي")
+    print(f"YSscores: لقينا {len(url)} من {len(M)}، وقرينا قنوات {read}، وحدّثنا {n}")
+    return n
 
 def enrich(out, prev):
     """يعدّل ملف اليوم في مكانه. prev: نسخة اليوم السابقة (نحافظ على ما عرفناه منها)"""
@@ -414,6 +450,7 @@ def enrich(out, prev):
     for m in M:
         o = old.get(m["id"], {})
         if o.get("cm"): m["cm"] = o["cm"]
+        if o.get("g"): m["g"] = o["g"]
         if o.get("v"): m["v"] = clean(o["v"])
         if m["league"] in YS_ONLY and not o.get("yc"): o = {}   # نسخة قديمة بقنوات ثابتة: ما نحملها
         if o.get("com"): m["com"] = {c: n for c, n in o["com"].items() if known(n)}; m["channels"] = o["channels"]
@@ -457,7 +494,7 @@ def enrich(out, prev):
         print(f"قنوات 365: {k} من {len(D)}")
     except Exception as e: print("قنوات 365:", repr(e))
     try: ys_apply(out, seen, extra)
-    except Exception as e: print("YSscores:", repr(e))
+    except Exception as e: print("YSscores:", repr(e)); HEALTH.append("قراءة القنوات والمعلقين تعطّلت")
     try: apply_guide(out, old)
     except Exception as e: print("جدول beIN:", repr(e))
     need = [m for m in M if not m.get("v")]; nol = {m["league"] for m in M if not out["leagues"][m["league"]]["logo"]}

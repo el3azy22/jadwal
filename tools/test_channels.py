@@ -1,0 +1,25 @@
+#!/usr/bin/env python3
+"""فحص قواعد القنوات والمعلقين بدون إنترنت: python3 tools/test_channels.py"""
+import datetime as dt, info, channels
+eq = lambda a, b: (_ for _ in ()).throw(AssertionError(f"{a} != {b}")) if a != b else None
+M = info.merge
+eq(M(["ad1", "dx1"], ["dx1", "ad2"], []), ["dx1", "ad2"])                 # رقم القناة تبدّل
+eq(M(["ad1"], ["ad2"], [["ad1"]]), ["ad2"])                               # مقال الصبح قديم: ما يرجّع الرقم القديم
+eq(M(["b1", "tod"], ["b2"], [], ("b1",)), ["b1", "tod"])                  # جدول beIN الرسمي أقوى
+eq(M(["b1", "tod"], ["b2"], []), ["b2", "tod"])
+eq(M(["t0"], ["t1", "t0"], []), ["t0", "t1"])
+eq(M(["dx1"], ["dx1", "dx2"], []), ["dx1", "dx2"])                        # قناتين من نفس الشبكة: المصدر ذكر الثنتين
+eq(M(["bn", "tod"], ["b4"], []), ["b4", "tod"])
+eq(M(["b4", "tod"], ["bn"], []), ["b4", "tod"])
+eq(M(["ma"], ["ma"], [["ma", "kw"]]), ["ma", "kw"])
+eq(M(["jo"], [], []), ["jo"])                                             # المصدر ساكت: ما نمسح
+eq(info.channel("On Sport Plus"), "onp"); eq(info.channel("On Sport Max"), "onm"); eq(info.channel("ON Sport"), "on")
+P = info.ys_pick
+rows = [("u1", "السويس بتروجيت", "الشرقية إنبي", 420), ("u2", "الجونة", "الأهلي", 540)]
+eq(P([("a", 1140, "بتروجت", "إنبي")], rows, 720, True), {"a": "u1"})      # اسم مكتوب بشكل ثاني، نفس البطولة والوقت
+eq(P([("a", 1300, "بتروجت", "إنبي")], rows, 720, True), {})               # وقت غير: ما نخمّن
+eq(P([("a", 1140, "بتروجت", "إنبي")], rows, None, True), {})
+Z = dt.timezone(dt.timedelta(hours=4)); now = dt.datetime(2026, 12, 29, 20, 0, tzinfo=Z)
+g = lambda i, mins, st="NS", ch=("jo",), com=None: {"id": i, "mins": mins, "status": st, "channels": list(ch), "com": com}
+eq(channels.due({"date": "2026-12-29", "matches": [g("بعد ساعة", 1260, com={"jo": "x"}), g("بعد أربع", 1441), g("جارية ناقصة", 1140, "LIVE"), g("جارية كاملة", 1140, "LIVE", com={"jo": "x"}), g("خالصة", 1190, "FT")]}, now), {"بعد ساعة", "جارية ناقصة"})
+print("OK")

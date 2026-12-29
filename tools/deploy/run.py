@@ -24,7 +24,10 @@ if (st.get("full") != last or cur != str(day)) and now.timestamp() - st.get("try
     json.dump(st, open(ST, "w"))
     try: sh("app_teams.py")   # قائمة فرق التطبيق؛ لو تعثرت ما توقف الصفحة
     except subprocess.TimeoutExpired: pass
-else: sh("live.py")
+else:
+    sh("live.py")
+    try: sh("channels.py")   # القناة والمعلق للمباريات القريبة، كل لفة
+    except subprocess.TimeoutExpired: pass
 try:
     if st.get("players") != str(day) and cur and sh("players.py", str(day)): st["players"] = str(day); json.dump(st, open(ST, "w"))   # أسماء اللاعبين بالعربي للأهداف، مرة في اليوم
     sh("goals.py", str(day), str(OUT / "data"))
@@ -49,7 +52,14 @@ if nx.exists() and now - dt.datetime.fromisoformat(json.load(open(nx))["built"])
 built = json.load(open(OUT / "data/today.json")) if (OUT / "data/today.json").exists() else {}
 if st.get("full") != last: al.append("آخر بناء كامل فشل")
 al = list(dict.fromkeys(al))   # نفس التنبيه من اليوم وباكر مرة وحدة
-(OUT / "data/status.json").write_text(json.dumps({"date": built.get("date"), "built": built.get("built"), "matches": len(built.get("matches", [])), "alerts": al}, ensure_ascii=False))
+gaps = {"no_channel": [], "no_commentator": []}   # مباريات اليوم وباكر اللي ما بدت وناقصها قناة أو معلق
+for n in ("today.json", f"day_{day + dt.timedelta(1)}.json"):
+    if not (OUT / "data" / n).exists(): continue
+    d = json.load(open(OUT / "data" / n))
+    for m in d["matches"]:
+        k = "no_channel" if not [c for c in m["channels"] if c not in ("na", "tod")] else "no_commentator" if not (m.get("com") or m.get("cm")) else ""
+        if k and m["status"] == "NS": gaps[k].append(f"{d['date']} {d['teams'][m['home']]['ar']} × {d['teams'][m['away']]['ar']}")
+(OUT / "data/status.json").write_text(json.dumps({"date": built.get("date"), "built": built.get("built"), "matches": len(built.get("matches", [])), "alerts": al, "gaps": gaps}, ensure_ascii=False))
 for f in (R / "data").glob("status_*.json"):
     if f.stem[7:] < str(day): f.unlink()
 print("CHANGED" if ch else "SAME")
