@@ -1,6 +1,9 @@
 # يجرب صورة الإشعار الكبيرة على آيفون تجريبي ويطلع صورها. بدون أسرار ولا رفع لأبل
 name: notify-look
 on:
+  push:
+    branches: [claude/project-thread-y0grp0]
+    paths: [app/targets/**, app/plugins/**, app/tools/notify-test/**, .github/workflows/notify-look.yml]
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-26, macos-15]
+        os: [macos-26, macos-15, macos-26-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 70
     steps:

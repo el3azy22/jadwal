@@ -1,5 +1,7 @@
 import * as Notifications from 'expo-notifications';
 import Constants from 'expo-constants';
+import { getLocales } from 'expo-localization';
+import { Platform } from 'react-native';
 import { card } from './notify-card';
 import { Plan } from './reminders';
 import type { Settings } from './store';
@@ -14,6 +16,10 @@ export const askPerm = async () => read(await Notifications.requestPermissionsAs
 /** عنوان هالجهاز عند خدمة الإشعارات، نستخدمه للأهداف بس */
 export const pushToken = async () => (await Notifications.getExpoPushTokenAsync({ projectId: Constants.expoConfig?.extra?.eas?.projectId })).data;
 
+/** الآيفون يحط العنوان على حسب لغة الجهاز (إنجليزي = يسار)، والنص على حسب لغة الكلام. فعلى جهاز مب عربي نكتب السطرين في النص عشان يطلعون يمين */
+export const titleLeft = () => Platform.OS === 'ios' && getLocales()[0]?.textDirection !== 'rtl';
+const lines = (title: string, body: string) => (titleLeft() ? { title: ' ', body: `${title}\n${body}` } : { title, body });
+
 let chain: Promise<unknown> = Promise.resolve();
 /** يعيد جدولة كل التنبيهات من جديد، مرة وحدة في كل وقت */
 export function schedule(ps: Plan[], st: Settings) {
@@ -22,7 +28,7 @@ export function schedule(ps: Plan[], st: Settings) {
     await Notifications.setNotificationChannelAsync('matches', { name: 'تنبيه المباريات', importance: Notifications.AndroidImportance.HIGH });
     await Notifications.cancelAllScheduledNotificationsAsync();
     for (const p of ps) await Notifications.scheduleNotificationAsync({
-      identifier: p.id, content: { title: p.title, body: p.body, sound: 'default', categoryIdentifier: 'match', data: { id: p.id, ...card(p, st) } },
+      identifier: p.id, content: { ...lines(p.title, p.body), sound: 'default', categoryIdentifier: 'match', data: { id: p.id, ...card(p, st) } },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(p.at), channelId: 'matches' },
     });
   }).catch(e => console.warn('notify', e));

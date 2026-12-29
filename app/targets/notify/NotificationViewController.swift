@@ -12,10 +12,12 @@ final class NotificationViewController: UIViewController, UNNotificationContentE
 
   func didReceive(_ notification: UNNotification) {
     let c = notification.request.content, u = c.userInfo
+    // على جهاز مب عربي السطرين كلهم في النص والعنوان فاضي (src/notify.ts)
+    let two = "\(c.title)\n\(c.body)".components(separatedBy: "\n").filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
     // إشعار Expo من السيرفر يحط البيانات داخل body
-    card.info = CardInfo(u["body"] as? [String: Any] ?? u as? [String: Any] ?? [:], title: c.title, body: c.body)
+    card.info = CardInfo(u["body"] as? [String: Any] ?? u as? [String: Any] ?? [:], title: two.first ?? "", body: two.dropFirst().first ?? "")
     card.isAccessibilityElement = true
-    card.accessibilityLabel = [c.title, c.body].joined(separator: "\n")
+    card.accessibilityLabel = two.joined(separator: "\n")
     if #available(iOS 15.0, *) {
       extensionContext?.notificationActions = [UNNotificationAction(identifier: "share", title: "شارك المباراة", options: .foreground, icon: UNNotificationActionIcon(systemImageName: "square.and.arrow.up"))]
     }

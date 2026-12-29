@@ -23,7 +23,7 @@ import UserNotifications
       var d = x["data"] as! [String: Any]
       if d["t"] != nil { d["t"] = (Date().timeIntervalSince1970 + 1800) * 1000 }
       let c = UNMutableNotificationContent()
-      c.title = x["title"] as! String; c.body = x["body"] as! String; c.categoryIdentifier = x["cat"] as! String
+      c.title = " "; c.body = "\(x["title"]!)\n\(x["body"]!)" /* مثل src/notify.ts على جهاز إنجليزي */; c.categoryIdentifier = x["cat"] as! String
       c.userInfo = c.categoryIdentifier == "goal" ? ["body": d] : d
       n.add(UNNotificationRequest(identifier: pick!, content: c, trigger: UNTimeIntervalNotificationTrigger(timeInterval: 9, repeats: false)))
     }
