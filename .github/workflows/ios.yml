@@ -8,6 +8,11 @@ on:
     branches: [claude/project-thread-ewmfxt]
     paths: [app/whats-new.txt]
   workflow_dispatch:
+    inputs:
+      upload:
+        description: يرفعها على TestFlight (بدونها يبني بس ويتأكد)
+        type: boolean
+        default: true
 permissions:
   contents: read
 concurrency:
@@ -64,6 +69,7 @@ jobs:
           [ -f "$RUNNER_TEMP/jadwal.ipa" ] || exit 1
           ls -lh "$RUNNER_TEMP/jadwal.ipa"
       - name: Submit to TestFlight
+        if: github.event_name != 'workflow_dispatch' || inputs.upload
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         run: |
