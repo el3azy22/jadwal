@@ -822,6 +822,62 @@
 "n": "آينتراخت فرانكفورت",
 "p": 0
 },
+"es:306|england": {
+"c": "#FAA23A",
+"cc": "england",
+"g": "cm11v5.png",
+"in": 1,
+"k": [
+"es:306",
+"hull@england",
+"هال سيتي@england"
+],
+"l": "الدوري الإنجليزي الممتاز",
+"n": "هال سيتي",
+"p": 0
+},
+"es:331|england": {
+"c": "#005BA9",
+"cc": "england",
+"g": "cm38v4.png",
+"in": 1,
+"k": [
+"brighton & hove albion@england",
+"es:331",
+"برايتون@england"
+],
+"l": "الدوري الإنجليزي الممتاز",
+"n": "برايتون",
+"p": 0
+},
+"es:337|england": {
+"c": "#E3040F",
+"cc": "england",
+"g": "cm63v3.png",
+"in": 1,
+"k": [
+"brentford@england",
+"es:337",
+"برنتفورد@england"
+],
+"l": "الدوري الإنجليزي الممتاز",
+"n": "برنتفورد",
+"p": 0
+},
+"es:357|england": {
+"c": "#D4CD04",
+"cc": "england",
+"g": "cm36v6.png",
+"in": 1,
+"k": [
+"es:357",
+"leeds united@england",
+"ليدز يونايتد@england"
+],
+"l": "الدوري الإنجليزي الممتاز",
+"n": "ليدز يونايتد",
+"p": 0
+},
 "es:359|england": {
 "c": "#CF1D43",
 "cc": "england",
@@ -850,6 +906,34 @@
 "n": "مانشستر يونايتد",
 "p": 0
 },
+"es:361|england": {
+"c": "#01B2ED",
+"cc": "england",
+"g": "cm116v6.png",
+"in": 1,
+"k": [
+"es:361",
+"newcastle united@england",
+"نيوكاسل يونايتد@england"
+],
+"l": "الدوري الإنجليزي الممتاز",
+"n": "نيوكاسل يونايتد",
+"p": 0
+},
+"es:362|england": {
+"c": "#92BDE6",
+"cc": "england",
+"g": "cm109v6.png",
+"in": 1,
+"k": [
+"aston villa@england",
+"es:362",
+"استون فيلا@england"
+],
+"l": "الدوري الإنجليزي الممتاز",
+"n": "أستون فيلا",
+"p": 0
+},
 "es:363|england": {
 "c": "#104791",
 "cc": "england",
@@ -862,6 +946,62 @@
 ],
 "l": "الدوري الإنجليزي الممتاز",
 "n": "تشيلسي",
+"p": 0
+},
+"es:367|england": {
+"c": "#132258",
+"cc": "england",
+"g": "cm114v8.png",
+"in": 1,
+"k": [
+"es:367",
+"tottenham hotspur@england",
+"توتنهام@england"
+],
+"l": "الدوري الإنجليزي الممتاز",
+"n": "توتنهام",
+"p": 0
+},
+"es:368|england": {
+"c": "#00009D",
+"cc": "england",
+"g": "cm107v3.png",
+"in": 1,
+"k": [
+"es:368",
+"everton@england",
+"ايفرتون@england"
+],
+"l": "الدوري الإنجليزي الممتاز",
+"n": "إيفرتون",
+"p": 0
+},
+"es:370|england": {
+"c": "#EE353B",
+"cc": "england",
+"g": "cm120v4.png",
+"in": 1,
+"k": [
+"es:370",
+"fulham@england",
+"فولهام@england"
+],
+"l": "الدوري الإنجليزي الممتاز",
+"n": "فولهام",
+"p": 0
+},
+"es:373|england": {
+"c": "#3763A3",
+"cc": "england",
+"g": "cm9v4.png",
+"in": 1,
+"k": [
+"es:373",
+"ipswich town@england",
+"ايبسويتش@england"
+],
+"l": "الدوري الإنجليزي الممتاز",
+"n": "إيبسويتش",
 "p": 0
 },
 "es:3747|spain": {
@@ -2235,7 +2375,7 @@
 "fs:Damac|saudi arabia": {
 "c": "#930704",
 "cc": "saudi arabia",
-"g": "cm24241v4.png",
+"g": "esc29f0175.png",
 "in": 1,
 "k": [
 "damac@saudi arabia",
@@ -2740,6 +2880,20 @@
 "l": "الرابطة التونسية المحترفة الأولى",
 "n": "النادي الرياضي لحمام الأنف",
 "p": 0
+},
+"fs:Haras El Hodood|egypt": {
+"c": "#9A0623",
+"cc": "egypt",
+"g": "cm8307v3.png",
+"in": 1,
+"k": [
+"fs:Haras El Hodood",
+"haras el hodood@egypt",
+"حرس الحدود@egypt"
+],
+"l": "دوري الدرجة الثانية المصري",
+"n": "حرس الحدود",
+"p": 1
 },
 "fs:Harrach|algeria": {
 "c": null,
@@ -3254,6 +3408,20 @@
 "l": "الدوري البرتغالي",
 "n": "ماريتيمو",
 "p": 0
+},
+"fs:Masar|egypt": {
+"c": "#0D6B09",
+"cc": "egypt",
+"g": "cm89524v2.png",
+"in": 1,
+"k": [
+"fs:Masar",
+"masar@egypt",
+"مسار@egypt"
+],
+"l": "دوري الدرجة الثانية المصري",
+"n": "مسار",
+"p": 1
 },
 "fs:Megrine|tunisia": {
 "c": "#A2131F",
@@ -4289,7 +4457,7 @@
 "p": 0
 },
 "uae_kalba|united arab emirates": {
-"c": "#F2D21B",
+"c": "#FDEC01",
 "cc": "united arab emirates",
 "g": "uae_kalba.png",
 "in": 1,
@@ -4597,7 +4765,7 @@
 "p": 0
 },
 "yk:إيبسويتش تاون|england": {
-"c": "#3763A3",
+"c": "#0E64AB",
 "cc": "england",
 "g": "cm9v4.png",
 "in": 1,
@@ -4608,7 +4776,7 @@
 "ايبسويتش@england"
 ],
 "l": "الدوري الإنجليزي الممتاز",
-"n": "إيبسويتش",
+"n": "إبسويتش تاون",
 "p": 0
 },
 "yk:إيفرتون|england": {

@@ -41,7 +41,7 @@ function Main({ initial }: { initial: Settings }) {
   const [now, setNow] = useState(Date.now()), [today, setToday] = useState(realDay()), [cur, setCur] = useState(today);
   const [raws, setRaws] = useState<Record<string, { raw: Raw; off: boolean }>>({}), [miss, setMiss] = useState<Record<string, boolean>>({});
   const [tab, setTab] = useState<Tab>('home'), [sheet, setSheet] = useState<SheetState>(null), [page, setPage] = useState<PageState>(null), [perm, setPerm] = useState<N.Perm>('ask'), [push, setPush] = useState('');
-  const want = useRef<string | null>(null);
+  const want = useRef<{ id: string; k: 'match' | 'share' } | null>(null);
 
   const set = useCallback((p: Partial<Settings>) => { if (p.tz !== undefined) setZone(p.tz); setS(o => ({ ...o, ...p })); }, []);
   const first = useRef(true);
@@ -81,11 +81,11 @@ function Main({ initial }: { initial: Settings }) {
   }, [built, today, refresh, teams, gotTeams]);
 
   // فتح مباراة من التنبيه أو الودجت
-  const openMatch = useCallback((id: string) => { want.current = id; setTab('home'); setPage(null); setNow(Date.now()); }, []);
+  const openMatch = useCallback((id: string, share = false) => { want.current = { id, k: share ? 'share' : 'match' }; setTab('home'); setPage(null); setNow(Date.now()); }, []);
   useEffect(() => {
-    const id = want.current; if (!id) return;
-    const d = Object.entries(built).find(([, x]) => x.M.some(m => m.id === id));
-    if (d) { want.current = null; setCur(d[0]); setSheet({ k: 'match', id }); }
+    const w = want.current; if (!w) return;
+    const d = Object.entries(built).find(([, x]) => x.M.some(m => m.id === w.id));
+    if (d) { want.current = null; setCur(d[0]); setSheet(w); }
   }, [built, now]);
   useEffect(() => {
     const off = N.onOpen(openMatch), url = (u?: string | null) => { const m = u && /match\/([^/?#]+)/.exec(u); if (m) openMatch(decodeURIComponent(m[1])); };
