@@ -81,6 +81,16 @@ export function chs(m: Match, raw: Raw) {
   return m.channels.filter(c => { const x = raw.channels[c]; if (!x || seen.has(x[0])) return false; seen.add(x[0]); return true; });
 }
 
+/** سطور القنوات: كل قناة وجنبها معلقها، والي بدون معلق تحت ثنتين ثنتين. عقب المباراة ما نعرضها */
+export function rows(m: Match, d: Day, s: State) {
+  const list = s === 'ft' ? [] : chs(m, d.raw).filter(c => c !== 'na'), n = list.length, com = m.com ?? {}, all = s === 'ft' ? [] : [...new Set([...list.map(c => com[c]), ...(m.cm ?? [])].filter(Boolean))] as string[];
+  // معلق واحد على كل القنوات، أو ما نعرف قناته: القنوات فوق بعض والاسم جنبها كلها
+  const joint = all.length > 0 && (!!m.cm?.length || (n > 1 && list.every(c => com[c] === all[0]))), named = joint ? [] : list.filter(c => com[c]), left = joint ? [] : list.filter(c => !com[c]);
+  // قناة وحدة بدون معلق: سطر في نفس العمود
+  const own = named.length && left.length === 1 ? [...named, ...left] : named, rest = own === named ? left : [], tail = Array.from({ length: Math.ceil(rest.length / 2) }, (_, i) => rest.slice(i * 2, i * 2 + 2));
+  return { list, n, com, all, joint, own, tail, R: joint ? Math.max(n, all.length) : own.length + tail.length || (s === 'up' ? 1 : 0) };
+}
+
 /** هل هذا طرف المباراة هو الفريق المختار؟ المنتخبات تطابق بطولات المنتخبات فقط، والأندية غيرها */
 export function same(p: Pick, side: string, m: Match, raw: Raw, nt: string[]) {
   const T = raw.teams[side];

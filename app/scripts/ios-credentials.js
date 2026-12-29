@@ -125,11 +125,11 @@ CredentialsContext.prototype.bestEffortAppStoreAuthenticateAsync = async functio
     process.exit(0);
   }
   if (process.argv[3] === "ids") {
-    // Only register the app and the widget with their App Groups capability. Apple's API can't create or link
+    // Only register the app and its extensions (the widget and the notification picture) with their App Groups capability. Apple's API can't create or link
     // the group itself: that is done once by hand on developer.apple.com, before the profiles are made.
     const { ensureBundleIdExistsWithNameAsync } = load("credentials/ios/appstore/ensureAppExists.js");
-    const widget = exp.extra.eas.build.experimental.ios.appExtensions[0];
-    const ids = [["Jadwal", identifier, { ...widget.entitlements, "aps-environment": "production" }], ["Jadwal Widget", widget.bundleIdentifier, widget.entitlements]];
+    const extensions = exp.extra.eas.build.experimental.ios.appExtensions, widget = extensions[0];
+    const ids = [["Jadwal", identifier, { ...widget.entitlements, "aps-environment": "production" }], ...extensions.map((e) => [e === widget ? "Jadwal Widget" : "Jadwal Notify", e.bundleIdentifier, e.entitlements])];
     for (const [name, bundleIdentifier, entitlements] of ids) {
       await ensureBundleIdExistsWithNameAsync(this.appStore.authCtx, { name, bundleIdentifier }, { entitlements });
     }

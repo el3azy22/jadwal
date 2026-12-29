@@ -90,7 +90,8 @@
           "groupIdentifier": "group.ae.el3azy.jadwal",
           "bundleIdentifier": "ae.el3azy.jadwal.widget"
         }
-      ]
+      ],
+      "./plugins/notify"
     ],
     "owner": "el3azy22",
     "extra": {

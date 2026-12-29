@@ -151,40 +151,45 @@ export function ChLogo({ id, h, max }: { id: string; h: number; max: number }) {
   const [r, setR] = useState(RATIO[id] ?? 2), w = Math.min(max, h * r), { n: nth, fail } = useImg(id);
   return <Image key={nth} source={`${BASE}c/${id}.png`} onError={fail} cachePolicy="disk" contentFit="contain" style={{ width: w, height: h }} onLoad={e => { RATIO[id] = e.source.width / e.source.height; setR(RATIO[id]); }} />;
 }
-/** قنوات ما لها شعار في بيانات الصفحة: شعارها محفوظ داخل التطبيق [الصورة، العرض ÷ الارتفاع، ارتفاعه في الشريحة، الاسم المكتوب جنبه] */
-type Own = [number, number, number, string];
+/** قنوات ما لها شعار في بيانات الصفحة: شعارها محفوظ داخل التطبيق [الصورة، العرض ÷ الارتفاع، ارتفاعه في الشريحة، الاسم المكتوب جنبه، اسم الملف] */
+type Own = [number, number, number, string, string];
 const OWN: Record<string, Own> = {
-  'TOD': [require('../assets/ch/tod.png'), 288 / 120, 14, ''],
-  'عُمان الرياضية': [require('../assets/ch/om.png'), 84 / 72, 18, 'عُمان الرياضية'],
-  'الأردن الرياضية': [require('../assets/ch/jo.png'), 333 / 120, 17, 'الأردن'],
-  'الرياضية المغربية': [require('../assets/ch/ma.png'), 125 / 120, 18, 'الرياضية المغربية'],
-  'التلفزيون الجزائري': [require('../assets/ch/dz.png'), 122 / 120, 18, 'التلفزيون الجزائري'],
-  'الكويت الرياضية': [require('../assets/ch/kw.png'), 1, 18, 'الكويت الرياضية'],
-  'العراقية الرياضية': [require('../assets/ch/iqs.png'), 197 / 66, 22, ''],
-  'العراقية العامة': [require('../assets/ch/iqg.png'), 191 / 66, 22, ''],
-  'العراقية السريانية': [require('../assets/ch/iqy.png'), 197 / 66, 22, ''],
-  'تلفزيون برايم': [require('../assets/ch/prm.png'), 146 / 72, 18, ''],
-  'مرايا': [require('../assets/ch/mry-dark.png'), 118 / 72, 17, ''],
-  'تطبيق مرايا': [require('../assets/ch/mry-dark.png'), 118 / 72, 17, ''],
-  'تطبيق مرايا 1': [require('../assets/ch/mry-dark.png'), 118 / 72, 17, '1'],
-  'تطبيق مرايا 2': [require('../assets/ch/mry-dark.png'), 118 / 72, 17, '2'],
-  'يوتيوب الاتحاد البحريني': [require('../assets/ch/bfa.png'), 46 / 72, 20, 'يوتيوب'],
-  'تمازيغت': [require('../assets/ch/tmz.png'), 78 / 72, 18, 'تمازيغت'],
-  'الشارقة الرياضية': [require('../assets/ch/shj.png'), 96 / 96, 22, ''],
-  'الوطنية 1': [require('../assets/ch/tn1.png'), 65 / 66, 18, 'الوطنية 1'],
-  'الوطنية 2': [require('../assets/ch/tn2.png'), 66 / 66, 18, 'الوطنية 2'],
+  'TOD': [require('../assets/ch/tod.png'), 288 / 120, 14, '', 'tod'],
+  'عُمان الرياضية': [require('../assets/ch/om.png'), 84 / 72, 18, 'عُمان الرياضية', 'om'],
+  'الأردن الرياضية': [require('../assets/ch/jo.png'), 333 / 120, 17, 'الأردن', 'jo'],
+  'الرياضية المغربية': [require('../assets/ch/ma.png'), 125 / 120, 18, 'الرياضية المغربية', 'ma'],
+  'التلفزيون الجزائري': [require('../assets/ch/dz.png'), 122 / 120, 18, 'التلفزيون الجزائري', 'dz'],
+  'الكويت الرياضية': [require('../assets/ch/kw.png'), 1, 18, 'الكويت الرياضية', 'kw'],
+  'العراقية الرياضية': [require('../assets/ch/iqs.png'), 197 / 66, 22, '', 'iqs'],
+  'العراقية العامة': [require('../assets/ch/iqg.png'), 191 / 66, 22, '', 'iqg'],
+  'العراقية السريانية': [require('../assets/ch/iqy.png'), 197 / 66, 22, '', 'iqy'],
+  'تلفزيون برايم': [require('../assets/ch/prm.png'), 146 / 72, 18, '', 'prm'],
+  'مرايا': [require('../assets/ch/mry-dark.png'), 118 / 72, 17, '', 'mry-dark'],
+  'تطبيق مرايا': [require('../assets/ch/mry-dark.png'), 118 / 72, 17, '', 'mry-dark'],
+  'تطبيق مرايا 1': [require('../assets/ch/mry-dark.png'), 118 / 72, 17, '1', 'mry-dark'],
+  'تطبيق مرايا 2': [require('../assets/ch/mry-dark.png'), 118 / 72, 17, '2', 'mry-dark'],
+  'يوتيوب الاتحاد البحريني': [require('../assets/ch/bfa.png'), 46 / 72, 20, 'يوتيوب', 'bfa'],
+  'تمازيغت': [require('../assets/ch/tmz.png'), 78 / 72, 18, 'تمازيغت', 'tmz'],
+  'الشارقة الرياضية': [require('../assets/ch/shj.png'), 96 / 96, 22, '', 'shj'],
+  'الوطنية 1': [require('../assets/ch/tn1.png'), 65 / 66, 18, 'الوطنية 1', 'tn1'],
+  'الوطنية 2': [require('../assets/ch/tn2.png'), 66 / 66, 18, 'الوطنية 2', 'tn2'],
 };
 export const ownLogo = (name: string, logo: string | 0): Own | undefined => (CRESTS && !logo ? OWN[name] : undefined);
 export const OwnLogo = ({ o, h }: { o: Own; h: number }) => <Image source={o[0]} contentFit="contain" style={{ width: h * o[1], height: h, borderRadius: 3 }} />;
-/** نسخ غامقة للشعارات المرسومة بالأبيض: [الصورة، العرض ÷ الارتفاع، الارتفاع]، من tools/dark_logos.py */
-export const DARK: Record<string, [number, number, number]> = {
-  adsp: [require('../assets/ch/adsp-dark.png'), 512 / 129, 14], dxbs: [require('../assets/ch/dxbs-dark.png'), 512 / 123, 13.5], mbca: [require('../assets/ch/mbca-dark.png'), 512 / 146, 16],
+/** نسخ غامقة للشعارات المرسومة بالأبيض: [الصورة، العرض ÷ الارتفاع، الارتفاع، اسم الملف]، من tools/dark_logos.py */
+export const DARK: Record<string, [number, number, number, string]> = {
+  adsp: [require('../assets/ch/adsp-dark.png'), 512 / 129, 14, 'adsp-dark'], dxbs: [require('../assets/ch/dxbs-dark.png'), 512 / 123, 13.5, 'dxbs-dark'], mbca: [require('../assets/ch/mbca-dark.png'), 512 / 146, 16, 'mbca-dark'],
 };
+/** شعار القناة والكلام اللي جنبه: نفسه في التطبيق وفي صورة الإشعار */
+export function chipOf(x: Channel) {
+  const logo = CRESTS ? x[1] : 0, own = ownLogo(x[0], x[1]), self = logo && SELF.test(logo), n = /((?:XTRA |الفرنسية |الإنجليزية )?\d)$/.exec(x[0]);
+  const lab = own ? own[3] : !self ? x[0] : n ? n[1] : x[0].endsWith('Max') ? 'Max' : '', li = logo ? DARK[logo] : undefined, dark = !!logo && !!x[2] && !li;
+  return { logo, own, self, lab, li, dark };
+}
 /** المربعات كلها بيضا، والكحلي بس لشعار أبيض ما له نسخة غامقة عندنا. uni: ارتفاع واحد لكل القنوات في صور المشاركة */
 export function Chip({ x, na, dim, k = 1, wide, uni }: { x?: Channel; na?: boolean; dim?: string; k?: number; wide?: number; uni?: boolean }) {
   if (na || !x) return <T s={12} w={500} c={dim ?? C.soft}>لم تُعلن القناة</T>;
-  const logo = CRESTS ? x[1] : 0, own = ownLogo(x[0], x[1]), self = logo && SELF.test(logo), n = /((?:XTRA |الفرنسية |الإنجليزية )?\d)$/.exec(x[0]);
-  const lab = own ? own[3] : !self ? x[0] : n ? n[1] : x[0].endsWith('Max') ? 'Max' : '', li = logo ? DARK[logo] : undefined, dark = !!logo && !!x[2] && !li;
+  const { logo, own, self, lab, li, dark } = chipOf(x);
   return (
     <View accessible accessibilityLabel={x[0]} style={[u.chip, (k !== 1 || !!wide) && { gap: 5 * k, minHeight: 26 * k, paddingVertical: 3 * k, paddingHorizontal: 8 * k, borderRadius: 8 * k, borderWidth: k, width: wide, justifyContent: 'center' }, uni && { height: 27 * k, paddingVertical: 0 }, dark ? { backgroundColor: C.deep, borderColor: '#ffffff33' } : null]}>
       {li ? <Image source={li[0]} contentFit="contain" style={{ width: li[2] * li[1] * k, height: li[2] * k }} /> : own ? <OwnLogo o={own} h={own[2] * k} /> : logo ? <ChLogo id={logo} h={16 * k} max={54 * k} /> : null}
