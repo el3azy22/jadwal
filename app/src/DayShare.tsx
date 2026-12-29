@@ -20,12 +20,14 @@ const TWO = { W: 690, TOP: 228, Q: 1.93, CY: -81, BAND: 32, GAP: 10, ROW: [32, 4
 type Mode = typeof ONE;
 const END = 38, CH = 24, COL = 88, STRIP = 29;
 
+/** كل مباراة بطاقة بيضا بروحها داخل إطار دوريها، وقنواتها على لون أزرق فاتح. PAD حول البطاقات وبينها، R دوران زواياها */
+const PANEL = '#4A8FAC', TINT = '#CBE1EB', PAD = 5, R = 8;
 type Block = { id: string; x: Match[]; /** القنوات: وحدة للبطولة كلها، أو لكل مباراة */ one: boolean; cs: string[][] };
 type Column = { b: Block[]; row: number };
 type Plan = { z: Mode; cols: Column[]; h: number };
 const strip = (c: string[]) => Math.ceil(c.length / 3) * STRIP;
 const rowH = (z: Mode, b: Block, i: number, row: number) => (z.two ? row : b.one ? Math.max(row, (b.cs[0].length * CH + 8) / b.x.length) : Math.max(row, b.cs[i].length * CH + 8));
-const blockH = (z: Mode, b: Block, row: number) => z.BAND + b.x.reduce((n, _, i) => n + rowH(z, b, i, row), 0) + (z.two ? b.cs.reduce((n, c) => n + strip(c), 0) : 0);
+const blockH = (z: Mode, b: Block, row: number) => z.BAND + (b.x.length + 1 + (z.two && b.one && b.cs[0].length ? 1 : 0)) * PAD + b.x.reduce((n, _, i) => n + rowH(z, b, i, row), 0) + (z.two ? b.cs.reduce((n, c) => n + strip(c), 0) : 0);
 const sum = (z: Mode, bs: Block[], row: number) => bs.reduce((n, b) => n + blockH(z, b, row) + z.GAP, -z.GAP);
 
 /** ترتيب اليوم في صورة وحدة: البطولة الأهم أول */
@@ -82,24 +84,24 @@ function Line({ m, d, h, k, z }: { m: Match; d: Day; h: number; k: number; z: Mo
 export function DayCard({ p, d, w }: { p: Plan; d: Day; w: number }) {
   const { now } = useApp(), { z } = p, k = w / z.W, col = !z.two && p.cols[0].b.some(b => b.cs.some(c => c.length)), ck = (z.two ? 0.88 : 0.76) * k, [ic, s1, s2, y] = z.head;
   const one = (x: string) => (x === 'na' ? <T key={x} s={(z.two ? 11 : 9.5) * k} w={500} c={C.soft} lh={(z.two ? 17 : 15) * k} mid>لم تُعلن القناة</T> : <Chip key={x} x={d.raw.channels[x]} k={ck} wide={(z.two ? 90 : COL - 10) * k} uni />);
-  const side = (c: string[]) => <View style={{ width: COL * k, alignItems: 'center', justifyContent: 'center', gap: 3 * k, backgroundColor: C.pale }}>{c.map(one)}</View>;
-  const under = (c: string[]) => (c.length ? <View style={{ height: strip(c) * k, paddingHorizontal: 9 * k, flexDirection: 'row', alignItems: 'center', gap: 8 * k, backgroundColor: C.pale, borderTopWidth: k, borderColor: C.line }}><Icon n="tv" s={14 * k} c={C.soft} /><View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 5 * k }}>{c.map(one)}</View></View> : null);
+  const side = (c: string[]) => <View style={{ width: COL * k, alignItems: 'center', justifyContent: 'center', gap: 3 * k, backgroundColor: TINT }}>{c.map(one)}</View>;
+  const under = (c: string[], all?: boolean) => (c.length ? <View style={{ height: strip(c) * k, paddingHorizontal: 7 * k, flexDirection: 'row', alignItems: 'center', gap: 8 * k, backgroundColor: TINT }}><Icon n="tv" s={14 * k} c={C.soft} />{all && <T s={10.5 * k} w={600} c={C.soft} lh={16 * k}>لكل المباريات</T>}<View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 5 * k }}>{c.map(one)}</View></View> : null);
   const block = (b: Block, row: number) => (
-    <View key={b.x[0].id} style={{ borderRadius: 12 * k, overflow: 'hidden', backgroundColor: '#fff' }}>
+    <View key={b.x[0].id} style={{ borderRadius: 12 * k, overflow: 'hidden', backgroundColor: PANEL }}>
       <LinearGradient colors={BAR} start={{ x: 1, y: 0 }} end={{ x: 0, y: 0 }} style={{ height: z.BAND * k, paddingHorizontal: 9 * k, flexDirection: 'row', alignItems: 'center', gap: 7 * k }}><LeagueLogo raw={d.raw} id={b.id} s={(z.two ? 0.86 : 0.74) * k} /><T s={(z.two ? 14 : 12.5) * k} w={600} c="#fff" lh={(z.two ? 22 : 20) * k} fit style={{ flexShrink: 1 }}>{d.raw.leagues[b.id].ar}</T></LinearGradient>
-      <View style={{ flexDirection: 'row' }}>
-        <View style={{ flex: 1 }}>{b.x.map((m, j) => (
-          <View key={m.id} style={{ borderTopWidth: j ? k : 0, borderColor: C.line }}>
+      <View style={{ flexDirection: 'row', padding: PAD * k, gap: PAD * k }}>
+        <View style={{ flex: 1, gap: PAD * k }}>{b.x.map((m, j) => (
+          <View key={m.id} style={{ backgroundColor: '#fff', borderRadius: R * k, overflow: 'hidden' }}>
             <View style={{ flexDirection: 'row' }}>
-              <View style={{ flex: 1, paddingStart: 9 * k, paddingEnd: (col ? 6 : 9) * k }}><Line m={m} d={d} h={rowH(z, b, j, row) - (j ? 1 : 0)} k={k} z={z} /></View>
+              <View style={{ flex: 1, paddingHorizontal: 6 * k }}><Line m={m} d={d} h={rowH(z, b, j, row)} k={k} z={z} /></View>
               {col && !b.one && side(b.cs[j])}
             </View>
             {z.two && !b.one && under(b.cs[j])}
           </View>))}
         </View>
-        {col && b.one && side(b.cs[0])}
+        {col && b.one && <View style={{ borderRadius: R * k, overflow: 'hidden', flexDirection: 'row' }}>{side(b.cs[0])}</View>}
       </View>
-      {z.two && b.one && under(b.cs[0])}
+      {z.two && b.one && b.cs[0].length > 0 && <View style={{ marginHorizontal: PAD * k, marginBottom: PAD * k, borderRadius: R * k, overflow: 'hidden' }}>{under(b.cs[0], b.x.length > 1)}</View>}
     </View>
   );
   return (
