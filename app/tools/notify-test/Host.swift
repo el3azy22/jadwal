@@ -25,7 +25,7 @@ import UserNotifications
       let c = UNMutableNotificationContent()
       c.title = x["title"] as! String; c.body = x["body"] as! String; c.categoryIdentifier = x["cat"] as! String
       c.userInfo = c.categoryIdentifier == "goal" ? ["body": d] : d
-      n.add(UNNotificationRequest(identifier: pick!, content: c, trigger: UNTimeIntervalNotificationTrigger(timeInterval: 2, repeats: false)))
+      n.add(UNNotificationRequest(identifier: pick!, content: c, trigger: UNTimeIntervalNotificationTrigger(timeInterval: 9, repeats: false)))
     }
     return true
   }
