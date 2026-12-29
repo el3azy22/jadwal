@@ -23,7 +23,7 @@ targets:
       - path: ../../ios/JadwalNotify
         excludes: [Info.plist, crests]
       - { path: ../../ios/JadwalNotify/crests, type: folder }
-    settings: { INFOPLIST_FILE: ../../ios/JadwalNotify/Info.plist, PRODUCT_BUNDLE_IDENTIFIER: ae.el3azy.test.Host.notify, APPLICATION_EXTENSION_API_ONLY: "YES" }
+    settings: { INFOPLIST_FILE: ../../ios/JadwalNotify/Info.plist, PRODUCT_BUNDLE_IDENTIFIER: ae.el3azy.test.Host.notify, APPLICATION_EXTENSION_API_ONLY: "YES", OTHER_LDFLAGS: "-Wl,-needed_framework,UserNotificationsUI" }
   UITests:
     type: bundle.ui-testing
     platform: iOS

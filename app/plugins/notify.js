@@ -46,6 +46,8 @@ module.exports = config => {
         PRODUCT_NAME: '"$(TARGET_NAME)"', PRODUCT_BUNDLE_IDENTIFIER: `"${bundleIdentifier}"`, INFOPLIST_FILE: `${NAME}/Info.plist`, GENERATE_INFOPLIST_FILE: 'NO',
         CODE_SIGN_STYLE: 'Automatic', SWIFT_VERSION: '5.0', TARGETED_DEVICE_FAMILY: '1', IPHONEOS_DEPLOYMENT_TARGET: c.ios?.deploymentTarget ?? '16.4',
         MARKETING_VERSION: `"${c.version}"`, CURRENT_PROJECT_VERSION: `"${c.ios?.buildNumber ?? '1'}"`, APPLICATION_EXTENSION_API_ONLY: 'YES', SKIP_INSTALL: 'YES',
+        // بدونها النظام ما يحمّل المكتبة (الكود يستعمل البروتوكول بس)، والإضافة توقف أول ما تفتح
+        OTHER_LDFLAGS: '"-Wl,-needed_framework,UserNotificationsUI"',
         SWIFT_OPTIMIZATION_LEVEL: release ? '"-O"' : '"-Onone"', ...(c.ios?.appleTeamId ? { DEVELOPMENT_TEAM: c.ios.appleTeamId } : {}),
       });
     }

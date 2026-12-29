@@ -39,6 +39,8 @@ jobs:
         run: |
           xcodebuild -project ios/*.xcodeproj -target JadwalNotify -configuration Release -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO SYMROOT="$RUNNER_TEMP/ext" build | grep -E 'error|warning: |BUILD' | tail -40
           ls "$RUNNER_TEMP"/ext/*/JadwalNotify.appex | head -50
+          # لازم المكتبة تكون مربوطة، وإلا الصورة تطلع فاضية
+          otool -L "$RUNNER_TEMP"/ext/*/JadwalNotify.appex/JadwalNotify | grep UserNotificationsUI
       - name: Show it on a simulator
         run: |
           brew install xcodegen >/dev/null 2>&1
