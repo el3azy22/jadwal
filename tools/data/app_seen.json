@@ -2580,6 +2580,19 @@
 "n": "الإسماعيلي",
 "p": 1
 },
+"fs:Enppi|egypt": {
+"c": "#FF0100",
+"cc": "egypt",
+"g": "cm8300v6.png",
+"k": [
+"enppi@egypt",
+"fs:Enppi",
+"انبي@egypt"
+],
+"l": "كأس مصر",
+"n": "الشرقية إنبي",
+"p": 1
+},
 "fs:Erbil|iraq": {
 "c": "#FCCC01",
 "cc": "iraq",
@@ -3168,7 +3181,7 @@
 "fs:Karbala|iraq": {
 "c": "#0E4B17",
 "cc": "iraq",
-"g": "cm8243v3.png",
+"g": "fl594220fc.png",
 "in": 1,
 "k": [
 "fs:Karbala",
@@ -3548,7 +3561,7 @@
 "fs:Naft Missan|iraq": {
 "c": "#05863A",
 "cc": "iraq",
-"g": "cm8250v2.png",
+"g": "fle8239d22.png",
 "in": 1,
 "k": [
 "Naft Missan@iraq",
@@ -3559,6 +3572,19 @@
 "l": "دوري نجوم العراق",
 "n": "نفط ميسان",
 "p": 0
+},
+"fs:National Bank Egypt|egypt": {
+"c": "#1A7B2F",
+"cc": "egypt",
+"g": "yka45391a9.png",
+"k": [
+"fs:National Bank Egypt",
+"national bank egypt@egypt",
+"البنك الاهلي@egypt"
+],
+"l": "كأس مصر",
+"n": "البنك الأهلي",
+"p": 1
 },
 "fs:New England Revolution|usa": {
 "c": "#0D2643",
@@ -3798,6 +3824,19 @@
 "بيراميدز"
 ],
 "l": "دوري أبطال أفريقيا",
+"n": "بيراميدز",
+"p": 1
+},
+"fs:Pyramids|egypt": {
+"c": "#193559",
+"cc": "egypt",
+"g": "cm22143v2.png",
+"k": [
+"fs:Pyramids",
+"pyramids@egypt",
+"بيراميدز@egypt"
+],
+"l": "كأس مصر",
 "n": "بيراميدز",
 "p": 1
 },
@@ -4345,6 +4384,19 @@
 "n": "الزمالك",
 "p": 1
 },
+"fs:Zamalek|egypt": {
+"c": "#D52A31",
+"cc": "egypt",
+"g": "cm8201v5.png",
+"k": [
+"fs:Zamalek",
+"zamalek@egypt",
+"الزمالك@egypt"
+],
+"l": "كأس مصر",
+"n": "الزمالك",
+"p": 1
+},
 "fs:Zarzis|tunisia": {
 "c": "#F13824",
 "cc": "tunisia",
@@ -4457,7 +4509,7 @@
 "p": 0
 },
 "uae_kalba|united arab emirates": {
-"c": "#FDEC01",
+"c": "#F2D21B",
 "cc": "united arab emirates",
 "g": "uae_kalba.png",
 "in": 1,
@@ -4765,7 +4817,7 @@
 "p": 0
 },
 "yk:إيبسويتش تاون|england": {
-"c": "#0E64AB",
+"c": "#3763A3",
 "cc": "england",
 "g": "cm9v4.png",
 "in": 1,
@@ -4776,7 +4828,7 @@
 "ايبسويتش@england"
 ],
 "l": "الدوري الإنجليزي الممتاز",
-"n": "إبسويتش تاون",
+"n": "إيبسويتش",
 "p": 0
 },
 "yk:إيفرتون|england": {
@@ -4836,6 +4888,20 @@
 "n": "الاتحاد السكندري",
 "p": 0
 },
+"yk:الاتفاق|saudi arabia": {
+"c": "#0E503C",
+"cc": "saudi arabia",
+"g": "cm8943v4.png",
+"in": 1,
+"k": [
+"ettifaq@saudi arabia",
+"yk:الاتفاق",
+"الاتفاق@saudi arabia"
+],
+"l": "دوري روشن السعودي",
+"n": "الاتفاق",
+"p": 0
+},
 "yk:البنك الأهلي|egypt": {
 "c": "#1A7B2F",
 "cc": "egypt",
@@ -4877,6 +4943,20 @@
 ],
 "l": "الدوري المصري الممتاز",
 "n": "الجونة",
+"p": 0
+},
+"yk:الحزم|saudi arabia": {
+"c": "#FAB800",
+"cc": "saudi arabia",
+"g": "es2220228d.png",
+"in": 1,
+"k": [
+"hazem@saudi arabia",
+"yk:الحزم",
+"الحزم@saudi arabia"
+],
+"l": "دوري روشن السعودي",
+"n": "الحزم",
 "p": 0
 },
 "yk:الخليج|saudi arabia": {
