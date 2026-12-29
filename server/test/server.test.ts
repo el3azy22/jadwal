@@ -92,6 +92,11 @@ test('صورة الهدف: للأجهزة اللي تعرضها بس', { skip },
   assert.equal(a.body, 'رامي ربيعة\nالشارقة 0 - 1 العين'); assert.equal(a.categoryId, undefined); assert.deepEqual(a.data, { id: 'm-1' });
   assert.equal(b.title, a.title); assert.equal(b.body, 'الشارقة 0 - 1 العين'); assert.equal(b.categoryId, 'goal');
   assert.deepEqual(b.data, { id: 'm-1', h: ['الشارقة', ''], a: ['العين', ''], s: [0, 1], i: 1, min: '90+4', p: 'رامي ربيعة', g: 'n' });
+  // آيفون إنجليزي: عنوانه مسافة والسطرين في النص، حتى في الإلغاء
+  await post('register', { token: tok(3), keys: ['c|uae_ain'], on: [], off: [], pic: true, flat: true }); sent = []; live = [f(1, 1, [goal, { ...goal, team: { id: 1 }, time: { elapsed: 43, extra: null }, player: { id: 6, name: 'X' } }])]; await go();
+  const e = sent.find(x => x.to[0] === tok(3)); assert.deepEqual([e.title, e.body, e.categoryId, e.data.min], [' ', 'هدف للشارقة في الدقيقة 43\nالشارقة 1 - 1 العين', 'goal', '43']); assert.equal(sent.length, 3);
+  sent = []; live = [f(1, 0)]; await go(); await go(); assert.deepEqual(sent.map(x => [x.title, x.body]), [['إلغاء هدف العين', 'الشارقة 1 - 0 العين'], [' ', 'إلغاء هدف العين\nالشارقة 1 - 0 العين']]);
+  await post('register', { token: tok(3), keys: [], on: [], off: [] });
   sent = []; live = [f(0, 0)]; await go(); await go(); assert.equal(sent.length, 1); assert.match(sent[0].title, /^إلغاء/); assert.equal(sent[0].categoryId, undefined); assert.deepEqual(sent[0].to.sort(), [tok(1), tok(2)].sort());
 });
 test('باقي وقت اللعب', () => {
