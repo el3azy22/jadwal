@@ -31,7 +31,9 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npx expo prebuild -p ios --no-install
       - name: Build the extension from the real project
-        run: xcodebuild -project ios/*.xcodeproj -target JadwalNotify -configuration Release -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO SYMROOT="$RUNNER_TEMP/ext" build | grep -E 'error|warning: |BUILD' | tail -40; ls "$RUNNER_TEMP"/ext/*/JadwalNotify.appex | head -50
+        run: |
+          xcodebuild -project ios/*.xcodeproj -target JadwalNotify -configuration Release -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO SYMROOT="$RUNNER_TEMP/ext" build | grep -E 'error|warning: |BUILD' | tail -40
+          ls "$RUNNER_TEMP"/ext/*/JadwalNotify.appex | head -50
       - name: Show it on a simulator
         run: |
           brew install xcodegen >/dev/null 2>&1
