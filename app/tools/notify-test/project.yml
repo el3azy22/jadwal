@@ -8,11 +8,13 @@ targets:
     platform: iOS
     sources:
       - Host.swift
+      - gen/Assets.xcassets
       - cases.json
       - path: ../../ios/JadwalNotify
         excludes: [Info.plist, NotificationViewController.swift, crests]
       - { path: ../../ios/JadwalNotify/crests, type: folder }
     info: { path: gen/Host.plist, properties: { CFBundleDisplayName: "جدول المباريات", UILaunchScreen: {} } }
+    settings: { ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon }
     dependencies: [{ target: Notify }]
   Notify:
     type: app-extension
