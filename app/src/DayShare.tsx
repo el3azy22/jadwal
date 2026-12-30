@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Sharing from 'expo-sharing';
 import React, { ComponentRef, useMemo, useRef, useState } from 'react';
-import { PixelRatio, useWindowDimensions, View } from 'react-native';
+import { PixelRatio, Text, useWindowDimensions, View } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
 import { useApp } from './app-context';
 import { BAR, C } from './config';
@@ -10,13 +10,13 @@ import { chs, Day, Match, sameCh, shown, st, word } from './model';
 import { dayText, timed } from './post';
 import { NATIVE } from './Share';
 import { ap, hm, longDay, tzName } from './time';
-import { Btn, Chip, Icon, LeagueLogo, Name, Score, Status, T, TeamCrest } from './ui';
+import { Btn, Chip, END as LEFT, Icon, LeagueLogo, Score, Status, T, TeamCrest } from './ui';
 
 const BG = require('../assets/watch/card.jpg');
 /** يوم عادي: عمود واحد والقنوات على الجنب. يوم زحمة: عمودين، والقنوات في سطر تحت المباراة مثل القائمة. دايماً صورة وحدة.
  *  W العرض، TOP الرأس (نص ساعة)، Q تكبير الساعة، CY مركزها، BAND عنوان البطولة، ROW أقل وأكثر ارتفاع للسطر، CW عرض العمود */
 const ONE = { W: 432, TOP: 178, Q: 1.27, CY: -21.8, BAND: 27, GAP: 8, ROW: [30, 46], CW: 408, MIN: 540, MAX: 768, two: false, name: 12.5, time: 16, ap: 9.5, crest: 25, head: [25, 16, 21, 9] };
-const TWO = { W: 690, TOP: 228, Q: 1.93, CY: -81, BAND: 32, GAP: 10, ROW: [32, 42], CW: 328, MIN: 0, MAX: 1490, two: true, name: 14.5, time: 18, ap: 10.5, crest: 28, head: [25, 17, 22, 8] };
+const TWO = { W: 690, TOP: 228, Q: 1.93, CY: -81, BAND: 32, GAP: 10, ROW: [32, 42], CW: 328, MIN: 0, MAX: 1490, two: true, name: 14.5, time: 17.5, ap: 10, crest: 26, head: [25, 17, 22, 8] };
 type Mode = typeof ONE;
 const END = 38, CH = 24, COL = 88, STRIP = 29;
 
@@ -58,21 +58,42 @@ export function plan(d: Day, now: number): Plan {
   return { z, cols, h: tall + pad(z) };
 }
 
-function Line({ m, d, h, k, z }: { m: Match; d: Day; h: number; k: number; z: Mode }) {
-  const { now } = useApp(), s = st(m, d.raw.built, now), sh = shown(m, s), V = s === 'ft' ? m.pens ?? m.score : null;
+/** أسماء الأندية كلها بنفس الحجم ونفس السمك وكاملة على سطر واحد: نقيس كل اسم، وأطول مباراة تحدد حجم الكل.
+ *  EM عرض الاسم لكل وحدة خط، IN حشوة السطر، MID عرض الوقت، GP بين الشعار والاسم، والفراغ بين الاسم والوقت */
+type EM = Record<string, number>;
+const IN = 5, MID = 55, GP = 5, AIR = 3;
+const names = (d: Day) => [...new Set(d.ord.flatMap(m => [d.raw.teams[m.home].ar, d.raw.teams[m.away].ar]))];
+const chCol = (p: Plan) => !p.z.two && p.cols[0].b.some(b => b.cs.some(c => c.length));
+/** المساحة لاسمين المباراة مع بعض */
+const room = (z: Mode, b: Block, col: boolean) => z.CW - PAD * 2 - (col ? COL + (b.one ? PAD : 0) : 0) - 2 * (IN + z.crest + GP + AIR) - MID;
+const nameSize = (p: Plan, d: Day, em: EM) => Math.min(p.z.name, ...p.cols.flatMap(c => c.b.flatMap(b => b.x.map(m => (room(p.z, b, chCol(p)) * 0.98) / (em[d.raw.teams[m.home].ar] + em[d.raw.teams[m.away].ar])))));
+function Measure({ d, on }: { d: Day; on: (em: EM) => void }) {
+  const L = useMemo(() => names(d), [d]), got = useRef<EM>({});
+  return (
+    <View style={{ position: 'absolute', width: 2000, opacity: 0, alignItems: 'flex-start' }} pointerEvents="none" aria-hidden>
+      {L.map(x => <Text key={x} numberOfLines={1} maxFontSizeMultiplier={1.12} style={{ fontFamily: 'Alexandria_700Bold', fontSize: 50 }} onLayout={e => { got.current[x] = e.nativeEvent.layout.width / 50; if (L.every(y => got.current[y])) on({ ...got.current }); }}>{x}</Text>)}
+    </View>
+  );
+}
+
+function Line({ m, d, h, k, z, em, S, R2 }: { m: Match; d: Day; h: number; k: number; z: Mode; em: EM; S: number; /** المساحة للاسمين */ R2: number }) {
+  const { now } = useApp(), s = st(m, d.raw.built, now), sh = shown(m, s);
+  // الوقت في النص، وما يتحرك إلا لو اسم أطول من نصيبه
+  const need = [m.home, m.away].map(x => em[d.raw.teams[x].ar] * S * 1.02), half = R2 / 2;
+  const own = need[0] > half ? [need[0], R2 - need[0]] : need[1] > half ? [R2 - need[1], need[1]] : [half, half];
   const side = (i: 0 | 1) => {
-    const t = d.raw.teams[i ? m.away : m.home], lost = !!V && V[i] < V[1 - i];
+    const t = d.raw.teams[i ? m.away : m.home];
     return (
-      <View style={{ flex: 1, minWidth: 0, flexDirection: i ? 'row-reverse' : 'row', alignItems: 'center', gap: 6 * k }}>
+      <View style={{ width: (z.crest + GP + own[i]) * k, flexDirection: i ? 'row-reverse' : 'row', alignItems: 'center', gap: GP * k }}>
         <TeamCrest t={t} s={z.crest * k} />
-        <View style={{ flex: 1, minWidth: 0 }}><Name s={(t.ar.length > 18 ? Math.min(11.5, z.name) : z.name) * k} w={lost ? 500 : 700} c={lost ? C.soft : C.ink} al={i ? 'end' : 'start'}>{t.ar}</Name></View>
+        <View style={{ width: own[i] * k }}><T s={S * k} w={700} c={C.ink} lh={Math.round(z.name * 1.45 * k)} n={1} style={i ? LEFT : undefined}>{t.ar}</T></View>
       </View>
     );
   };
   return (
-    <View style={{ height: h * k, flexDirection: 'row', alignItems: 'center', gap: 4 * k }}>
+    <View style={{ height: h * k, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
       {side(0)}
-      <View style={{ width: (z.two ? 60 : 58) * k, alignItems: 'center' }}>
+      <View style={{ width: MID * k, alignItems: 'center' }}>
         {sh ? <><Score v={m.score!} s={(z.time - 1) * k} />{s === 'live' ? <Status s={s} label={word(m, s)} size={7.5 * k} /> : m.pens ? <T s={7.5 * k} w={500} c={C.soft} lh={11 * k} mid>{`ترجيح ${m.pens[0]} - ${m.pens[1]}`}</T> : null}</>
           : s === 'up' ? <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 3 * k }}><T num s={z.time * k} lh={z.time * 1.3 * k} c={C.em}>{hm(m.c)}</T><T s={z.ap * k} w={600} c={C.soft} lh={z.ap * 1.55 * k}>{ap(m.c)}</T></View>
             : <T s={(z.two ? 9.5 : 8.5) * k} w={600} c={C.soft} lh={(z.two ? 13 : 12) * k} mid>{word(m, s)}</T>}
@@ -81,8 +102,8 @@ function Line({ m, d, h, k, z }: { m: Match; d: Day; h: number; k: number; z: Mo
     </View>
   );
 }
-export function DayCard({ p, d, w }: { p: Plan; d: Day; w: number }) {
-  const { now } = useApp(), { z } = p, k = w / z.W, col = !z.two && p.cols[0].b.some(b => b.cs.some(c => c.length)), ck = (z.two ? 0.88 : 0.76) * k, [ic, s1, s2, y] = z.head;
+export function DayCard({ p, d, w, em }: { p: Plan; d: Day; w: number; em: EM }) {
+  const { now } = useApp(), { z } = p, k = w / z.W, col = chCol(p), S = nameSize(p, d, em), ck = (z.two ? 0.88 : 0.76) * k, [ic, s1, s2, y] = z.head;
   const one = (x: string) => (x === 'na' ? <T key={x} s={(z.two ? 11 : 9.5) * k} w={500} c={C.soft} lh={(z.two ? 17 : 15) * k} mid>لم تُعلن القناة</T> : <Chip key={x} x={d.raw.channels[x]} k={ck} wide={(z.two ? 90 : COL - 10) * k} uni />);
   const side = (c: string[]) => <View style={{ width: COL * k, alignItems: 'center', justifyContent: 'center', gap: 3 * k, backgroundColor: TINT }}>{c.map(one)}</View>;
   const under = (c: string[], all?: boolean) => (c.length ? <View style={{ height: strip(c) * k, paddingHorizontal: 7 * k, flexDirection: 'row', alignItems: 'center', gap: 8 * k, backgroundColor: TINT }}><Icon n="tv" s={14 * k} c={C.soft} />{all && <T s={10.5 * k} w={600} c={C.soft} lh={16 * k}>لكل المباريات</T>}<View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 5 * k }}>{c.map(one)}</View></View> : null);
@@ -93,7 +114,7 @@ export function DayCard({ p, d, w }: { p: Plan; d: Day; w: number }) {
         <View style={{ flex: 1, gap: PAD * k }}>{b.x.map((m, j) => (
           <View key={m.id} style={{ backgroundColor: '#fff', borderRadius: R * k, overflow: 'hidden' }}>
             <View style={{ flexDirection: 'row' }}>
-              <View style={{ flex: 1, paddingHorizontal: 6 * k }}><Line m={m} d={d} h={rowH(z, b, j, row)} k={k} z={z} /></View>
+              <View style={{ flex: 1, paddingHorizontal: IN * k }}><Line m={m} d={d} h={rowH(z, b, j, row)} k={k} z={z} em={em} S={S} R2={room(z, b, col)} /></View>
               {col && !b.one && side(b.cs[j])}
             </View>
             {z.two && !b.one && under(b.cs[j])}
@@ -125,9 +146,10 @@ export function DayCard({ p, d, w }: { p: Plan; d: Day; w: number }) {
 /** نفس طريقة ShareView: البطاقة تنرسم كبيرة والمعاينة نسخة مصغرة منها، والصورة تطلع بعرض 2160 */
 const BIG = 720;
 export function DayShareView({ d, title }: { d: Day; title: string }) {
-  const { width, height } = useWindowDimensions(), { now } = useApp(), p = useMemo(() => plan(d, now), [d, now]), ref = useRef<ComponentRef<typeof View>>(null), [err, setErr] = useState('');
+  const { width, height } = useWindowDimensions(), { now } = useApp(), p = useMemo(() => plan(d, now), [d, now]), ref = useRef<ComponentRef<typeof View>>(null), [err, setErr] = useState(''), [em, setEm] = useState<EM | null>(null), ok = !!em && names(d).every(x => em[x]);
   const W = p.z.W, w = Math.min(350, width - 40, ((height - 250) * W) / p.h), h = (w * p.h) / W, bh = (BIG * p.h) / W;
   const go = async () => {
+    if (!ok) return;
     try {
       const r = PixelRatio.get(), uri = await captureRef(ref, { format: 'png', quality: 1, width: 2160 / r, height: (2160 * p.h) / W / r });
       if (NATIVE) return void (await NATIVE.share(uri.startsWith('file:') ? uri : 'file://' + uri, dayText(d, now), title));
@@ -136,9 +158,10 @@ export function DayShareView({ d, title }: { d: Day; title: string }) {
   };
   return (
     <View style={{ alignItems: 'center' }}>
+      {!ok && <Measure d={d} on={setEm} />}
       <T s={18} w={700} style={{ marginBottom: 14 }}>{title}</T>
       <View style={{ borderRadius: 18, overflow: 'hidden', boxShadow: '0 14px 30px #0b34483d' }}>
-        <View style={{ width: w, height: h }}><View style={{ position: 'absolute', left: (w - BIG) / 2, top: (h - bh) / 2, transform: [{ scale: w / BIG }] }}><View ref={ref} collapsable={false}><DayCard p={p} d={d} w={BIG} /></View></View></View>
+        <View style={{ width: w, height: h }}><View style={{ position: 'absolute', left: (w - BIG) / 2, top: (h - bh) / 2, transform: [{ scale: w / BIG }] }}><View ref={ref} collapsable={false}>{ok && <DayCard p={p} d={d} w={BIG} em={em} />}</View></View></View>
       </View>
       <Btn label="مشاركة" icon="share" onPress={go} style={{ alignSelf: 'stretch', marginTop: 16 }} />
       {!!err && <T s={13} mid style={{ marginTop: 8 }}>{err}</T>}
