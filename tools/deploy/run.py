@@ -41,10 +41,10 @@ for n in keep:
 for f in (OUT / "data").glob("day_*.json"):
     if f.name not in keep: f.unlink(); ch += 1
 # حالة التحديث: تقرأها مهمة المراقبة وتنبه إبراهيم وقت الحاجة فقط
-al = []
+al = []; df = []
 for d in (day, day + dt.timedelta(1)):
     f = R / f"data/status_{d}.json"
-    if f.exists(): al += json.load(open(f))["alerts"]
+    if f.exists(): x = json.load(open(f)); al += x["alerts"]; df += [f"{d} {y}" for y in x.get("differ", [])]
 if (R / "data/status_ahead.json").exists(): al += json.load(open(R / "data/status_ahead.json"))["alerts"]
 if cur and st.get("ahead", "") < str(day - dt.timedelta(1)): al.append("مقارنة الأيام الياية بالمصدر الثاني ما اشتغلت")
 nx = OUT / "data/next.json"   # تكتبه next.yml مرتين في اليوم
@@ -52,13 +52,18 @@ if nx.exists() and now - dt.datetime.fromisoformat(json.load(open(nx))["built"])
 built = json.load(open(OUT / "data/today.json")) if (OUT / "data/today.json").exists() else {}
 if st.get("full") != last: al.append("آخر بناء كامل فشل")
 al = list(dict.fromkeys(al))   # نفس التنبيه من اليوم وباكر مرة وحدة
-gaps = {"no_channel": [], "no_commentator": []}   # مباريات اليوم وباكر اللي ما بدت وناقصها قناة أو معلق
+gaps = {"no_channel": [], "no_commentator": [], "one_missing": [], "no_number": [], "differ": []}   # مباريات اليوم وباكر اللي ما بدت وناقصها قناة أو معلق
 for n in ("today.json", f"day_{day + dt.timedelta(1)}.json"):
     if not (OUT / "data" / n).exists(): continue
     d = json.load(open(OUT / "data" / n))
     for m in d["matches"]:
         k = "no_channel" if not [c for c in m["channels"] if c not in ("na", "tod")] else "no_commentator" if not (m.get("com") or m.get("cm")) else ""
-        if k and m["status"] == "NS": gaps[k].append(f"{d['date']} {d['teams'][m['home']]['ar']} × {d['teams'][m['away']]['ar']}")
+        if m["status"] != "NS": continue
+        C = [c for c in m["channels"] if c not in ("na", "tod")]; nm = lambda c: d["channels"][c][0]; t = f"{m['id']} | {d['date']} {m['mins'] // 60 % 24:02d}:{m['mins'] % 60:02d} {d['teams'][m['home']]['ar']} × {d['teams'][m['away']]['ar']}"
+        if k: gaps[k].append(t)
+        if m.get("com") and any(c not in m["com"] for c in C): gaps["one_missing"].append(t + " | " + "، ".join(nm(c) for c in C if c not in m["com"]))   # قناة لها معلق وقناة ثانية بلا معلق
+        if any(c in ("ad", "dx", "bn") for c in C): gaps["no_number"].append(t + " | " + "، ".join(nm(c) for c in C if c in ("ad", "dx", "bn")))
+gaps["differ"] = df
 (OUT / "data/status.json").write_text(json.dumps({"date": built.get("date"), "built": built.get("built"), "matches": len(built.get("matches", [])), "alerts": al, "gaps": gaps}, ensure_ascii=False))
 for f in (R / "data").glob("status_*.json"):
     if f.stem[7:] < str(day): f.unlink()

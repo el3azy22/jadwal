@@ -64,6 +64,17 @@ def article(day):
             out.append((mn, nm[0].strip(), nm[1].strip(), r[ix["c"]], "" if "معلن" in k or "يحدد" in k or k in ("-", "–") else k))
     return out
 
+def tied(k):
+    """عمود المعلق في مقال «المشهد»: «محمد الشامسي (أبوظبي HD1) / عمر الطنيجي (دبي HD1)» ← ({القناة: المعلق}، [أسماء بلا قناة]).
+    كنا ناخذ النص كله اسماً واحداً ونرميه إذا للمباراة أكثر من قناة، فضاع معلق دبي الرياضية (30 ديسمبر)"""
+    com, names = {}, []
+    for x in re.split(r"\s*(?:/|،|\+|\|)\s*", k or ""):
+        g = re.match(r"([^()]+?)\s*\(([^()]+)\)$", x.strip()); n = (g.group(1) if g else x).strip(); c = ys_channel(g.group(2)) if g else ""
+        if not known(n) or "(" in n: continue
+        if c: com[c] = n
+        else: names.append(n)
+    return com, names
+
 _G = {}
 def en_names(day): return {g[s]["id"]: g[s]["name"] for g in games(day, 1)["games"] for s in ("homeCompetitor", "awayCompetitor")}
 def games(day, lang=27):
@@ -158,11 +169,12 @@ def daily365(out):
         if not re.search(rf"\b{d.day} {MON[d.month - 1]} {d.year}", h1): continue
         for tr in re.findall(r"<tr.*?</tr>", pg, re.S):
             c = [" ".join(html.unescape(re.sub(r"<[^>]+>", " ", x)).split()) for x in re.findall(r"<t[dh].*?</t[dh]>", tr, re.S)]
-            g = re.split(r"\s+ضد\s+", c[0]) if len(c) == 3 else []
+            g = re.split(r"\s+(?:ضد|[×xX])\s+", c[0]) if len(c) == 3 else []   # من 30 ديسمبر يكتبونها «×»
             if len(g) != 2: continue
             cs = [code365(x, out) for x in re.split(r"\s*(?:/|،|\+|\|)\s*", c[2]) if x]
             ok = [x for x in dict.fromkeys(cs) if x]
             if ok: res.append((g[0], g[1], ok, all(cs)))
+        if not res: HEALTH.append("مقال قنوات 365 موجود وما قرينا منه شي، يمكن شكله تغيّر")
         break
     return res
 
@@ -379,6 +391,54 @@ def merge(chs, src, others, lock=()):
         # نفس الشبكة برقم ثاني: نثق بمصدرنا (جدول beIN الرسمي) وما نضيف
     if any(c[0] in "bx" for c in keep) or "tod" in keep: keep = [c for c in keep if c != "tod"] + ["tod"]   # المنصة بعد القنوات
     return keep or ["na"]
+def fix_busy(M, votes, codes):
+    """قناة وحدة ما تنقل مباراتين في نفس الوقت. إذا المصادر عطتنا نفس الرقم لثنتين، الرقم يبقى للمباراة اللي أكدته مصادر أكثر،
+    والثانية ينكتب لها اسم الشبكة بلا رقم («دبي الرياضية») لين يتأكد رقمها، ومعلقها يبقى معها. تعادلوا: الثنتين بلا رقم. ما نخمّن.
+    votes: {(المباراة، القناة): عدد المصادر}. (30 ديسمبر: «المشهد» حط دبي 1 للوحدة وحتا، وYSscores و365 حطوها لشباب الأهلي وكلباء)"""
+    lose = set()
+    for i, m in enumerate(M):
+        for o in M[i + 1:]:
+            if abs(o["mins"] - m["mins"]) >= 105: continue
+            for c in set(m["channels"]) & set(o["channels"]):
+                if not c[-1:].isdigit() or c[0] == "z" or net(c) == "bein" or net(c) not in codes: continue
+                a, b = votes.get((m["id"], c), 0), votes.get((o["id"], c), 0)
+                if a <= b: lose.add((m["id"], c))
+                if b <= a: lose.add((o["id"], c))
+    for m in M:
+        for c in [c for c in m["channels"] if (m["id"], c) in lose]:
+            m["channels"] = list(dict.fromkeys(net(c) if x == c else x for x in m["channels"]))
+            if c in (m.get("com") or {}): m["com"] = {net(c) if x == c else x: n for x, n in m["com"].items()}
+    return lose
+DIFFER = []   # مصادر مختلفة على رقم القناة: يطلع في status.json، والمراقبة تدور الجواب قبل المباراة
+def differ(M, T, by):
+    """by: {المباراة: [قنوات كل مصدر]}. مصدرين سموا نفس الشبكة برقمين مختلفين، أو نفس الرقم انحط لمباراتين في نفس الوقت"""
+    out = []; nm = lambda m: f"{T[m['home']]['ar']} × {T[m['away']]['ar']}"; num = lambda c: c[-1:].isdigit() and c[0] != "z" and net(c) != "t"
+    for m in M:
+        if m["status"] != "NS": continue
+        S1 = [set(filter(num, o)) for o in by.get(m["id"], [])]
+        for k in sorted({net(c) for o in S1 for c in o}):
+            v = {frozenset(c for c in o if net(c) == k) for o in S1} - {frozenset()}
+            if len(v) > 1 and not frozenset.intersection(*v): out.append(f"{nm(m)}: المصادر مختلفة على الرقم ({' / '.join(sorted('+'.join(sorted(x)) for x in v))})")
+    for i, m in enumerate(M):
+        for o in M[i + 1:]:
+            if m["status"] == o["status"] == "NS" and abs(m["mins"] - o["mins"]) < 105:
+                for c in sorted({c for x in by.get(m["id"], []) for c in x if num(c)} & {c for x in by.get(o["id"], []) for c in x if num(c)}): out.append(f"{nm(m)} و{nm(o)}: نفس القناة في نفس الوقت ({c})")
+    return out
+CF = DATA / "confirmed.json"
+def confirmed(out):
+    """قناة أو معلق تأكدنا منه من مصدرين وكتبناه في data/confirmed.json: {معرّف المباراة: {"channels": {القناة: المعلق أو ""}, "src": [روابط]}}. أقوى من كل المصادر"""
+    try: F = json.load(open(CF))
+    except Exception as e: print("confirmed.json:", repr(e)); return 0
+    n = 0
+    for m in out["matches"]:
+        x = F.get(m["id"]) or {}; ch = {c: (k or "").strip() for c, k in (x.get("channels") or {}).items() if c in out["channels"] and c not in ("na", "tod")}
+        if not ch or len(set(x.get("src") or [])) < 2: continue
+        b = (m["channels"], m.get("com")); com = {c: k for c, k in ch.items() if known(k)}
+        m["channels"] = [*ch] + (["tod"] if "tod" in m["channels"] else []); m.pop("cm", None); m["yc"] = 1
+        if com: m["com"] = com
+        else: m.pop("com", None)
+        n += b != (m["channels"], m.get("com"))
+    return n
 HEALTH = []   # خلل في مصدر القنوات: يطلع في data/status.json عشان المراقبة تشوفه
 def ys_apply(out, seen=None, extra=None, ids=None, ttl=3000):
     """كل القنوات الناقلة ومعلق كل قناة. نعيد القراءة كل ساعة لين تخلص المباراة، لأن المعلق والقناة يتغيرون في يومها.
@@ -399,16 +459,17 @@ def ys_apply(out, seen=None, extra=None, ids=None, ttl=3000):
     if off is None: off = next((o for l in more if (o := ys_off([row(m) for m in M if m["league"] == l], more[l])) is not None), None)
     for l in more: url.update(ys_pick([row(m) for m in M if m["league"] == l and m["id"] not in url], [r for r in more[l] if r[0] not in url.values()], off, True))
     if not rows and not more and M: HEALTH.append("مصدر القنوات والمعلقين (YSscores) ما يرد")
+    got = {}
+    for m in M:
+        if m["id"] in url and (ids is None or m["id"] in ids) and not full(m):
+            try: info = ys_info(url[m["id"]], ttl)
+            except Exception as e: print("YSscores", url[m["id"]], repr(e)); continue
+            read += bool(info); rd = [(ys_code(t, out), k.strip()) for t, k in info]; got[m["id"]] = [x for x in rd if x[0]]
     for m in M:
         if ids is not None and m["id"] not in ids: continue
         com = dict(m.get("com") or {})
         if full(m): continue
-        info = []
-        if m["id"] in url:
-            try: info = ys_info(url[m["id"]], ttl)
-            except Exception as e: print("YSscores", url[m["id"]], repr(e))
-        read += bool(info)
-        rd = [(ys_code(t, out), k.strip()) for t, k in info]; rd = [x for x in rd if x[0]]
+        rd = got.get(m["id"], [])
         src = list(dict.fromkeys(c for c, _ in rd)); others = seen.get(m["id"], [])
         more1 = extra.get(m["id"], [])
         if not src and not others and not more1: continue
@@ -417,7 +478,7 @@ def ys_apply(out, seen=None, extra=None, ids=None, ttl=3000):
         chs = merge(had, src, others, m.get("g") or ()) if src else had
         if src and not m.get("yc") and "shd" in chs and "mba" in chs: chs = [c for c in chs if c != "shd"] + ["shd"]
         if not src:   # المصدر الأول ساكت: نضيف من الثاني وما نمسح
-            for o in others: chs = merge(chs, o, [])
+            for o in others: chs = merge(chs, [c for c in o if c in chs or not any(net(x) == net(c) and x not in (net(x), "bn") for x in chs)], [])   # رقم عندنا من قبل ما يبدله مصدر ثاني بروحه (30 ديسمبر: 365 بدّل أبوظبي 1 و2 والمعلقين طاحوا)
         if more1: chs = merge(chs, more1, [])
         said = {c: k for c, k in rd if known(k)}
         lost = [] if said else [k for c, k in com.items() if c not in chs]
@@ -430,6 +491,12 @@ def ys_apply(out, seen=None, extra=None, ids=None, ttl=3000):
             else: m.pop("com", None)
             if lost: place(m, (m.get("cm") or []) + lost)   # قناته تبدلت والمصدر ما ذكر المعلق مع اليديدة: اسمه يبقى للمباراة
             n += 1
+    votes = {}
+    if ids is None: DIFFER.extend(differ(M, T, {m["id"]: [{c for c, _ in got.get(m["id"], [])}, *map(set, seen.get(m["id"], []))] for m in M}))
+    for m in M:
+        for o in [{c for c, _ in got.get(m["id"], [])}, *map(set, seen.get(m["id"], []))]:
+            for c in o: votes[m["id"], c] = votes.get((m["id"], c), 0) + 1
+    n += len(fix_busy(M, votes, out["channels"]))
     if ids is None and len(url) >= 4 and not read: HEALTH.append("صفحات القنوات والمعلقين في YSscores تغيّر شكلها، وما نقرا منها شي")
     print(f"YSscores: لقينا {len(url)} من {len(M)}، وقرينا قنوات {read}، وحدّثنا {n}")
     return n
@@ -461,7 +528,7 @@ def enrich(out, prev):
     for mid, i in hit.items():
         m = by[mid]; _, _, _, ch, k = rows[i]; cs = []
         for part in re.split(r"\s*(?:/|،|\+|\||\bو(?=bein))\s*", ch, flags=re.I):
-            c = channel(part)
+            c = ys_channel(part)
             if c and c in out["channels"] and c not in cs: cs.append(c)
         if cs:
             if cs[0] == "shd" and "mba" in m["channels"]: cs = [c for c in m["channels"] if c != "tod"]
@@ -470,8 +537,10 @@ def enrich(out, prev):
             else: m["channels"] = cs + (["tod"] if any(c[0] in "bx" for c in cs) else [])
             m["yc"] = 1
         one = len([c for c in m["channels"] if c not in ("na", "tod")]) == 1
-        if known(k) and one: m.pop("com", None)
-        if known(k) and (one or not m.get("com")): place(m, [k])   # عدة قنوات ومعلق واحد: ما نخمّن قناته، ولا نزاحم اسماً عرفنا قناته
+        said, names = tied(k); said = {(c if c in m["channels"] else net(c)): n for c, n in said.items() if c in m["channels"] or net(c) in m["channels"]}   # «دبي الرياضية» بلا رقم: نفس الشبكة
+        if said: m["com"] = {**(m.get("com") or {}), **said}; place(m, [])   # المصدر ربط كل معلق بقناته
+        if names and one and not said: m.pop("com", None)
+        if names and not said and (one or not m.get("com")): place(m, names)   # عدة قنوات ومعلق واحد: ما نخمّن قناته، ولا نزاحم اسماً عرفنا قناته
     miss = [r[1] + " × " + r[2] for i, r in enumerate(rows) if i not in hit.values()]
     print(f"المعلقون: {sum(1 for m in M if m.get('com'))} من {len(M)}" + (f"، صفوف بلا مطابقة: {miss}" if miss else ""))
     try:
@@ -497,6 +566,7 @@ def enrich(out, prev):
     except Exception as e: print("YSscores:", repr(e)); HEALTH.append("قراءة القنوات والمعلقين تعطّلت")
     try: apply_guide(out, old)
     except Exception as e: print("جدول beIN:", repr(e))
+    confirmed(out)
     need = [m for m in M if not m.get("v")]; nol = {m["league"] for m in M if not out["leagues"][m["league"]]["logo"]}
     for l in list(nol):
         if CL.get(l) and (not CL[l].startswith("cp") or comp_logo(CL[l][2:])): out["leagues"][l]["logo"] = CL[l]; nol.discard(l)   # اسم محفوظ بلا ملف: ينزل الحين
