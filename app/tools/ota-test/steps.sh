@@ -24,5 +24,7 @@ P
 open_app 40; shot 1-store; want embedded 'first launch runs the store version'
 echo good >"$state"; open_app; open_app; shot 2-good; want good 'second launch runs the update'
 echo bad >"$state"; open_app; open_app; open_app; shot 3-after-bad; want good 'a crashing update falls back to the last good one'
-xcrun simctl spawn "$id" launchctl list | grep -q "$app" && echo 'PASS the app is open after the crashing update' || { echo 'FAIL the app is closed'; exit 1; }
+# نقرا القايمة كاملة أول: grep -q يسكر الأنبوب بدري فيطلع فشل كاذب. والرقم أول السطر يعني إن التطبيق شغّال
+apps=$(xcrun simctl spawn "$id" launchctl list)
+grep -qE "^[0-9]+[[:space:]].*$app" <<<"$apps" && echo 'PASS the app is open after the crashing update' || { echo 'FAIL the app is closed'; grep "$app" <<<"$apps" || true; exit 1; }
 echo rollback >"$state"; open_app; open_app; shot 4-undo; want embedded 'undo returns to the store version'
