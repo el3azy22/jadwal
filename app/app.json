@@ -7,6 +7,12 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/f3d80755-20c5-4cc7-84bc-3467bd71f3f3"
+    },
     "ios": {
       "icon": {
         "light": "./assets/icon.png",
