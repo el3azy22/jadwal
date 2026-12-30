@@ -434,7 +434,9 @@ def confirmed(out):
     n = 0
     for m in out["matches"]:
         x = F.get(m["id"]) or {}; ch = {c: (k or "").strip() for c, k in (x.get("channels") or {}).items() if c in out["channels"] and c not in ("na", "tod")}
-        if not ch or len(set(x.get("src") or [])) < 2: continue
+        if len(set(x.get("src") or [])) < 2: continue
+        if x.get("v") and m.get("v") != x["v"]: m["v"] = x["v"]; n += 1   # ملعب مؤكد
+        if not ch: continue
         b = (m["channels"], m.get("com")); com = {c: k for c, k in ch.items() if known(k)}
         m["channels"] = [*ch] + (["tod"] if "tod" in m["channels"] else []); m.pop("cm", None); m["yc"] = 1
         if com: m["com"] = com
