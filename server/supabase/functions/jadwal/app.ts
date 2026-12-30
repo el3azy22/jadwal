@@ -1,5 +1,5 @@
 import { apiFootball, type Source, type SourceEnv } from './source.ts';
-import { GAP, type Fixture, type Names, OVER, type Ours, pair, type Push, type State, step, type Team } from './core.ts';
+import { GAP, type Fixture, goals, type Names, OVER, type Ours, pair, player, type Push, type State, step, type Team } from './core.ts';
 
 // deno-lint-ignore no-explicit-any
 type Sql = any;
@@ -96,7 +96,7 @@ export function make(E: Env) {
       if (!day) return { off: 'no schedule' };
       const T = day.teams, t0 = Date.parse(day.date + 'T00:00:00+04:00'), nt = pl?.nt ?? [], N: Names = { ...pl?.p };
       // alias في القاعدة: اسم اللاعب الكامل كما يكتبه المصدر ← اسمه عندنا، بعد ما نتأكد منه (نيتو = antonio-fialho-de-carvalho-neto)
-      for (const [k, l] of Object.entries((alias?.v ?? {}) as Names)) N[k] = [...(N[k] ?? []), ...l];
+      for (const [k, l] of Object.entries((alias?.v ?? {}) as Names)) N[k] = [...l, ...(N[k] ?? []).filter(x => !l.some(y => y[0] === x[0]))];
       const ours: Ours[] = day.matches.filter(m => T[m.home] && T[m.away] && m.status !== 'PST').map(m => ({ id: m.id, home: m.home, away: m.away, league: m.league, t: t0 + m.mins * 6e4 }));
       const old = new Map<string, State>((await sql`select match, st from goals.live where match = any(${ours.map(m => m.id)})`).map((r: any) => [r.match, r.st]));
       const keysOf = (m: Ours) => [m.home, m.away, ...T[m.home].k, ...T[m.away].k].map(k => (nt.includes(m.league) ? 'n|' : 'c|') + k);
@@ -128,11 +128,24 @@ export function make(E: Env) {
       // النتيجة تغيرت، أو أول مرة نشوفها (أو عقب وقفة) وفيها أهداف: نجيب الهدافين
       const bare = live.filter(m => { const f = by.get(m.id), s = old.get(m.id); const [h, a] = s && t - s.at <= GAP ? s.s : [0, 0]; return f && !f.events && ((f.goals.home ?? 0) !== h || (f.goals.away ?? 0) !== a); }).map(m => by.get(m.id)!.fixture.id);
       if (bare.length) for (const f of await src.byId(bare)) { const id = [...by].find(([, x]) => x.fixture.id === f.fixture.id)?.[0]; if (id) by.set(id, f); }
+      // التشكيلة مرة لكل مباراة أول ما تبدأ، عشان الأسماء تكون جاهزة قبل الأهداف. واللي ما عرفناه ينكتب في السجل
+      const lk = 'hl:lu:' + day.date, lu: Record<string, { n: number; at: number; ids: Record<string, string> }> = (src.squad && (await get(lk))?.v) || {};
+      if (src.squad) for (const m of live) {
+        const f = by.get(m.id), o = lu[m.id]; if (!f || (o && (Object.keys(o.ids).length || o.n >= 3 || t - o.at < 12 * 6e4))) continue;
+        // المجانية: ما نصرف الطلب إلا يوم يسجل لاعب ما عرفنا اسمه، وفي نفس اللفة قبل ما نرسل
+        if (cap && !goals(f, [0, 0], [m.home, m.away], N).g.some(y => y.p && !y.a)) continue;
+        const x = lu[m.id] = { n: (o?.n ?? 0) + 1, at: t, ids: {} as Record<string, string> }, miss: string[] = [];
+        try {
+          for (const p of await src.squad(f.fixture.id)) { const k = p.i ? m.away : m.home, a = player(p.name, p.num, N[k]); if (a) x.ids[p.id] = a; else miss.push(`${k} ${p.num} ${p.name}`); }
+        } catch (e) { log('squad', m.id, String(e)); }
+        if (miss.length) log('names', JSON.stringify(miss));
+        await put(lk, lu);
+      }
       const out: { p: Push; m: Ours }[] = [];
       for (const m of live) {
         const f = by.get(m.id); if (!f) continue;
         // انربطت وهي 0-0 أو قبل البداية: من الحين نتابعها
-        const r = step(old.get(m.id) ?? null, f, { m, T, N, hold: src.hold }, t);
+        const r = step(old.get(m.id) ?? null, f, { m, T, N, ids: lu[m.id]?.ids, hold: src.hold }, t);
         // نحفظ قبل ما نرسل: لو تعطلنا في النص يضيع إشعار، وهذا أهون من إشعارين
         await sql`insert into goals.live (match, st, day) values (${m.id}, ${sql.json(r.st)}, ${day.date}) on conflict (match) do update set st = excluded.st`;
         r.push.forEach(p => out.push({ p, m }));

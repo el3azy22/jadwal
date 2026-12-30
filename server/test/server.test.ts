@@ -63,15 +63,14 @@ test('خلصت وطلعت من المباشر: نجيب النهاية مرة، 
 });
 test('Highlightly: سؤال كل دقيقة، والهدف باسمه، والإيقاف من القاعدة', { skip }, async () => {
   await sql`delete from goals.live`; now = Date.parse('2026-12-24T15:34:00Z'); dead = ''; sent = [];
-  let score = '0 - 0', n = 0;
-  await sql`insert into goals.kv (k, v) values ('alias', ${sql.json({ ain: [['hisham-aziz-filho', 'رامي ربيعة']] })})`;
+  let score = '0 - 0', n = 0, lu = 0;
   const one = (events?: any) => ({ id: 70, date: '2026-12-24T15:35:00.000Z', country: { name: 'United Arab Emirates' }, league: { id: 5 }, homeTeam: { id: 1, name: 'Sharjah' }, awayTeam: { id: 2, name: 'Al Ain' }, state: { description: 'First half', clock: 9, score: { current: score } }, ...(events ? { events } : {}) });
-  const net = (async (u: string, o: any) => { if (!u.includes('highlightly')) return fake(u, o); n++; return new Response(JSON.stringify(/matches\/70/.test(u) ? [one([{ team: { id: 2 }, time: '9', type: 'Goal', player: 'Hisham Aziz Filho' }])] : { data: [one()], pagination: { totalCount: 1 } })); }) as any;
+  const net = (async (u: string, o: any) => { if (!u.includes('highlightly')) return fake(u, o); n++; return new Response(JSON.stringify(/lineups/.test(u) ? (n--, lu++, { homeTeam: {}, awayTeam: { initialLineup: [[{ id: 4, name: 'R. Rabia', number: 5 }]], substitutes: [{ id: null, name: 'X' }] } }) : /matches\/70/.test(u) ? [one([{ team: { id: 2 }, time: '9', type: 'Goal', player: 'Hisham Aziz Filho', playerId: 4 }])] : { data: [one()], pagination: { totalCount: 1 } })); }) as any;
   const was = app; app = make({ sql, fetch: net, key: 'k', source: highlightly, now: () => now, log: () => {} });
   await post('register', { token: tok(9), keys: ['c|uae_ain'], on: [], off: [] });
   for (let i = 0; i < 4; i++) await go();
   assert.equal(n, 1); score = '0 - 1'; for (let i = 0; i < 4; i++) await go();
-  assert.equal(sent.length, 1); assert.equal(sent[0].body, 'رامي ربيعة\nالشارقة 0 - 1 العين'); assert.equal(n, 3);
+  assert.equal(sent.length, 1); assert.equal(sent[0].body, 'رامي ربيعة\nالشارقة 0 - 1 العين'); assert.equal(n, 3); assert.equal(lu, 1);
   for (let i = 0; i < 4; i++) await go(); assert.equal(sent.length, 1); assert.equal(n, 4);
   assert.equal((await sql`select st from goals.live`)[0].st.g.length, 1);
   assert.equal((await post('probe', { path: '/leagues' })).status, 401); assert.equal((await post('probe', { path: '@evil.com/x' }, { 'x-tick': tick })).status, 400);
@@ -106,19 +105,20 @@ test('باقي وقت اللعب', () => {
   assert.equal(playLeft([T - 128 * M], T), 15 * M); assert.equal(playLeft([T + 11 * 60 * M], T), 60 * M);
 });
 /** مباراة كاملة وهمية على الباقة المجانية: 100 طلب وعقبها المصدر يرد 429، مثل الحقيقي. late = كم دقيقة لين يوصل اسم الهداف */
-async function replay(o: { goals: number[]; late: number; extra: [number, number]; used?: number}) {
+async function replay(o: { goals: number[]; late: number; extra: [number, number]; used?: number; name?: string }) {
   await sql`delete from goals.live`; await sql`delete from goals.kv where k like 'used:%' or k like 'hl:%' or k in ('today.json', 'pace')`; await sql`delete from goals.devices`; await sql`update goals.kv set v = '0' where k = 'lease'`;
   await sql`insert into goals.kv (k, v) values ('cap', '95') on conflict (k) do update set v = excluded.v`;
   const KO = Date.parse('2026-12-24T15:35:00Z'), H1 = 45 + o.extra[0], H2 = H1 + 15, END = H2 + 45 + o.extra[1];
   if (o.used) await sql`insert into goals.kv (k, v) values (${'used:' + new Date(KO).toISOString().slice(0, 10)}, ${sql.json(o.used)})`;
-  let n = o.used ?? 0, refused = 0, last = 0, gap = 0; const at: number[] = [], when: number[] = [], halves: number[] = [];
+  let n = o.used ?? 0, refused = 0, last = 0, gap = 0; const at: number[] = [], when: number[] = [], halves: number[] = [], texts: string[] = [];
   const net = (async (u: string, q: any) => {
-    if (u.includes('/push/send')) { const b = JSON.parse(q.body); if (b.sound) (b.title.includes('الشوط') ? halves : when).push((now - KO) / 6e4); return fake(u, q); }
+    if (u.includes('/push/send')) { const b = JSON.parse(q.body); if (!b.title.includes('الشوط')) texts.push(b.body); if (b.sound) (b.title.includes('الشوط') ? halves : when).push((now - KO) / 6e4); return fake(u, q); }
     if (!u.includes('highlightly')) return fake(u, q);
     if (++n > 100) { refused++; return new Response('{}', { status: 429 }); }
+    if (u.includes('/lineups/')) return new Response(JSON.stringify({ awayTeam: { initialLineup: [[{ id: 4, name: 'R. Rabia', number: 5 }]] } }));
     const e = (now - KO) / 6e4, done = o.goals.filter(g => e >= g), c = e < 0 ? 'Not started' : e < H1 ? 'First half' : e < H2 ? 'Half time' : e < END ? 'Second half' : 'Finished';
     if (!u.includes('/matches/')) { if (last && e < END) gap = Math.max(gap, e - last); last = e; }
-    const m = (ev: boolean) => ({ id: 70, date: '2026-12-24T15:35:00.000Z', country: { name: 'United Arab Emirates' }, league: { id: 5 }, homeTeam: { id: 1, name: 'Sharjah' }, awayTeam: { id: 2, name: 'Al Ain' }, state: { description: c, clock: 9, score: { current: `0 - ${done.length}` } }, ...(ev ? { events: done.map(g => ({ team: { id: 2 }, time: '9', type: 'Goal', player: e >= g + o.late ? 'R. Rabia' : null })) } : {}) });
+    const m = (ev: boolean) => ({ id: 70, date: '2026-12-24T15:35:00.000Z', country: { name: 'United Arab Emirates' }, league: { id: 5 }, homeTeam: { id: 1, name: 'Sharjah' }, awayTeam: { id: 2, name: 'Al Ain' }, state: { description: c, clock: 9, score: { current: `0 - ${done.length}` } }, ...(ev ? { events: done.map(g => ({ team: { id: 2 }, time: '9', type: 'Goal', player: e >= g + o.late ? o.name ?? 'R. Rabia' : null, playerId: 4 })) } : {}) });
     const other = { ...m(false), id: 1, league: { id: 6 }, country: { name: 'Mali' }, homeTeam: { id: 8, name: 'Foo' }, awayTeam: { id: 9, name: 'Bar' } }; // اليوم 301 مباراة = 4 طلبات
     return new Response(JSON.stringify(u.includes('/matches/') ? [m(true)] : u.includes('leagueId') ? { data: [m(false)] } : { data: +(u.match(/offset=(\d+)/)?.[1] ?? 0) < 300 ? Array(100).fill(other) : [m(false)], pagination: { totalCount: 301 } }));
   }) as any;
@@ -127,12 +127,12 @@ async function replay(o: { goals: number[]; late: number; extra: [number, number
   while (now < KO + (END + 20) * 6e4) await go();
   app = was; await sql`delete from goals.kv where k = 'cap'`;
   o.goals.forEach((g, i) => at.push((when[i] ?? 999) - g));
-  return { n, refused, pushes: when.length, slowest: Math.max(...at), gap, bad, late: [halves[0] - H1, halves[1] - H2].map(x => Math.round(x * 100) / 100), halves: halves.length };
+  return { n, refused, pushes: when.length, slowest: Math.max(...at), gap, bad, late: [halves[0] - H1, halves[1] - H2].map(x => Math.round(x * 100) / 100), halves: halves.length, named: texts.filter(x => x.includes('رامي ربيعة')).length };
 }
 for (const [name, o] of Object.entries({
-  'عادية': { goals: [7, 59 + 20], late: 0, extra: [3, 5] }, 'أهداف وايد وأسماء تتأخر ووقت ضايع طويل': { goals: [3, 20, 47, 70, 85, 100, 112, 122], late: 6, extra: [6, 12] },
+  'عادية': { goals: [7, 59 + 20], late: 0, extra: [3, 5], name: 'Hisham Aziz Filho' }, 'أهداف وايد وأسماء تتأخر ووقت ضايع طويل': { goals: [3, 20, 47, 70, 85, 100, 112, 122], late: 6, extra: [6, 12] },
   'بدينا وعشرين طلب مصروفة': { goals: [30, 118], late: 2, extra: [5, 8], used: 20 },
 } as Record<string, Parameters<typeof replay>[0]>)) test('مباراة كاملة بـ100 طلب: ' + name, { skip }, async t => {
   const r = await replay(o); t.diagnostic(JSON.stringify(r));
-  assert.deepEqual(r.bad, []); assert.equal(r.refused, 0); assert.ok(r.n <= 95); assert.equal(r.pushes, o.goals.length); assert.equal(r.halves, 2); assert.ok(Math.max(...r.late) < 4); assert.ok(r.slowest < 4 && r.gap <= 4);
+  assert.deepEqual(r.bad, []); assert.equal(r.refused, 0); assert.ok(r.n <= 95); assert.equal(r.pushes, o.goals.length); assert.equal(r.halves, 2); if (o.name) assert.equal(r.named, o.goals.length); assert.ok(Math.max(...r.late) < 4); assert.ok(r.slowest < 4 && r.gap <= 4);
 });

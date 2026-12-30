@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { arabic, type Fixture, li, pair, type State, step } from '../supabase/functions/jadwal/core.ts';
+import { arabic, type Fixture, li, pair, player, type State, step } from '../supabase/functions/jadwal/core.ts';
 
 // مباراة حقيقية (24 ديسمبر 2026، الشارقة 1-2 العين) بشكل بيانات API-Football. المعرّفات والحروف اللاتينية من عندنا، فهذي تجربة منطق ومب تجربة المصدر
 const T = { sh: { ar: 'الشارقة', k: ['sharjah@united arab emirates', 'uae_sharjah'] }, ain: { ar: 'العين', k: ['ain@united arab emirates', 'uae_ain'] }, nk: { ar: 'النصر', k: ['2939', 'nassr@saudi arabia'] }, nu: { ar: 'النصر', k: ['nasr@united arab emirates'] } };
@@ -86,4 +86,9 @@ test('الاسم الكامل لما نضيفه للقائمة', () => {
   const kalba: [string, string][] = [['neto', 'نيتو'], ['guilherme-biro', 'غيلهيرم بيرو']];
   assert.equal(arabic('Antônio Fialho De Carvalho Neto', kalba), '');
   assert.equal(arabic('Antônio Fialho De Carvalho Neto', [...kalba, ['antonio-fialho-de-carvalho-neto', 'نيتو']]), 'نيتو');
+});
+test('لاعب من التشكيلة: بالاسم، أو برقم قميصه لو كلمة من اسمه تطابق', () => {
+  const l: [string, string, number?][] = [['waleed-rashid-al-mehrizi', 'وليد راشد المحرزي', 23], ['neto', 'نيتو', 41], ['juan-bezerra', 'خوان بيزيرا', 55], ['a-b', 'x', 7], ['c-d', 'y', 7]];
+  assert.equal(player('Waleed Al Mahrezi', 23, l), 'وليد راشد المحرزي'); assert.equal(player('Neto', null, l), 'نيتو');
+  assert.equal(player('Waleed Al Mahrezi', 55, l), ''); assert.equal(player('Somebody Else', 55, l), ''); assert.equal(player('Zed', 7, l), '');
 });
