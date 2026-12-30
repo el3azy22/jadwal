@@ -5,9 +5,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, ClipPath, Defs, G, Line, LinearGradient as SLG, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { useApp } from './app-context';
 import { BAR, C } from './config';
-import { best, Day, groups, Match, mine, onMine, over, sameCh, shown, st, word } from './model';
+import { added, best, Day, groups, Match, mine, onMine, over, sameCh, shown, st, word } from './model';
 import { ap, Clock, cnt, DAYS, dO, hm, loc, longDay, per, shift, tzName } from './time';
-import { Btn, Chips, Fill, Icon, LeagueLogo, LeagueTag, Moved, Name, Score, START, Status, T, TeamCrest, tone, u } from './ui';
+import { Added, Btn, Chips, Fill, Icon, LeagueLogo, LeagueTag, Moved, Name, Score, START, Status, T, TeamCrest, tone, u } from './ui';
 import { Watch } from './Watch';
 
 type Props = { cur: string; today: string; /** عقب نص الليل ومباريات السهرة بعدها ما خلصت */ night: boolean; setCur: (d: string) => void; state: 'load' | 'ok' | 'none' | 'err'; off: boolean; refresh: () => Promise<void>; bottom: number };
@@ -59,6 +59,7 @@ export function MatchRow({ m, d, foot, first, time, open }: { m: Match; d: Day; 
         {side(m.away, 1)}
       </View>
       {m.pens && s === 'ft' ? <Pens p={m.pens} /> : null}
+      <Added label={added(m, s, now)} />
       {s === 'up' && <View style={{ position: 'absolute', end: 8, top: 10 }}><Bell m={m} s={30} /></View>}
       </View>
       {foot && <ChFoot m={m} d={d} />}
@@ -111,6 +112,7 @@ export function TeamCard({ m, d }: { m: Match; d: Day }) {
         {col(B)}
       </View>
       {m.pens && s === 'ft' ? <Pens p={m.pens} /> : null}
+      <Added label={added(m, s, now)} />
       {mv ? <Moved label={mv} /> : null}
       <Chips m={m} raw={d.raw} mid />
       {s === 'up' && <View style={{ position: 'absolute', end: 10, top: 10 }}><Bell m={m} s={34} /></View>}

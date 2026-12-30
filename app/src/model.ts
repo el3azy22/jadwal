@@ -6,8 +6,8 @@ export type League = { ar: string; logo?: string; cup?: number };
 export type Channel = [string, string | 0, number, Record<string, number>, string | 0];
 type RawMatch = {
   id: string; home: string; away: string; league: string; mins: number; status: string; score: [number, number] | null; pens?: [number, number] | null;
-  /** دقيقة المباراة الجارية ووقت قراءتها بالثواني، والدقيقة 0 = استراحة. والثالث: دقيقة الوقت الضايع في نفس اللحظة (90 ومعها 2 = 90+2) */
-  mn?: [number, number, number?];
+  /** دقيقة المباراة الجارية ووقت قراءتها بالثواني، والدقيقة 0 = استراحة. والثالث: دقيقة الوقت الضايع في نفس اللحظة (90 ومعها 2 = 90+2)، والرابع: كم أعلن الحكم */
+  mn?: [number, number, number?, number?];
   channels: string[]; com?: Record<string, string>; cm?: string[]; v?: string; mv?: number | null; power: number;
   /** الأهداف: [الطرف، الاسم بالعربي أو فاضي، الدقيقة، n عادي أو p جزاء أو o عكسي] */
   gl?: [0 | 1, string, string, string][];
@@ -56,6 +56,8 @@ export function minute(m: Match, now = Date.now()) {
   const n = b < end ? b + e - end : x === undefined ? undefined : x + e;
   return `\u200E${b + e <= end && !x ? `${b + e}'` : n === undefined ? end + '+' : `${end}+${n}'`}\u200E`;
 }
+/** الوقت الضايع اللي أعلنه الحكم، ويظهر بس والمباراة فيه */
+export const added = (m: Match, s: State, now = Date.now()) => (s === 'live' && m.mn?.[3] && minute(m, now).includes('+') ? `الوقت بدل الضائع: ${m.mn[3]} ${m.mn[3] > 2 && m.mn[3] < 11 ? 'دقائق' : 'دقيقة'}`.replace(': 1 دقيقة', ': دقيقة').replace(': 2 دقيقة', ': دقيقتان') : '');
 export const word = (m: Match, s: State) => (s === 'ft' ? (m.pens ? 'بركلات الترجيح' : 'انتهت') : s === 'live' ? minute(m) || 'مباشر' : s === 'wait' ? 'بانتظار النتيجة' : s === 'pst' ? 'مؤجلة' : '');
 export const shown = (m: Match, s: State) => (s === 'ft' || s === 'live') && !!m.score;
 /** هدافو كل طرف بالترتيب، واللاعب مرة وحدة بكل دقايقه. ما نعرضهم إلا لو عددهم يطابق النتيجة */

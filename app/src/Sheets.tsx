@@ -4,10 +4,10 @@ import { addToCalendar } from './calendar';
 import { useApp } from './app-context';
 import { BAR, C } from './config';
 import { ChFoot, MatchRow, moved, Pens } from './Home';
-import { chs, Day, Match, sameCh, scorers, shown, st, where, word } from './model';
+import { added, chs, Day, Match, sameCh, scorers, shown, st, where, word } from './model';
 import { ShareView } from './Share';
 import { cnt, hm, per, TZ } from './time';
-import { Btn, Card, Chip, H, Icon, LeagueTag, Moved, Name, Row, Score, Status, T, TeamCrest } from './ui';
+import { Added, Btn, Card, Chip, H, Icon, LeagueTag, Moved, Name, Row, Score, Status, T, TeamCrest } from './ui';
 import { LinearGradient } from 'expo-linear-gradient';
 
 const Mic = ({ n }: { n: string }) => <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 }}><View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: C.mist, alignItems: 'center', justifyContent: 'center' }}><Icon n="mic" s={15} /></View><T s={14} w={700} style={{ flexShrink: 1 }}>{n}</T></View>;
@@ -28,6 +28,7 @@ export function MatchSheet({ m, d, hour }: { m: Match; d: Day; hour?: number }) 
         <View style={{ position: 'absolute', start: 0, end: 0, top: 0, height: 64, alignItems: 'center', justifyContent: 'center' }}>{sh ? <Score v={m.score!} s={26} /> : <T num s={26} lh={31}>{hm(m.c)}</T>}<Status s={s} label={s === 'up' ? per(m.c) : word(m, s)} size={13} /></View>
         {side(m.away)}
       </View>
+      {added(m, s, now) ? <View style={{ marginTop: -8, marginBottom: 14 }}><Added label={added(m, s, now)} s={13} /></View> : null}
       {mv ? <View style={{ marginTop: -6, marginBottom: 14 }}><Moved label={mv} /></View> : null}
       {m.pens && s === 'ft' ? <View style={{ marginBottom: 14 }}><Pens p={m.pens} /></View> : null}
       {gl && <View style={{ flexDirection: 'row', marginBottom: 16 }}>

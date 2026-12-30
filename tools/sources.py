@@ -222,7 +222,7 @@ def extra(new, old):
     if b not in (45, 90, 105, 120): return [b, at]
     if not new[2:]: return [b, at, 0]                    # 90 بالضبط. new[2] = المصدر كاتب «+»
     if not old or not b - 15 < old[0] <= b or (old[0] == b and len(old) < 3) or not -60 <= at - old[1] <= 900: return [b, at]
-    return [b, at, max(0, round((at - old[1]) / 60) + (old[2] if len(old) > 2 else old[0] - b))]
+    return [b, at, max(0, round((at - old[1]) / 60) + (old[2] if len(old) > 2 else old[0] - b))] + (old[3:4] if old[0] == b else [])
 
 def fs_day(day, comps, today=None, open_prefixes=()):
     """day: 'YYYY-MM-DD' (يوم بتوقيت أوروبا الوسطى = نافذة السهرة بتوقيت الإمارات). comps: data/fs_comps.json
