@@ -36,4 +36,8 @@ import json, tempfile, pathlib
 info.CF = pathlib.Path(tempfile.mkdtemp()) / "c.json"; o = {"channels": {"dx1": 1, "dx2": 1, "ad1": 1}, "matches": [{"id": "a", "channels": ["ad1", "dx"], "com": {"ad1": "سالم علي"}}]}
 info.CF.write_text(json.dumps({"a": {"channels": {"dx2": "محمد"}, "src": ["u1"]}})); eq(info.confirmed(o), 0)                        # مصدر واحد ما يكفي
 info.CF.write_text(json.dumps({"a": {"channels": {"ad1": "سالم علي", "dx2": "محمد"}, "src": ["u1", "u2"]}})); eq(info.confirmed(o), 1); eq(o["matches"][0]["com"], {"ad1": "سالم علي", "dx2": "محمد"}); eq(info.confirmed(o), 0)
+sv = (info.ys_list, info.ys_league); info.ys_list = lambda: []; info.ys_league = lambda *a: []
+o = {"date": "2026-12-30", "leagues": {"301": {"ar": "x"}}, "teams": T, "channels": {"ad1": 1, "ad2": 1, "dx1": 1}, "matches": [{**n("a"), "league": "301", "yc": 1, "channels": ["ad1"], "com": {"ad1": "محمد"}}]}
+info.ys_apply(o, {"a": [["ad2", "dx1"]]}); eq((o["matches"][0]["channels"], o["matches"][0]["com"]), (["ad1", "dx1"], {"ad1": "محمد"}))   # المصدر الأول ساكت
+info.ys_list, info.ys_league = sv; info.HEALTH.clear()
 print("OK")

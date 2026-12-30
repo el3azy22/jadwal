@@ -478,7 +478,7 @@ def ys_apply(out, seen=None, extra=None, ids=None, ttl=3000):
         chs = merge(had, src, others, m.get("g") or ()) if src else had
         if src and not m.get("yc") and "shd" in chs and "mba" in chs: chs = [c for c in chs if c != "shd"] + ["shd"]
         if not src:   # المصدر الأول ساكت: نضيف من الثاني وما نمسح
-            for o in others: chs = merge(chs, o, [])
+            for o in others: chs = merge(chs, [c for c in o if c in chs or not any(net(x) == net(c) and x not in (net(x), "bn") for x in chs)], [])   # رقم عندنا من قبل ما يبدله مصدر ثاني بروحه (30 ديسمبر: 365 بدّل أبوظبي 1 و2 والمعلقين طاحوا)
         if more1: chs = merge(chs, more1, [])
         said = {c: k for c, k in rd if known(k)}
         lost = [] if said else [k for c, k in com.items() if c not in chs]
