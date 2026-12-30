@@ -7,3 +7,5 @@ dist/
 *.p12
 *.mobileprovision
 .env*
+tools/notify-test/gen/
+tools/notify-test/*.xcodeproj/
