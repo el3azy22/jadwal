@@ -409,6 +409,36 @@ def fix_busy(M, votes, codes):
             m["channels"] = list(dict.fromkeys(net(c) if x == c else x for x in m["channels"]))
             if c in (m.get("com") or {}): m["com"] = {net(c) if x == c else x: n for x, n in m["com"].items()}
     return lose
+DIFFER = []   # مصادر مختلفة على رقم القناة: يطلع في status.json، والمراقبة تدور الجواب قبل المباراة
+def differ(M, T, by):
+    """by: {المباراة: [قنوات كل مصدر]}. مصدرين سموا نفس الشبكة برقمين مختلفين، أو نفس الرقم انحط لمباراتين في نفس الوقت"""
+    out = []; nm = lambda m: f"{T[m['home']]['ar']} × {T[m['away']]['ar']}"; num = lambda c: c[-1:].isdigit() and c[0] != "z" and net(c) != "t"
+    for m in M:
+        if m["status"] != "NS": continue
+        S1 = [set(filter(num, o)) for o in by.get(m["id"], [])]
+        for k in sorted({net(c) for o in S1 for c in o}):
+            v = {frozenset(c for c in o if net(c) == k) for o in S1} - {frozenset()}
+            if len(v) > 1 and not frozenset.intersection(*v): out.append(f"{nm(m)}: المصادر مختلفة على الرقم ({' / '.join(sorted('+'.join(sorted(x)) for x in v))})")
+    for i, m in enumerate(M):
+        for o in M[i + 1:]:
+            if m["status"] == o["status"] == "NS" and abs(m["mins"] - o["mins"]) < 105:
+                for c in sorted({c for x in by.get(m["id"], []) for c in x if num(c)} & {c for x in by.get(o["id"], []) for c in x if num(c)}): out.append(f"{nm(m)} و{nm(o)}: نفس القناة في نفس الوقت ({c})")
+    return out
+CF = DATA / "confirmed.json"
+def confirmed(out):
+    """قناة أو معلق تأكدنا منه من مصدرين وكتبناه في data/confirmed.json: {معرّف المباراة: {"channels": {القناة: المعلق أو ""}, "src": [روابط]}}. أقوى من كل المصادر"""
+    try: F = json.load(open(CF))
+    except Exception as e: print("confirmed.json:", repr(e)); return 0
+    n = 0
+    for m in out["matches"]:
+        x = F.get(m["id"]) or {}; ch = {c: (k or "").strip() for c, k in (x.get("channels") or {}).items() if c in out["channels"] and c not in ("na", "tod")}
+        if not ch or len(set(x.get("src") or [])) < 2: continue
+        b = (m["channels"], m.get("com")); com = {c: k for c, k in ch.items() if known(k)}
+        m["channels"] = [*ch] + (["tod"] if "tod" in m["channels"] else []); m.pop("cm", None); m["yc"] = 1
+        if com: m["com"] = com
+        else: m.pop("com", None)
+        n += b != (m["channels"], m.get("com"))
+    return n
 HEALTH = []   # خلل في مصدر القنوات: يطلع في data/status.json عشان المراقبة تشوفه
 def ys_apply(out, seen=None, extra=None, ids=None, ttl=3000):
     """كل القنوات الناقلة ومعلق كل قناة. نعيد القراءة كل ساعة لين تخلص المباراة، لأن المعلق والقناة يتغيرون في يومها.
@@ -462,6 +492,7 @@ def ys_apply(out, seen=None, extra=None, ids=None, ttl=3000):
             if lost: place(m, (m.get("cm") or []) + lost)   # قناته تبدلت والمصدر ما ذكر المعلق مع اليديدة: اسمه يبقى للمباراة
             n += 1
     votes = {}
+    if ids is None: DIFFER.extend(differ(M, T, {m["id"]: [{c for c, _ in got.get(m["id"], [])}, *map(set, seen.get(m["id"], []))] for m in M}))
     for m in M:
         for o in [{c for c, _ in got.get(m["id"], [])}, *map(set, seen.get(m["id"], []))]:
             for c in o: votes[m["id"], c] = votes.get((m["id"], c), 0) + 1
@@ -535,6 +566,7 @@ def enrich(out, prev):
     except Exception as e: print("YSscores:", repr(e)); HEALTH.append("قراءة القنوات والمعلقين تعطّلت")
     try: apply_guide(out, old)
     except Exception as e: print("جدول beIN:", repr(e))
+    confirmed(out)
     need = [m for m in M if not m.get("v")]; nol = {m["league"] for m in M if not out["leagues"][m["league"]]["logo"]}
     for l in list(nol):
         if CL.get(l) and (not CL[l].startswith("cp") or comp_logo(CL[l][2:])): out["leagues"][l]["logo"] = CL[l]; nol.discard(l)   # اسم محفوظ بلا ملف: ينزل الحين
