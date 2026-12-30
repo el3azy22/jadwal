@@ -37,10 +37,10 @@ jobs:
       - name: Make a good update and a crashing one
         run: |
           mkdir -p "$RUNNER_TEMP/ups"
-          sed -i '' "s/'home', 'المباريات'/'home', 'وصل التعديل'/" App.tsx
-          git diff --quiet App.tsx && { echo "::error::the visible change did not apply"; exit 1; }
+          sed -i '' 's/title="اختر فرقك"/title="وصل التعديل"/' src/Teams.tsx
+          git diff --quiet src/Teams.tsx && { echo "::error::the visible change did not apply"; exit 1; }
           npx expo export -p ios --output-dir "$RUNNER_TEMP/ups/good" | tail -3
-          git checkout -q App.tsx
+          git checkout -q src/Teams.tsx
           printf "throw new Error('bad update');\n" | cat - index.ts > i.tmp && mv i.tmp index.ts
           npx expo export -p ios --output-dir "$RUNNER_TEMP/ups/bad" | tail -3
           git checkout -q index.ts
