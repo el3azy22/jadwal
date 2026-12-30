@@ -1,16 +1,19 @@
 import React, { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Linking, Pressable, View } from 'react-native';
 import { addToCalendar } from './calendar';
 import { useApp } from './app-context';
 import { BAR, C } from './config';
 import { ChFoot, MatchRow, moved, Pens } from './Home';
-import { chs, Day, Match, sameCh, scorers, shown, st, where, word } from './model';
+import { Channel, chs, Day, Match, sameCh, scorers, shown, st, watch, where, word } from './model';
 import { ShareView } from './Share';
 import { cnt, hm, per, TZ } from './time';
-import { Btn, Card, Chip, H, Icon, LeagueTag, Moved, Name, Row, Score, Status, T, TeamCrest } from './ui';
+import { Btn, Card, Chip, H, Icon, LeagueTag, Moved, Name, Row, Score, Status, T, TeamCrest, u } from './ui';
 import { LinearGradient } from 'expo-linear-gradient';
 
 const Mic = ({ n }: { n: string }) => <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 }}><View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: C.mist, alignItems: 'center', justifyContent: 'center' }}><Icon n="mic" s={15} /></View><T s={14} w={700} style={{ flexShrink: 1 }}>{n}</T></View>;
+/** مربع القناة نفسه زر: إطاره بارز لأنه يفتح منصتها الرسمية (التطبيق لو موجود على الجهاز، وإلا الموقع) */
+const Open = ({ x, to }: { x: Channel; to: [string, string] }) => <Pressable onPress={() => Linking.openURL(to[1]).catch(() => {})} accessibilityRole="link" accessibilityLabel={`${x[0]}، شاهد على ${to[0]}`} hitSlop={8}
+  style={({ pressed }) => ({ borderRadius: 11, borderWidth: 1.5, borderColor: C.em, backgroundColor: pressed ? C.press : '#fff', boxShadow: pressed ? 'none' : `0 3px 0 ${C.em}, 0 6px 10px #0b344833`, transform: [{ translateY: pressed ? 3 : 0 }] })}><View pointerEvents="none" style={{ paddingVertical: 3, paddingHorizontal: 1 }}><Chip x={x} bare /></View></Pressable>;
 const Back = ({ label, go }: { label: string; go: () => void }) => <Pressable onPress={go} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 40, marginTop: -8, alignSelf: 'flex-start' }}><Icon n="right" s={16} w={2.5} /><T s={14} w={600} c={C.em}>{label}</T></Pressable>;
 
 /** تفاصيل المباراة: الملعب، القنوات والمعلقون، التقويم والمشاركة */
@@ -40,14 +43,14 @@ export function MatchSheet({ m, d, hour }: { m: Match; d: Day; hour?: number }) 
       <Card>
         {chs(m, d.raw).map((c, i) => {
           if (c === 'na') return <Row key={c} first={!i}><T>لم تُعلن القناة الناقلة.</T></Row>;
-          const x = d.raw.channels[c], n = P && S.prov !== 'app' ? x[3][S.prov!] : 0;
+          const x = d.raw.channels[c], to = watch(c, m, d.raw, s), n = P && S.prov !== 'app' ? x[3][S.prov!] : 0;
           return (
-            <Row key={c} first={!i}>
+            <View key={c} style={[u.row, !!i && { borderTopWidth: 1, borderColor: C.line }]}>
               <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
-                <Chip x={x} />{com[c] ? <Mic n={com[c]} /> : x[4] === x[0] ? <T s={14} c={C.soft}>مشاهدة عبر التطبيق</T> : any || s === 'ft' ? null : <T s={14} c={C.soft}>لم يُعلن المعلق</T>}
+                {to ? <Open x={x} to={to} /> : <Chip x={x} />}{com[c] ? <Mic n={com[c]} /> : x[4] === x[0] ? <T s={14} c={C.soft}>مشاهدة عبر التطبيق</T> : any || s === 'ft' ? null : <T s={14} c={C.soft}>لم يُعلن المعلق</T>}
               </View>
               {!!n && <View style={{ alignItems: 'center', maxWidth: '46%' }}><T s={12} c={C.soft} lh={17} mid>رقم القناة</T><T num s={21} c={C.em}>{n}</T></View>}
-            </Row>
+            </View>
           );
         })}
         {m.cm?.length ? <Row><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>{m.cm.map(n => <Mic key={n} n={n} />)}</View></Row> : null}

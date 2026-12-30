@@ -11,10 +11,14 @@ type RawMatch = {
   channels: string[]; com?: Record<string, string>; cm?: string[]; v?: string; mv?: number | null; power: number;
   /** الأهداف: [الطرف، الاسم بالعربي أو فاضي، الدقيقة، n عادي أو p جزاء أو o عكسي] */
   gl?: [0 | 1, string, string, string][];
+  /** رابط صفحة المباراة نفسها عند المنصة، لو نعرفه: اسم المنصة ← الرابط */
+  w?: Record<string, string>;
 };
 export type Raw = {
   date: string; built: string; teams: Record<string, Team>; leagues: Record<string, League>; channels: Record<string, Channel>;
   providers: Record<string, [string, string]>; matches: RawMatch[];
+  /** روابط المشاهدة الرسمية: اسم القناة أو شعار عائلتها ← [اسم المنصة، الرابط]. تيي من بياناتنا، فتتصلح بدون تحديث للتطبيق */
+  watch?: Record<string, [string, string]>;
 };
 export type Match = RawMatch & { t: number; c: Clock };
 export type Day = { raw: Raw; M: Match[]; ord: Match[]; H: Match[][] };
@@ -121,6 +125,12 @@ export function where(m: Match, raw: Raw, prov: string): { ok: boolean; t: strin
   }
   const apps = [...new Set(L.filter(x => x[4] && x[4] !== x[0]).map(x => x[4] as string))];
   return apps.length ? { ok: prov === 'app', t: `${apps.length > 1 ? 'المشاهدة عبر تطبيقات' : 'المشاهدة عبر تطبيق'} ${apps.join(' و')}` } : null;
+}
+
+/** رابط مشاهدة القناة الرسمي [اسم المنصة، الرابط]، قبل المباراة ووقتها بس. ما نعرفه = القناة ما تنضغط */
+export function watch(c: string, m: Match, raw: Raw, s: State): [string, string] | undefined {
+  const ch = raw.channels[c], W = raw.watch, x = W && ch && (s === 'up' || s === 'live') ? W[ch[0]] ?? (ch[1] ? W[ch[1]] : undefined) : undefined, url = x && (m.w?.[x[0]] ?? x[1]);
+  return x && url && /^https:/.test(url) ? [x[0], url] : undefined;
 }
 
 /** القنوات كعائلات: أبوظبي الرياضية 1 و2 = قناة وحدة في «قنواتي» */
