@@ -57,7 +57,7 @@ export function minute(m: Match, now = Date.now()) {
   return `\u200E${b + e <= end && !x ? `${b + e}'` : n === undefined ? end + '+' : `${end}+${n}'`}\u200E`;
 }
 /** الوقت الضايع اللي أعلنه الحكم، ويظهر بس والمباراة فيه */
-export const added = (m: Match, s: State, now = Date.now()) => (s === 'live' && m.mn?.[3] && minute(m, now).includes('+') ? `الوقت بدل الضائع: ${m.mn[3]} ${m.mn[3] > 2 && m.mn[3] < 11 ? 'دقائق' : 'دقيقة'}`.replace(': 1 دقيقة', ': دقيقة').replace(': 2 دقيقة', ': دقيقتان') : '');
+export const added = (m: Match, s: State, now = Date.now()) => (s === 'live' && m.mn?.[3] && minute(m, now).includes('+') ? m.mn[3] : 0);
 export const word = (m: Match, s: State) => (s === 'ft' ? (m.pens ? 'بركلات الترجيح' : 'انتهت') : s === 'live' ? minute(m) || 'مباشر' : s === 'wait' ? 'بانتظار النتيجة' : s === 'pst' ? 'مؤجلة' : '');
 export const shown = (m: Match, s: State) => (s === 'ft' || s === 'live') && !!m.score;
 /** هدافو كل طرف بالترتيب، واللاعب مرة وحدة بكل دقايقه. ما نعرضهم إلا لو عددهم يطابق النتيجة */
