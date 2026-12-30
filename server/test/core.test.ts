@@ -82,3 +82,8 @@ test('الوقت بدل الضايع ما ينقلب في العنوان', () =>
   const r = run([fx(0, 0), fx(0, 1, [ev(90, 2, 'Rami Rabia', 'Normal Goal', 4)])]);
   assert.equal(r[1].push[0].title, 'هدف للعين في الدقيقة \u200e90+4\u200e');
 });
+test('الاسم الكامل لما نضيفه للقائمة', () => {
+  const kalba: [string, string][] = [['neto', 'نيتو'], ['guilherme-biro', 'غيلهيرم بيرو']];
+  assert.equal(arabic('Antônio Fialho De Carvalho Neto', kalba), '');
+  assert.equal(arabic('Antônio Fialho De Carvalho Neto', [...kalba, ['antonio-fialho-de-carvalho-neto', 'نيتو']]), 'نيتو');
+});

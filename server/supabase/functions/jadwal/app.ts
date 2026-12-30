@@ -92,9 +92,11 @@ export function make(E: Env) {
     if (!lock) return { busy: true };
     let free = 0;
     try {
-      const [day, pl] = await Promise.all([site<Day>('today.json', 3 * 6e4), site<Players>('players.json', 30 * 6e4)]);
+      const [day, pl, alias] = await Promise.all([site<Day>('today.json', 3 * 6e4), site<Players>('players.json', 30 * 6e4), get('alias')]);
       if (!day) return { off: 'no schedule' };
-      const T = day.teams, t0 = Date.parse(day.date + 'T00:00:00+04:00'), nt = pl?.nt ?? [], N = pl?.p ?? {};
+      const T = day.teams, t0 = Date.parse(day.date + 'T00:00:00+04:00'), nt = pl?.nt ?? [], N: Names = { ...pl?.p };
+      // alias في القاعدة: اسم اللاعب الكامل كما يكتبه المصدر ← اسمه عندنا، بعد ما نتأكد منه (نيتو = antonio-fialho-de-carvalho-neto)
+      for (const [k, l] of Object.entries((alias?.v ?? {}) as Names)) N[k] = [...(N[k] ?? []), ...l];
       const ours: Ours[] = day.matches.filter(m => T[m.home] && T[m.away] && m.status !== 'PST').map(m => ({ id: m.id, home: m.home, away: m.away, league: m.league, t: t0 + m.mins * 6e4 }));
       const old = new Map<string, State>((await sql`select match, st from goals.live where match = any(${ours.map(m => m.id)})`).map((r: any) => [r.match, r.st]));
       const keysOf = (m: Ours) => [m.home, m.away, ...T[m.home].k, ...T[m.away].k].map(k => (nt.includes(m.league) ? 'n|' : 'c|') + k);

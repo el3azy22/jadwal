@@ -64,8 +64,9 @@ test('خلصت وطلعت من المباشر: نجيب النهاية مرة، 
 test('Highlightly: سؤال كل دقيقة، والهدف باسمه، والإيقاف من القاعدة', { skip }, async () => {
   await sql`delete from goals.live`; now = Date.parse('2026-12-24T15:34:00Z'); dead = ''; sent = [];
   let score = '0 - 0', n = 0;
+  await sql`insert into goals.kv (k, v) values ('alias', ${sql.json({ ain: [['hisham-aziz-filho', 'رامي ربيعة']] })})`;
   const one = (events?: any) => ({ id: 70, date: '2026-12-24T15:35:00.000Z', country: { name: 'United Arab Emirates' }, league: { id: 5 }, homeTeam: { id: 1, name: 'Sharjah' }, awayTeam: { id: 2, name: 'Al Ain' }, state: { description: 'First half', clock: 9, score: { current: score } }, ...(events ? { events } : {}) });
-  const net = (async (u: string, o: any) => { if (!u.includes('highlightly')) return fake(u, o); n++; return new Response(JSON.stringify(/matches\/70/.test(u) ? [one([{ team: { id: 2 }, time: '9', type: 'Goal', player: 'R. Rabia' }])] : { data: [one()], pagination: { totalCount: 1 } })); }) as any;
+  const net = (async (u: string, o: any) => { if (!u.includes('highlightly')) return fake(u, o); n++; return new Response(JSON.stringify(/matches\/70/.test(u) ? [one([{ team: { id: 2 }, time: '9', type: 'Goal', player: 'Hisham Aziz Filho' }])] : { data: [one()], pagination: { totalCount: 1 } })); }) as any;
   const was = app; app = make({ sql, fetch: net, key: 'k', source: highlightly, now: () => now, log: () => {} });
   await post('register', { token: tok(9), keys: ['c|uae_ain'], on: [], off: [] });
   for (let i = 0; i < 4; i++) await go();
