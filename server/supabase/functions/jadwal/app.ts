@@ -113,7 +113,7 @@ export function make(E: Env) {
       // كل كم نسأل: الباقي من الطلبات على الباقي من وقت اللعب لين يتصفر العداد، وسدسها احتياط لأسماء الهدافين
       if (src.every) {
         const u1 = await used(), left = ((cap || src.max) - u1) * 5 / 6, gap = (playLeft(mine.filter(m => !old.get(m.id)?.done).map(m => m.t), t) * Math.max(1, Math.min(u1 - u0, new Set(live.map(m => m.league)).size))) / Math.max(1, left);
-        free = t + Math.max(src.every, Math.min(gap, 10 * 6e4)) - 2000;
+        free = Math.round(t + Math.max(src.every, Math.min(gap, 10 * 6e4))) - 2000;
         await put('pace', { used: u1, every: Math.round((free - t + 2000) / 1000) });
         if (gap > 3 * 6e4) log('low', u1, Math.round(gap / 1000));
       }
