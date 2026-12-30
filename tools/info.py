@@ -62,6 +62,7 @@ def article(day):
             mn = int(tm.group(1)) * 60 + int(tm.group(2)); mn += 1440 if mn < 180 else 0
             k = re.sub(r"^\(.*\)$", "", r[ix["k"]]).strip() if ix["k"] is not None else ""
             out.append((mn, nm[0].strip(), nm[1].strip(), r[ix["c"]], "" if "معلن" in k or "يحدد" in k or k in ("-", "–") else k))
+    if not pg: print("المعلقون: «المشهد» رجّع صفحة فاضية (يصير من GitHub دايماً؛ مهمة «تصليح القنوات والمعلقين» تقرا المقال بدله)"); return out
     if not out: HEALTH.append(f"مقال المعلقين (المشهد) موجود وما قرينا منه شي ({pg.count('<table')} جدول، {len(pg)} حرف)")
     return out
 
