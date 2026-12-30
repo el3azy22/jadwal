@@ -3,7 +3,7 @@ export type Side = 0 | 1;
 /** هدف: i الطرف، p الاسم كما في المصدر، a الاسم بالعربي أو ""، t الدقيقة، k نوعه: n عادي، p ركلة جزاء، o عكسي */
 export type Goal = { i: Side; p: string; a: string; t: string; k: 'n' | 'p' | 'o' };
 export type Pend = { i: Side; n: number; cid: string; at: number };
-export type State = { m: string; fid: number; s: [number, number]; g: Goal[]; at: number; rev: number; down: number; pend: Pend[]; done: boolean };
+export type State = { m: string; fid: number; s: [number, number]; g: Goal[]; at: number; rev: number; down: number; pend: Pend[]; done: boolean; /** الشوط: 1 الأول، 2 الاستراحة، 3 الثاني */ h?: number };
 /** pic: للأجهزة اللي تعرض صورة عند الضغط المطول. نصها النتيجة بس، والهداف في الصورة. إلغاء الهدف بدونها */
 export type Push = { cid: string; title: string; body: string; sound: boolean; pic?: { body: string; data: Record<string, unknown> } };
 export type Ours = { id: string; home: string; away: string; league: string; t: number };
@@ -107,12 +107,19 @@ function msg(x: Info, i: Side, s: [number, number], g: Goal | undefined, min: st
   return { pic, cid, sound, title: `هدف ${li(n)}${min ? ` في الدقيقة ${ltr(min)}` : ''}`, body: (g?.a ? g.a + kind[g.k] + '\n' : '') + line(x, s) };
 }
 
+/** نهاية الشوط الأول h1 وبداية الثاني h2، بنفس شكل إشعار الهدف. i = 2 يعني مب هدف لحد */
+function half(x: Info, s: [number, number], g: 'h1' | 'h2', cid: string): Push {
+  const p = msg(x, 0, s, undefined, '', cid, true);
+  return { ...p, title: g === 'h1' ? 'نهاية الشوط الأول' : 'بداية الشوط الثاني', pic: { ...p.pic!, data: { ...p.pic!.data, i: 2, g } } };
+}
+const HALF: Record<string, number> = { '1H': 1, HT: 2, '2H': 3 };
+
 /** خطوة وحدة: من الحالة السابقة وبيانات المصدر الآن إلى الحالة اليديدة والإشعارات */
 export function step(o: State | null, f: Fixture, x: Info, now: number): { st: State; push: Push[] } {
   const s: [number, number] = [f.goals.home ?? 0, f.goals.away ?? 0], done = OVER.includes(f.fixture.status.short), push: Push[] = [];
-  const { g, ok } = goals(f, s, [x.m.home, x.m.away], x.N);
+  const { g, ok } = goals(f, s, [x.m.home, x.m.away], x.N), h = HALF[f.fixture.status.short];
   // أول مرة نشوفها، أو السيرفر كان واقف: نحفظ النتيجة وما نرسل أهداف قديمة. إلا لو كنا متابعين من قبل البداية
-  if (!o || now - o.at > GAP) return { st: { m: x.m.id, fid: f.fixture.id, s, g: ok ? g : [], at: now, rev: (o?.rev ?? 0) + 1, down: 0, pend: [], done }, push };
+  if (!o || now - o.at > GAP) return { st: { m: x.m.id, fid: f.fixture.id, s, g: ok ? g : [], at: now, rev: (o?.rev ?? 0) + 1, down: 0, pend: [], done, h }, push };
   const st: State = { ...o, at: now, done, pend: o.pend.filter(p => now - p.at < LATE) };
   if (s[0] < o.s[0] || s[1] < o.s[1]) {
     // المصدر أحياناً يرجع لنتيجة أقدم لحظة: ما نقول «انلغى» إلا لو تكررت
@@ -138,5 +145,11 @@ export function step(o: State | null, f: Fixture, x: Info, now: number): { st: S
     st.g = full ? [...o.g, ...([0, 1] as Side[]).flatMap(i => Array.from({ length: s[i] - o.s[i] }, () => ({ i, a: '', p: '', t: clock, k: 'n' as const })))] : [];
   } else if (f.events && [0, 1].some(i => o.g.filter(y => y.i === i).length !== s[i])) st.g = [];
   st.s = s;
+  // الشوط ما يرجع لورا، فكل إشعار يوصل مرة وحدة. وبداية الشوط الثاني ما تنرسل لو عرفناها متأخرين
+  if (h && h > (o.h ?? 0)) {
+    st.h = h;
+    if (h === 2 && o.h === 1) push.push(half(x, s, 'h1', `g${st.fid}-h1`));
+    if (h === 3 && o.h === 2 && (e ?? 45) <= 52) push.push(half(x, s, 'h2', `g${st.fid}-h2`));
+  }
   return { st, push };
 }
