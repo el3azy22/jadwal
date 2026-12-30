@@ -27,8 +27,8 @@ function guard(version) {
   if (app !== version) stop(`the code here is ${app}, not ${version}`);
   const base = run('git', ['log', '-1', '--format=%H', '--', 'whats-new.txt']).trim();
   if (!base) stop('no store build found in the history');
-  const diff = run('git', ['diff', '--name-only', '--relative', base, 'HEAD', '--', ...NATIVE]).trim();
-  if (diff) stop(`needs a store version, these changed since the last build:\n${diff}`);
+  const diff = run('git', ['diff', '--name-only', '--relative', base, 'HEAD', '--', ...NATIVE]).trim().split('\n').filter(Boolean);
+  if (diff.length) stop(`needs a store version, ${diff.length} fixed files changed since the last build: ${diff.slice(0, 6).join(', ')}`);
   console.log(`Safe to send: nothing native changed since ${base.slice(0, 8)}`);
 }
 function latest(version) {
