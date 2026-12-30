@@ -7,7 +7,7 @@ import { ChFoot, MatchRow, moved, Pens } from './Home';
 import { chs, Day, Match, sameCh, scorers, shown, st, where, word } from './model';
 import { ShareView } from './Share';
 import { cnt, hm, per, TZ } from './time';
-import { Btn, Card, Chip, H, Icon, LeagueTag, Moved, Name, Row, Score, Status, T, TeamCrest } from './ui';
+import { Btn, Card, Chip, END, H, Icon, LeagueTag, Moved, Name, Row, Score, Status, T, TeamCrest } from './ui';
 import { LinearGradient } from 'expo-linear-gradient';
 
 const Mic = ({ n }: { n: string }) => <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 }}><View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: C.mist, alignItems: 'center', justifyContent: 'center' }}><Icon n="mic" s={15} /></View><T s={14} w={700} style={{ flexShrink: 1 }}>{n}</T></View>;
@@ -32,7 +32,7 @@ export function MatchSheet({ m, d, hour }: { m: Match; d: Day; hour?: number }) 
       {m.pens && s === 'ft' ? <View style={{ marginBottom: 14 }}><Pens p={m.pens} /></View> : null}
       {gl && <View style={{ flexDirection: 'row', marginBottom: 16 }}>
         {gl.map((x, i) => <View key={i} style={[{ flex: 1, minWidth: 0, gap: 6 }, i ? { paddingStart: 12, borderStartWidth: 1, borderColor: C.line } : { paddingEnd: 12 }]}>
-          {x.map((g, j) => <View key={j} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}><T s={14} w={500} lh={22} style={{ flex: 1 }}>{g.n}</T><View style={{ alignItems: 'flex-end' }}>{g.t.map(t => <T key={t} num s={15} lh={22} c={C.em}>{`\u200e${t}'\u200e`}</T>)}</View></View>)}
+          {x.map((g, j) => <View key={j} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}><T s={14} w={500} lh={22} style={{ flex: 1 }}>{g.n}</T><T num s={15} lh={22} c={C.em} style={[END, { maxWidth: '50%' }]}>{g.t.map(t => `\u200e${t}'\u200e`).join('\u200f  ·  \u200f')}</T></View>)}
         </View>)}
       </View>}
       {!!m.v && <Card><View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12 }}><View style={{ width: 42, height: 42, borderRadius: 13, backgroundColor: C.mist, alignItems: 'center', justifyContent: 'center' }}><Icon n="pin" s={25} w={1.8} /></View><View style={{ flex: 1 }}><T s={12.5} c={C.soft} lh={18}>الملعب</T><T s={15.5} w={700} lh={23}>{m.v}</T></View></View></Card>}
