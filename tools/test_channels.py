@@ -29,4 +29,11 @@ def busy(a, b, votes, com=None):
 eq(busy(["ad1", "dx1"], ["ad2", "dx1"], {("a", "dx1"): 1, ("b", "dx1"): 2}, {"dx1": "x"}), (["ad1", "dx"], {"dx": "x"}, ["ad2", "dx1"]))   # الأكثر تأكيداً ياخذ الرقم
 eq(busy(["dx1"], ["dx1"], {}), (["dx"], {}, ["dx"]))                      # تعادل: بلا رقم
 eq(busy(["ad1"], ["ad2"], {}), (["ad1"], {}, ["ad2"])); eq(busy(["on"], ["on"], {}), (["on"], {}, ["on"]))
+T = {"h": {"ar": "أ"}, "w": {"ar": "ب"}}; n = lambda i: {"id": i, "home": "h", "away": "w", "mins": 1015, "status": "NS"}
+eq(len(info.differ([n("a"), n("b")], T, {"a": [{"ad1"}, {"ad1", "dx1"}], "b": [{"dx1"}, {"dx2"}]})), 2)   # رقمين لنفس المباراة، ورقم لمباراتين
+eq(info.differ([n("a")], T, {"a": [{"ad1"}, {"ad1", "dx1"}, set()]}), [])
+import json, tempfile, pathlib
+info.CF = pathlib.Path(tempfile.mkdtemp()) / "c.json"; o = {"channels": {"dx1": 1, "dx2": 1, "ad1": 1}, "matches": [{"id": "a", "channels": ["ad1", "dx"], "com": {"ad1": "سالم علي"}}]}
+info.CF.write_text(json.dumps({"a": {"channels": {"dx2": "محمد"}, "src": ["u1"]}})); eq(info.confirmed(o), 0)                        # مصدر واحد ما يكفي
+info.CF.write_text(json.dumps({"a": {"channels": {"ad1": "سالم علي", "dx2": "محمد"}, "src": ["u1", "u2"]}})); eq(info.confirmed(o), 1); eq(o["matches"][0]["com"], {"ad1": "سالم علي", "dx2": "محمد"}); eq(info.confirmed(o), 0)
 print("OK")
