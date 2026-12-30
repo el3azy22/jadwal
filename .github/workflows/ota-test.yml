@@ -1,0 +1,64 @@
+# يجرب التعديل بدون متجر على آيفون تجريبي: وصول التعديل، وتعديل خربان، والرجوع. بدون أسرار، وما يرسل شي لأحد
+name: ota-test
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-kxqd4s]
+    paths: [app/tools/ota-test/**, .github/workflows/ota-test.yml]
+permissions:
+  contents: read
+concurrency:
+  group: ota-test
+  cancel-in-progress: true
+defaults:
+  run:
+    working-directory: app
+    shell: bash
+jobs:
+  test:
+    if: github.repository == 'el3azy22/jadwal'
+    runs-on: macos-26
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: Make a good update and a crashing one
+        run: |
+          mkdir -p "$RUNNER_TEMP/ups"
+          sed -i '' "s/'home', 'المباريات'/'home', 'وصل التعديل'/" App.tsx
+          git diff --quiet App.tsx && { echo "::error::the visible change did not apply"; exit 1; }
+          npx expo export -p ios --output-dir "$RUNNER_TEMP/ups/good" | tail -3
+          git checkout -q App.tsx
+          printf "throw new Error('bad update');\n" | cat - index.ts > i.tmp && mv i.tmp index.ts
+          npx expo export -p ios --output-dir "$RUNNER_TEMP/ups/bad" | tail -3
+          git checkout -q index.ts
+      - name: Build the app against the test server
+        run: |
+          node -e "
+            const fs=require('fs'),j=JSON.parse(fs.readFileSync('app.json'));
+            j.expo.updates={url:'http://localhost:8099/manifest',requestHeaders:{'expo-channel-name':'production'}};
+            j.expo.ios.infoPlist.NSAppTransportSecurity={NSAllowsLocalNetworking:true};
+            fs.writeFileSync('app.json',JSON.stringify(j))"
+          npx expo prebuild -p ios --no-install && (cd ios && pod install 2>&1 | tail -3)
+          ws=$(ls -d ios/*.xcworkspace | head -1); s=$(basename "$ws" .xcworkspace)
+          xcodebuild -workspace "$ws" -scheme "$s" -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ARCHS=arm64 -derivedDataPath "$RUNNER_TEMP/dd" build > "$RUNNER_TEMP/b.log" 2>&1 || { grep -E 'error:|BUILD' "$RUNNER_TEMP/b.log" | tail -30; exit 1; }
+          tail -2 "$RUNNER_TEMP/b.log"
+      - name: Run the steps
+        run: |
+          id=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];r=sorted((k for k in d if 'iOS' in k and d[k]),key=lambda k:[int(x) for x in k.split('iOS-')[1].split('-')])[-1];print(next(x['udid'] for x in d[r] if 'Pro' in x['name'] and 'Max' not in x['name']))")
+          xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" -b >/dev/null; sleep 30
+          xcrun simctl install "$id" "$(ls -d "$RUNNER_TEMP"/dd/Build/Products/Release-iphonesimulator/*.app | head -1)"
+          tools/ota-test/steps.sh "$id" "$RUNNER_TEMP/ups" "$RUNNER_TEMP/res"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ota-test
+          path: ${{ runner.temp }}/res
+          retention-days: 5

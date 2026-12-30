@@ -63,6 +63,8 @@ jobs:
           done
           [ -f "$RUNNER_TEMP/jadwal.ipa" ] || exit 1
           ls -lh "$RUNNER_TEMP/jadwal.ipa"
+          # بدون القناة ما توصل التعديلات الصغيرة لهالنسخة
+          unzip -p "$RUNNER_TEMP/jadwal.ipa" 'Payload/*.app/Expo.plist' | plutil -convert json -o - - | grep -q '"expo-channel-name":"production"' || { echo "::error::the build has no update channel"; exit 1; }
       - name: Submit to TestFlight
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
