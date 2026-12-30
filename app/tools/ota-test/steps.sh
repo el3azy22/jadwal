@@ -3,10 +3,11 @@
 # steps.sh <id الجهاز> <مجلد التعديلات> <مجلد النتائج>
 set -euo pipefail
 id=$1 ups=$2 out=$3 app=ae.el3azy.jadwal here=$(cd "$(dirname "$0")" && pwd)
+slow=1; [ "$(uname -m)" = arm64 ] || slow=2
 mkdir -p "$out"; log=$out/log.jsonl; state=$out/state; : >"$log"; echo none >"$state"
 python3 -I "$here/server.py" "$ups" "$state" "$log" & server=$!
 trap 'kill $server 2>/dev/null || true' EXIT
-open_app() { xcrun simctl terminate "$id" $app 2>/dev/null || true; sleep 2; xcrun simctl launch "$id" $app >/dev/null || true; sleep "${1:-20}"; }
+open_app() { xcrun simctl terminate "$id" $app 2>/dev/null || true; sleep 2; xcrun simctl launch "$id" $app >/dev/null || true; sleep $(( ${1:-20} * slow )); }
 shot() { xcrun simctl io "$id" screenshot "$out/$1.png" >/dev/null 2>&1; }
 # وين شغّال الحين: embedded أو اسم التعديل، من آخر طلب وصل السيرفر
 want() { python3 -I - "$log" "$1" "$2" <<'P'

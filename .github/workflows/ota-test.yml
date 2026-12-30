@@ -17,8 +17,13 @@ defaults:
 jobs:
   test:
     if: github.repository == 'el3azy22/jadwal'
-    runs-on: macos-26
-    timeout-minutes: 80
+    # أجهزة macos-26 العادية تنزحم أحياناً وما تشتغل، فنجرب على إنتل بعد (أبطأ). يكفي وحدة تنجح
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-26-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 110
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -48,7 +53,7 @@ jobs:
             fs.writeFileSync('app.json',JSON.stringify(j))"
           npx expo prebuild -p ios --no-install && (cd ios && pod install 2>&1 | tail -3)
           ws=$(ls -d ios/*.xcworkspace | head -1); s=$(basename "$ws" .xcworkspace)
-          xcodebuild -workspace "$ws" -scheme "$s" -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ARCHS=arm64 -derivedDataPath "$RUNNER_TEMP/dd" build > "$RUNNER_TEMP/b.log" 2>&1 || { grep -E 'error:|BUILD' "$RUNNER_TEMP/b.log" | tail -30; exit 1; }
+          xcodebuild -workspace "$ws" -scheme "$s" -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ARCHS="$(uname -m)" -derivedDataPath "$RUNNER_TEMP/dd" build > "$RUNNER_TEMP/b.log" 2>&1 || { grep -E 'error:|BUILD' "$RUNNER_TEMP/b.log" | tail -30; exit 1; }
           tail -2 "$RUNNER_TEMP/b.log"
           ls -d "$RUNNER_TEMP"/dd/Build/Products/Release-iphonesimulator/*.app/PlugIns/*.appex | xargs -n1 basename | sed 's/^/EXT /' | tee "$RUNNER_TEMP/ext"
           grep -q JadwalNotify "$RUNNER_TEMP/ext" || { echo "::error::the notification picture is not in the build"; exit 1; }
@@ -63,6 +68,6 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: ota-test
+          name: ota-test-${{ matrix.os }}
           path: ${{ runner.temp }}/res
           retention-days: 5
