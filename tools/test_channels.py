@@ -22,4 +22,9 @@ eq(P([("a", 1140, "بتروجت", "إنبي")], rows, None, True), {})
 Z = dt.timezone(dt.timedelta(hours=4)); now = dt.datetime(2026, 12, 29, 20, 0, tzinfo=Z)
 g = lambda i, mins, st="NS", ch=("jo",), com=None: {"id": i, "mins": mins, "status": st, "channels": list(ch), "com": com}
 eq(channels.due({"date": "2026-12-29", "matches": [g("بعد ساعة", 1260, com={"jo": "x"}), g("بعد أربع", 1441), g("جارية ناقصة", 1140, "LIVE"), g("جارية كاملة", 1140, "LIVE", com={"jo": "x"}), g("خالصة", 1190, "FT")]}, now), {"بعد ساعة", "جارية ناقصة"})
+eq(info.tied("محمد الشامسي (أبوظبي HD1) / عمر الطنيجي (دبي HD1)"), ({"ad1": "محمد الشامسي", "dx1": "عمر الطنيجي"}, []))
+eq(info.tied("موسى عيد (الشارقة الرياضية 1)"), ({"shj": "موسى عيد"}, [])); eq(info.tied("نوفل باشي"), ({}, ["نوفل باشي"])); eq(info.tied("غير معلن (دبي HD1)"), ({}, [])); eq(info.tied(""), ({}, []))
+two = lambda a, b: [{"id": "a", "mins": 1015, "channels": a}, {"id": "b", "mins": 1015, "channels": b}]
+G = {"a": [("ad1", "x")], "b": [("ad2", "y"), ("dx1", "z")]}; info.fix_busy(two(["ad1", "dx1"], ["ad2", "dx2"]), G); eq(G["b"], [("ad2", "y"), ("dx2", "z")])   # دبي 1 مشغولة
+G = {"a": [("ad1", "x")], "b": [("ad2", "y")]}; info.fix_busy(two(["ad2"], ["ad1"]), G); eq(G, {"a": [("ad1", "x")], "b": [("ad2", "y")]})                     # القناتين تبادلوا: ناخذ اليديد
 print("OK")
