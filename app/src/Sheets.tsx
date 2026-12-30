@@ -25,7 +25,7 @@ export function MatchSheet({ m, d, hour }: { m: Match; d: Day; hour?: number }) 
       <View style={{ paddingHorizontal: 40 }}><LeagueTag raw={d.raw} id={m.league} mid /></View>
       <View style={{ flexDirection: 'row', marginTop: 16, marginBottom: 16 }}>
         {side(m.home)}
-        <View style={{ position: 'absolute', start: 0, end: 0, top: 0, height: 64, alignItems: 'center', justifyContent: 'center' }}>{sh ? <Score v={m.score!} s={26} /> : <T num s={26} lh={31}>{hm(m.c)}</T>}<Status s={s} label={s === 'up' ? per(m.c) : word(m, s)} plus={added(m, s, now)} size={13} /></View>
+        <View style={{ position: 'absolute', start: 0, end: 0, top: 0, height: 64, alignItems: 'center', justifyContent: 'center' }}>{sh ? <Score v={m.score!} s={26} /> : <T num s={26} lh={31}>{hm(m.c)}</T>}<Status s={s} label={s === 'up' ? per(m.c) : word(m, s)} plus={added(m, s, now)} size={added(m, s, now) ? 12 : 13} /></View>
         {side(m.away)}
       </View>
       {mv ? <View style={{ marginTop: -6, marginBottom: 14 }}><Moved label={mv} /></View> : null}
