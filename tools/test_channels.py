@@ -39,5 +39,7 @@ info.CF.write_text(json.dumps({"a": {"channels": {"ad1": "سالم علي", "dx2
 sv = (info.ys_list, info.ys_league); info.ys_list = lambda: []; info.ys_league = lambda *a: []
 o = {"date": "2026-12-30", "leagues": {"301": {"ar": "x"}}, "teams": T, "channels": {"ad1": 1, "ad2": 1, "dx1": 1}, "matches": [{**n("a"), "league": "301", "yc": 1, "channels": ["ad1"], "com": {"ad1": "محمد"}}]}
 info.ys_apply(o, {"a": [["ad2", "dx1"]]}); eq((o["matches"][0]["channels"], o["matches"][0]["com"]), (["ad1", "dx1"], {"ad1": "محمد"}))   # المصدر الأول ساكت
+si = info.ys_info; info.ys_list = lambda: [("u", "أ", "ب", 955)]; info.ys_info = lambda u, t=0: [("أبو ظبي الرياضية 1", "محمد الشامسي")]
+o["matches"][0].update(channels=["na"]); [o["matches"][0].pop(k, None) for k in ("com", "yc")]; info.ys_apply(o, {}); eq(o["matches"][0].get("com"), {"ad1": "محمد الشامسي"}); info.ys_info = si   # الدوري الإماراتي من صفحة اليوم
 info.ys_list, info.ys_league = sv; info.HEALTH.clear()
 print("OK")

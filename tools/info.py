@@ -62,6 +62,7 @@ def article(day):
             mn = int(tm.group(1)) * 60 + int(tm.group(2)); mn += 1440 if mn < 180 else 0
             k = re.sub(r"^\(.*\)$", "", r[ix["k"]]).strip() if ix["k"] is not None else ""
             out.append((mn, nm[0].strip(), nm[1].strip(), r[ix["c"]], "" if "معلن" in k or "يحدد" in k or k in ("-", "–") else k))
+    if not out: HEALTH.append(f"مقال المعلقين (المشهد) موجود وما قرينا منه شي ({pg.count('<table')} جدول، {len(pg)} حرف)")
     return out
 
 def tied(k):
@@ -450,12 +451,13 @@ def ys_apply(out, seen=None, extra=None, ids=None, ttl=3000):
     except Exception as e: rows = []; print("YSscores", repr(e))
     row = lambda m: (m["id"], m["mins"], T[m["home"]]["ar"], T[m["away"]]["ar"]); off = ys_off([row(m) for m in M], rows)
     full = lambda m: m["status"] == "FT" and (r := [c for c in m["channels"] if c not in ("na", "tod")]) and all(c in (m.get("com") or {}) for c in r)
-    url.update(ys_pick([row(m) for m in M if m["league"] not in YS_ONLY], rows, off))
+    url.update(ys_pick([row(m) for m in M], rows, off))   # الدوري الإماراتي بعد: في GitHub ما لقينا مبارياته من صفحة بطولته (30 ديسمبر)
     more = {}; paths = {**ys_paths(out["leagues"]), **YS_ONLY}   # اللي مب في صفحة اليوم (مباريات باكر كلها، واسم فريق مكتوب بشكل ثاني): من صفحة بطولتها
     for l in {m["league"] for m in M if m["id"] not in url and not full(m) and (ids is None or m["id"] in ids)}:
         if l not in paths: continue
         try: more[l] = ys_league(paths[l], out["date"])
         except Exception as e: print("YSscores", l, repr(e))
+        if l in YS_ONLY and not more.get(l): print("YSscores: صفحة البطولة فاضية", paths[l])
     if off is None: off = next((o for l in more if (o := ys_off([row(m) for m in M if m["league"] == l], more[l])) is not None), None)
     for l in more: url.update(ys_pick([row(m) for m in M if m["league"] == l and m["id"] not in url], [r for r in more[l] if r[0] not in url.values()], off, True))
     if not rows and not more and M: HEALTH.append("مصدر القنوات والمعلقين (YSscores) ما يرد")
@@ -491,6 +493,8 @@ def ys_apply(out, seen=None, extra=None, ids=None, ttl=3000):
             else: m.pop("com", None)
             if lost: place(m, (m.get("cm") or []) + lost)   # قناته تبدلت والمصدر ما ذكر المعلق مع اليديدة: اسمه يبقى للمباراة
             n += 1
+    lost = [f"{T[m['home']]['ar']} × {T[m['away']]['ar']}" for m in M if m["league"] in YS_ONLY and m["status"] != "FT" and not got.get(m["id"]) and (ids is None or m["id"] in ids)]
+    if lost and rows and ids is None: print("YSscores: مباريات إماراتية ما انقرت:", lost)
     votes = {}
     if ids is None: DIFFER.extend(differ(M, T, {m["id"]: [{c for c, _ in got.get(m["id"], [])}, *map(set, seen.get(m["id"], []))] for m in M}))
     for m in M:
