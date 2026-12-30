@@ -1,8 +1,9 @@
-# يرسل تعديل صغير للي عندهم التطبيق بدون نسخة في المتجر. الأوامر في app/scripts/ota.js، وما يشتغل إلا يوم يتغير app/ota/run.txt على main بعد موافقة إبراهيم.
+# يرسل تعديل صغير للي عندهم التطبيق بدون نسخة في المتجر. الأوامر في app/scripts/ota.js، وما يشتغل إلا يوم يتغير app/ota/run.txt بعد موافقة إبراهيم.
 name: ota
 on:
   push:
-    branches: [main]
+    # الفرع الثاني لتجربة نسخة TestFlight بس، وينشال قبل ما تنزل 1.0.3 للناس
+    branches: [main, claude/project-thread-kxqd4s]
     paths: [app/ota/run.txt]
 permissions:
   contents: read
