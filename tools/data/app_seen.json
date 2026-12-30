@@ -822,6 +822,34 @@
 "n": "آينتراخت فرانكفورت",
 "p": 0
 },
+"es:18459|saudi arabia": {
+"c": "#022868",
+"cc": "saudi arabia",
+"g": "cm8941v3.png",
+"in": 1,
+"k": [
+"es:18459",
+"taawoun@saudi arabia",
+"التعاون@saudi arabia"
+],
+"l": "دوري روشن السعودي",
+"n": "التعاون",
+"p": 0
+},
+"es:21964|saudi arabia": {
+"c": "#FAB800",
+"cc": "saudi arabia",
+"g": "es2220228d.png",
+"in": 1,
+"k": [
+"es:21964",
+"hazem@saudi arabia",
+"الحزم@saudi arabia"
+],
+"l": "دوري روشن السعودي",
+"n": "الحزم",
+"p": 0
+},
 "es:306|england": {
 "c": "#FAA23A",
 "cc": "england",
@@ -1043,6 +1071,20 @@
 ],
 "l": "الدوري الإنجليزي الممتاز",
 "n": "نوتنغهام فورست",
+"p": 0
+},
+"es:8363|saudi arabia": {
+"c": "#0E503C",
+"cc": "saudi arabia",
+"g": "cm8943v4.png",
+"in": 1,
+"k": [
+"es:8363",
+"ettifaq@saudi arabia",
+"الاتفاق@saudi arabia"
+],
+"l": "دوري روشن السعودي",
+"n": "الاتفاق",
 "p": 0
 },
 "es:93|spain": {
@@ -4509,7 +4551,7 @@
 "p": 0
 },
 "uae_kalba|united arab emirates": {
-"c": "#F2D21B",
+"c": "#FDEC01",
 "cc": "united arab emirates",
 "g": "uae_kalba.png",
 "in": 1,
@@ -4817,7 +4859,7 @@
 "p": 0
 },
 "yk:إيبسويتش تاون|england": {
-"c": "#3763A3",
+"c": "#0E64AB",
 "cc": "england",
 "g": "cm9v4.png",
 "in": 1,
@@ -4828,7 +4870,7 @@
 "ايبسويتش@england"
 ],
 "l": "الدوري الإنجليزي الممتاز",
-"n": "إيبسويتش",
+"n": "إبسويتش تاون",
 "p": 0
 },
 "yk:إيفرتون|england": {
