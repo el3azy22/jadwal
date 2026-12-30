@@ -158,7 +158,7 @@ export function make(E: Env) {
   /** الهدافون لصفحتنا: tools/live.py يقراها ويكتبها في بيانات اليوم. [الطرف، الاسم، الدقيقة، النوع] */
   async function goalsOut() {
     const r = await sql`select match, st from goals.live where day >= ${new Date(now() - 1728e5).toISOString().slice(0, 10)}`;
-    return json(Object.fromEntries(r.map((x: any) => [x.match, { s: x.st.s, g: x.st.g.map((g: any) => [g.i, g.a, g.t, g.k]) }])), 200, { 'cache-control': 'public, max-age=20' });
+    return json(Object.fromEntries(r.map((x: any) => [x.match, { s: x.st.s, at: x.st.at, g: x.st.g.map((g: any) => [g.i, g.a, g.t, g.k]) }])), 200, { 'cache-control': 'public, max-age=20' });
   }
   return async (req: Request): Promise<Response> => {
     const p = new URL(req.url).pathname.split('/').pop();

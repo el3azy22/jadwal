@@ -48,7 +48,7 @@ test('من التسجيل لين الإشعار', { skip }, async () => {
   live = [f(0, 1, [goal])]; await go(); await go();
   assert.equal(sent.length, 1); assert.deepEqual(sent[0].to.sort(), [tok(1), tok(3)]);
   assert.equal(sent[0].title, 'هدف للعين في الدقيقة 9'); assert.equal(sent[0].body, 'رامي ربيعة\nالشارقة 0 - 1 العين'); assert.ok(sent[0].collapseId.length <= 64); assert.equal(sent[0].data.id, 'm-1');
-  assert.deepEqual(await (await app(new Request('http://x/jadwal/goals'))).json(), { 'm-1': { s: [0, 1], g: [[1, 'رامي ربيعة', '9', 'n']] } });
+  assert.deepEqual(await (await app(new Request('http://x/jadwal/goals'))).json(), { 'm-1': { s: [0, 1], at: now, g: [[1, 'رامي ربيعة', '9', 'n']] } });
 });
 test('لفتين مع بعض: وحدة بس تشتغل', { skip }, async () => {
   now += 15000; const n = sent.length; live = [f(1, 1, undefined)]; byId = [f(1, 1, [goal, { ...goal, team: { id: 1 }, player: { id: 6, name: null } }])];
@@ -121,17 +121,17 @@ async function replay(o: { goals: number[]; late: number; extra: [number, number
     const other = { ...m(false), id: 1, league: { id: 6 }, country: { name: 'Mali' }, homeTeam: { id: 8, name: 'Foo' }, awayTeam: { id: 9, name: 'Bar' } }; // اليوم 301 مباراة = 4 طلبات
     return new Response(JSON.stringify(u.includes('/matches/') ? [m(true)] : u.includes('leagueId') ? { data: [m(false)] } : { data: +(u.match(/offset=(\d+)/)?.[1] ?? 0) < 300 ? Array(100).fill(other) : [m(false)], pagination: { totalCount: 301 } }));
   }) as any;
-  const was = app; app = make({ sql, fetch: net, key: 'k', source: highlightly, now: () => now, log: () => {} });
+  const was = app; const bad: string[] = []; app = make({ sql, fetch: net, key: 'k', source: highlightly, now: () => now, log: (...x) => { if (x[0] === 'error') bad.push(x.join(' ')); } });
   now = KO - 4 * 6e4; await post('register', { token: tok(9), keys: ['c|uae_ain'], on: [], off: [] });
   while (now < KO + (END + 20) * 6e4) await go();
   app = was; await sql`delete from goals.kv where k = 'cap'`;
   o.goals.forEach((g, i) => at.push((when[i] ?? 999) - g));
-  return { n, refused, pushes: when.length, slowest: Math.max(...at), gap };
+  return { n, refused, pushes: when.length, slowest: Math.max(...at), gap, bad };
 }
 for (const [name, o] of Object.entries({
   'عادية': { goals: [7, 59 + 20], late: 0, extra: [3, 5] }, 'أهداف وايد وأسماء تتأخر ووقت ضايع طويل': { goals: [3, 20, 47, 70, 85, 100, 112, 122], late: 6, extra: [6, 12] },
   'بدينا وعشرين طلب مصروفة': { goals: [30, 118], late: 2, extra: [5, 8], used: 20 },
 } as Record<string, Parameters<typeof replay>[0]>)) test('مباراة كاملة بـ100 طلب: ' + name, { skip }, async t => {
   const r = await replay(o); t.diagnostic(JSON.stringify(r));
-  assert.equal(r.refused, 0); assert.ok(r.n <= 95); assert.equal(r.pushes, o.goals.length); assert.ok(r.slowest < 4 && r.gap <= 4);
+  assert.deepEqual(r.bad, []); assert.equal(r.refused, 0); assert.ok(r.n <= 95); assert.equal(r.pushes, o.goals.length); assert.ok(r.slowest < 4 && r.gap <= 4);
 });
