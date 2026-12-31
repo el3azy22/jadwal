@@ -61,7 +61,6 @@ export function SettingsScreen({ bottom }: { bottom: number }) {
       <H>عن التطبيق</H><Card><Item first i="shield" l="سياسة الخصوصية" go={() => Linking.openURL(PRIVACY)} /></Card>
       <View style={{ borderRadius: 20, overflow: 'hidden', marginTop: 18 }}><View style={{ marginTop: -26 }}><Founder /></View></View>
       <T s={12} c={C.soft} mid style={{ marginTop: 12 }}>{`جدول المباريات ${Constants.expoConfig?.version ?? ''}`}</T>
-      <T s={14} w={700} c={C.em} mid style={{ marginTop: 6 }}>وصل التعديل</T>
     </Page></View>
   );
 }

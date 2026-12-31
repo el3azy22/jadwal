@@ -42,7 +42,6 @@ async function status(version) {
   const r = await fetch(updates.url, { headers: { accept: 'multipart/mixed,application/expo+json,application/json', 'expo-protocol-version': '1', 'expo-platform': 'ios', 'expo-runtime-version': version, 'expo-channel-name': 'production' } });
   const t = await r.text(), m = t.match(/\{.*\}/)?.[0], j = m ? JSON.parse(m) : {};
   console.log('PHONE GETS', r.status, r.headers.get('content-type')?.split(';')[0], j.type ?? j.id ?? t.slice(0, 300), j.createdAt ?? '', j.runtimeVersion ?? '', `${j.assets?.length ?? 0} files`);
-  if (j.launchAsset) { const a = await fetch(j.launchAsset.url), b = Buffer.from(await a.arrayBuffer()); console.log('CODE FILE', a.status, b.length, 'has the trial line:', b.includes(Buffer.from('وصل التعديل', 'utf16le')) || b.includes('وصل التعديل')); }
   console.log('DEVICES', run('eas', ['update:insights', latest(version), '--json', '--non-interactive']).slice(0, 3000));
 }
 function main() {
