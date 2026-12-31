@@ -541,7 +541,7 @@
 "529|spain": {
 "c": "#A50044",
 "cc": "spain",
-"g": "esf5643c62.png",
+"g": "cm132v9.png",
 "in": 1,
 "k": [
 "529",
@@ -609,7 +609,7 @@
 "532|spain": {
 "c": "#E82D29",
 "cc": "spain",
-"g": "es9cbf9e17.png",
+"g": "cm139v7.png",
 "in": 1,
 "k": [
 "532",
@@ -717,7 +717,7 @@
 "548|spain": {
 "c": "#282884",
 "cc": "spain",
-"g": "es7ee21cbc.png",
+"g": "cm154v11.png",
 "in": 1,
 "k": [
 "548",
@@ -731,7 +731,7 @@
 "727|spain": {
 "c": "#303087",
 "cc": "spain",
-"g": "es74cdb9ed.png",
+"g": "cm143v11.png",
 "in": 1,
 "k": [
 "727",
@@ -822,6 +822,90 @@
 "n": "آينتراخت فرانكفورت",
 "p": 0
 },
+"es:169|france": {
+"c": "#E23127",
+"cc": "france",
+"g": "es65c6e0ef.png",
+"in": 1,
+"k": [
+"Stade Rennais@france",
+"es:169",
+"stade rennais@france"
+],
+"l": "الدوري الفرنسي",
+"n": "Stade Rennais",
+"p": 0
+},
+"es:170|france": {
+"c": "#1163A8",
+"cc": "france",
+"g": "es283992cd.png",
+"in": 1,
+"k": [
+"es:170",
+"troyes@france",
+"تروا@france"
+],
+"l": "الدوري الفرنسي",
+"n": "تروا",
+"p": 0
+},
+"es:172|france": {
+"c": "#3E86C0",
+"cc": "france",
+"g": "cm476v6.png",
+"in": 1,
+"k": [
+"AJ Auxerre@france",
+"aj auxerre@france",
+"es:172"
+],
+"l": "الدوري الفرنسي",
+"n": "أوكسير",
+"p": 0
+},
+"es:174|france": {
+"c": "#D4252C",
+"cc": "france",
+"g": "cm471v8.png",
+"in": 1,
+"k": [
+"AS Monaco@france",
+"as monaco@france",
+"es:174"
+],
+"l": "الدوري الفرنسي",
+"n": "موناكو",
+"p": 0
+},
+"es:176|france": {
+"c": "#055CA8",
+"cc": "france",
+"g": "cm469v6.png",
+"in": 1,
+"k": [
+"es:176",
+"marseille@france",
+"مارسيليا@france"
+],
+"l": "الدوري الفرنسي",
+"n": "مارسيليا",
+"p": 0
+},
+"es:179|france": {
+"c": "#32224A",
+"cc": "france",
+"g": "cm482v5.png",
+"in": 1,
+"k": [
+"es:179",
+"toulouse@france",
+"تولوز@france"
+],
+"l": "الدوري الفرنسي",
+"n": "تولوز",
+"p": 0
+},
 "es:18459|saudi arabia": {
 "c": "#022868",
 "cc": "saudi arabia",
@@ -848,6 +932,34 @@
 ],
 "l": "دوري روشن السعودي",
 "n": "الحزم",
+"p": 0
+},
+"es:2502|france": {
+"c": "#AD7733",
+"cc": "france",
+"g": "cm470v5.png",
+"in": 1,
+"k": [
+"es:2502",
+"nice@france",
+"نيس@france"
+],
+"l": "الدوري الفرنسي",
+"n": "نيس",
+"p": 0
+},
+"es:273|france": {
+"c": "#F76F21",
+"cc": "france",
+"g": "cm472v5.png",
+"in": 1,
+"k": [
+"es:273",
+"lorient@france",
+"لوريان@france"
+],
+"l": "الدوري الفرنسي",
+"n": "لوريان",
 "p": 0
 },
 "es:306|england": {
@@ -1073,6 +1185,34 @@
 "n": "نوتنغهام فورست",
 "p": 0
 },
+"es:6997|france": {
+"c": "#ED1A25",
+"cc": "france",
+"g": "cm534v6.png",
+"in": 1,
+"k": [
+"brest@france",
+"es:6997",
+"بريست@france"
+],
+"l": "الدوري الفرنسي",
+"n": "بريست",
+"p": 0
+},
+"es:7868|france": {
+"c": "#DBB990",
+"cc": "france",
+"g": "cm493v7.png",
+"in": 1,
+"k": [
+"angers@france",
+"es:7868",
+"انجيه@france"
+],
+"l": "الدوري الفرنسي",
+"n": "أنجيه",
+"p": 0
+},
 "es:8346|saudi arabia": {
 "c": "#197050",
 "cc": "saudi arabia",
@@ -1262,6 +1402,19 @@
 "l": "الدوري الكويتي الممتاز",
 "n": "العربي",
 "p": 0
+},
+"fs:Al Bidda|qatar": {
+"c": "#BA944E",
+"cc": "qatar",
+"g": "cm54395v5.png",
+"k": [
+"bidda@qatar",
+"fs:Al Bidda",
+"البدع@qatar"
+],
+"l": "كأس أمير قطر",
+"n": "البدع",
+"p": 1
 },
 "fs:Al Bukiryah|saudi arabia": {
 "c": "#82358A",
@@ -1527,6 +1680,19 @@
 "n": "الخريطيات",
 "p": 1
 },
+"fs:Al Khor|qatar": {
+"c": "#253798",
+"cc": "qatar",
+"g": "fl6711f5d9.png",
+"k": [
+"fs:Al Khor",
+"khor@qatar",
+"الخور@qatar"
+],
+"l": "كأس أمير قطر",
+"n": "الخور",
+"p": 1
+},
 "fs:Al Kuwait|kuwait": {
 "c": "#E12229",
 "cc": "kuwait",
@@ -1540,6 +1706,19 @@
 "l": "الدوري الكويتي الممتاز",
 "n": "الكويت",
 "p": 0
+},
+"fs:Al Markhiya|qatar": {
+"c": "#B4722C",
+"cc": "qatar",
+"g": "cm13343v2.png",
+"k": [
+"fs:Al Markhiya",
+"markhiya@qatar",
+"المرخيه@qatar"
+],
+"l": "كأس أمير قطر",
+"n": "المرخية",
+"p": 1
 },
 "fs:Al Mesaimeer|qatar": {
 "c": "#F5CD18",
@@ -2267,7 +2446,7 @@
 "fs:Biskra|algeria": {
 "c": "#027712",
 "cc": "algeria",
-"g": "fla5392640.png",
+"g": "cm28701v1.png",
 "in": 1,
 "k": [
 "biskra@algeria",
@@ -3435,6 +3614,19 @@
 "n": "لوغانو",
 "p": 1
 },
+"fs:Lusail|qatar": {
+"c": "#094671",
+"cc": "qatar",
+"g": "cm57190v7.png",
+"k": [
+"fs:Lusail",
+"lusail@qatar",
+"لوسيل@qatar"
+],
+"l": "كأس أمير قطر",
+"n": "لوسيل",
+"p": 1
+},
 "fs:MC Alger (Alg)|algeria": {
 "c": "#019032",
 "cc": "algeria",
@@ -4071,9 +4263,9 @@
 "p": 0
 },
 "fs:Rouisset|algeria": {
-"c": null,
+"c": "#001A8C",
 "cc": "algeria",
-"g": "",
+"g": "cm11113v3.png",
 "in": 1,
 "k": [
 "fs:Rouisset",
@@ -4809,7 +5001,7 @@
 "p": 1
 },
 "uae_wasl|united arab emirates": {
-"c": "#F2C300",
+"c": "#F9EF14",
 "cc": "united arab emirates",
 "g": "uae_wasl1.png",
 "in": 1,
@@ -5024,7 +5216,7 @@
 "yk:اسبانيول|spain": {
 "c": "#E92A26",
 "cc": "spain",
-"g": "es1e64ceb6.png",
+"g": "cm136v9.png",
 "in": 1,
 "k": [
 "espanyol@spain",
@@ -5138,7 +5330,7 @@
 "yk:الخليج|saudi arabia": {
 "c": "#134B2F",
 "cc": "saudi arabia",
-"g": "es8ac449c0.png",
+"g": "cm12138v1.png",
 "in": 1,
 "k": [
 "khaleej@saudi arabia",
@@ -5152,7 +5344,7 @@
 "yk:الدرعية|saudi arabia": {
 "c": "#D5B18E",
 "cc": "saudi arabia",
-"g": "es272d55f9.png",
+"g": "cm13801v4.png",
 "in": 1,
 "k": [
 "diriyah@saudi arabia",
@@ -5189,6 +5381,20 @@
 ],
 "l": "دوري روشن السعودي",
 "n": "الفيصلي",
+"p": 0
+},
+"yk:القادسية|saudi arabia": {
+"c": "#EF0000",
+"cc": "saudi arabia",
+"g": "fxqadsiah.png",
+"in": 1,
+"k": [
+"qadsiah@saudi arabia",
+"yk:القادسية",
+"القادسيه@saudi arabia"
+],
+"l": "دوري روشن السعودي",
+"n": "القادسية",
 "p": 0
 },
 "yk:القناة|egypt": {
@@ -5436,7 +5642,7 @@
 "yk:روما|italy": {
 "c": "#970A2C",
 "cc": "italy",
-"g": "es2a1e757c.png",
+"g": "cm225v8.png",
 "in": 1,
 "k": [
 "as roma@italy",
@@ -5730,7 +5936,7 @@
 "yk:لاتسيو|italy": {
 "c": "#E9D8AC",
 "cc": "italy",
-"g": "esc826f83d.png",
+"g": "cm236v4.png",
 "in": 1,
 "k": [
 "lazio@italy",
@@ -5886,7 +6092,7 @@
 "yk:ميلان|italy": {
 "c": "#D10127",
 "cc": "italy",
-"g": "esd4483cc7.png",
+"g": "cm227v11.png",
 "in": 1,
 "k": [
 "ac milan@italy",
