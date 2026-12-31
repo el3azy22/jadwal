@@ -16,7 +16,7 @@ import { C } from './src/config';
 import { DayShareView } from './src/DayShare';
 import { FindPage } from './src/Find';
 import { Home } from './src/Home';
-import { fresh, Fresh, Day, load, Match, over, Raw, st, TeamsFile } from './src/model';
+import { after, fresh, Fresh, Day, load, Match, over, Raw, st, TeamsFile } from './src/model';
 import * as N from './src/notify';
 import { register } from './src/push';
 import { sync } from './src/refresh';
@@ -58,16 +58,16 @@ function Main({ initial }: { initial: Settings }) {
 
   // الهدف يوصل بالإشعار قبل بيانات الصفحة بكم دقيقة: نحط نتيجته على طول، ونجيب الهدافين من السيرفر
   const [live, setLive] = useState<Record<string, Fresh>>({}), [goalAt, setGoalAt] = useState(0);
-  useEffect(() => N.onGoal((id, f) => { if (f) setLive(o => ((o[id]?.at ?? 0) < f.at ? { ...o, [id]: f } : o)); setGoalAt(Date.now()); }), []);
+  useEffect(() => N.onGoal((id, f) => { if (f) setLive(o => ((o[id]?.at ?? 0) < f.at ? { ...o, [id]: after(o[id], f) } : o)); setGoalAt(Date.now()); }), []);
   useEffect(() => {
     const look = () => N.goalWaiting().then(y => { if (y) setGoalAt(Date.now()); });
     look(); const a = AppState.addEventListener('change', s => { if (s === 'active') look(); }); return () => a.remove();
   }, []);
   useEffect(() => {
     if (!push || !goalAt) return;
-    // السيرفر يحفظ الهدف قبل ما يرسله. والاسم أحياناً يتأخر، فنسأل مرة ثانية عقب دقيقة
-    const go = () => fetchGoals(push).then(g => { if (g) setLive(o => ({ ...o, ...Object.fromEntries(Object.entries(g).filter(([k, v]) => v.at >= (o[k]?.at ?? 0) - 3e4).map(([k, v]) => [k, { ...v, mn: v.mn ?? o[k]?.mn }])) })); });
-    go(); const id = setTimeout(go, 6e4); return () => clearTimeout(id);
+    // السيرفر يحفظ الهدف قبل ما يرسله. والاسم أحياناً يتأخر، فنسأل مرة ثانية عقب 20 ثانية وعقب دقيقة
+    const go = () => fetchGoals(push).then(g => { if (g) setLive(o => ({ ...o, ...Object.fromEntries(Object.entries(g).filter(([k, v]) => v.at >= (o[k]?.at ?? 0) - 3e4).map(([k, v]) => [k, after(o[k], v)])) })); });
+    go(); const ids = [2e4, 6e4].map(x => setTimeout(go, x)); return () => ids.forEach(clearTimeout);
   }, [push, goalAt]);
 
   // نفس الأيام تنبني من جديد لو تغيّر التوقيت المختار

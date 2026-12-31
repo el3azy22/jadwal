@@ -93,3 +93,7 @@ test('لاعب من التشكيلة: بالاسم، أو برقم قميصه ل
   assert.equal(player('Waleed Al Mahrezi', 23, l), 'وليد راشد المحرزي'); assert.equal(player('Neto', null, l), 'نيتو');
   assert.equal(player('Waleed Al Mahrezi', 55, l), ''); assert.equal(player('Somebody Else', 55, l), ''); assert.equal(player('Zed', 7, l), '');
 });
+test('هدفين مع بعض وتفاصيلهم ما وصلت: الهدافين اللي نعرفهم يتمون', () => {
+  const a = [ev(9, 2, 'Rami Rabia')], r = run([fx(0, 0), fx(0, 1, a), fx(1, 2, a), fx(1, 2, a)]);
+  assert.deepEqual(r.map(x => x.st.g.length), [0, 1, 1, 1]);
+});

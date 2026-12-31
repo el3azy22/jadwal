@@ -146,13 +146,15 @@ export function step(o: State | null, f: Fixture, x: Info, now: number): { st: S
     push.push(msg(x, i, s, y, y?.t ?? clock, cid, true));
     if (!y?.p) st.pend.push({ i, n: s[i], cid, at: now });
   }
+  // أكثر من النتيجة = فيها هدف انلغى، فما نعرف أي واحد
+  const few = (l: Goal[]) => ([0, 1].every(i => l.filter(y => y.i === i).length <= s[i]) ? l : []);
   // قائمة بدون أحداث والنتيجة نفسها: الهدافين اللي عندنا يتمون
   if (ok) st.g = g;
   else if (s[0] !== o.s[0] || s[1] !== o.s[1]) {
-    // هدف يديد وتفاصيله ما وصلت: الأهداف اللي نعرفها تتم، واليديد بدقيقته وبدون اسم لين يوصل. وهدفين مع بعض ما نعرف دقيقة كل واحد، فما نعرضهم
+    // هدف يديد وتفاصيله ما وصلت: الأهداف اللي نعرفها تتم، واليديد بدقيقته وبدون اسم لين يوصل. وهدفين مع بعض ما نعرف دقيقة كل واحد، فتتم اللي نعرفها بس
     const full = s[0] + s[1] === o.s[0] + o.s[1] + 1 && [0, 1].every(i => o.g.filter(y => y.i === i).length === o.s[i] && s[i] >= o.s[i]);
-    st.g = full ? [...o.g, ...([0, 1] as Side[]).flatMap(i => Array.from({ length: s[i] - o.s[i] }, () => ({ i, a: '', p: '', t: clock, k: 'n' as const })))] : [];
-  } else if (f.events && [0, 1].some(i => o.g.filter(y => y.i === i).length !== s[i])) st.g = [];
+    st.g = full ? [...o.g, ...([0, 1] as Side[]).flatMap(i => Array.from({ length: s[i] - o.s[i] }, () => ({ i, a: '', p: '', t: clock, k: 'n' as const })))] : few(o.g);
+  } else if (f.events) st.g = few(o.g);
   st.s = s;
   // الشوط ما يرجع لورا، فكل إشعار يوصل مرة وحدة. وبداية الشوط الثاني ما تنرسل لو عرفناها متأخرين
   if (h && h > (o.h ?? 0)) {

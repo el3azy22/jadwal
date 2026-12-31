@@ -57,7 +57,7 @@ export async function fetchPush(): Promise<string> {
 export async function fetchGoals(url: string): Promise<Record<string, Fresh> | null> {
   const ac = new AbortController(), id = setTimeout(() => ac.abort(), 8000);
   try {
-    const r = await fetch(url + '/goals', { signal: ac.signal }); if (!r.ok) return null;
+    const r = await fetch(`${url}/goals?t=${Date.now()}`, { /* بدون t يرجع لنا الآيفون جواب محفوظ من 20 ثانية */ signal: ac.signal }); if (!r.ok) return null;
     return Object.fromEntries(Object.entries((await r.json()) as Record<string, Fresh>).filter(([, v]) => Array.isArray(v?.s) && v.at > 0));
   } catch { return null; } finally { clearTimeout(id); }
 }
