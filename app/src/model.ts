@@ -29,6 +29,21 @@ export type TeamsFile = { fit: Fit; dark?: string[]; sections: { id: string; t: 
 /** المباريات القادمة لكل فريق (tools/next.py): M: [وقت البداية بالثواني، الأرض، الضيف، البطولة، 1 لو الوقت غير مؤكد]. T: خصوم ليسوا في teams.json. X: فرق ما نعرف جدولها البعيد */
 export type NextFile = { built: string; L: Record<string, string>; T: Record<string, { n: string; f?: string }>; V?: string[]; M: [number, string, string, string, (0 | 1)?, number?][]; X: string[] };
 
+/** نتيجة من سيرفر الأهداف أو من الإشعار نفسه: g كل الأهداف، أو add الهدف اللي في الإشعار بس، وmn الدقيقة مثل RawMatch */
+export type Fresh = { s: [number, number]; at: number; mn?: RawMatch['mn']; g?: RawMatch['gl']; add?: NonNullable<RawMatch['gl']>[number] };
+/** أي شوط: 1 الأول، 2 استراحة، 3 الثاني وما بعده */
+const half = (mn?: RawMatch['mn']) => (!mn ? 0 : !mn[0] ? 2 : mn[0] <= 45 ? 1 : 3);
+/** بيانات الصفحة تتأخر كم دقيقة عن الإشعار. الأحدث يغلب، ونعطي الصفحة دقيقة ونص زيادة عشان ما ترجع النتيجة لورا لحظة */
+export function fresh(raw: Raw, F: Record<string, Fresh>): Raw {
+  const old = (m: RawMatch, f: Fresh) => {
+    if (m.status === 'FT' || m.status === 'PST') return false;
+    const read = m.mn ? m.mn[1] * 1e3 : Date.parse(raw.built), n = m.score ? m.score[0] + m.score[1] : 0;
+    return f.at >= read || (f.at + 9e4 > read && f.s[0] + f.s[1] >= n);
+  };
+  if (!raw.matches.some(m => F[m.id] && old(m, F[m.id]))) return raw;
+  return { ...raw, matches: raw.matches.map(m => { const f = F[m.id]; return f && old(m, f) ? { ...m, status: 'LIVE', score: f.s, /* نفس الشوط: نتم على عداد الصفحة عشان ما تنط الدقيقة */ mn: f.mn && half(f.mn) !== half(m.mn) ? f.mn : m.mn, gl: f.g ?? [...(m.gl ?? []), ...(f.add ? [f.add] : [])] } : m; }) };
+}
+
 export function load(raw: Raw): Day {
   const b = dO(raw.date).getTime() - 4 * 36e5;
   const M = raw.matches.filter(m => raw.teams[m.home] && raw.teams[m.away] && raw.leagues[m.league])

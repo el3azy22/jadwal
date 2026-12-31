@@ -3,11 +3,13 @@ export type Side = 0 | 1;
 /** هدف: i الطرف، p الاسم كما في المصدر، a الاسم بالعربي أو ""، t الدقيقة، k نوعه: n عادي، p ركلة جزاء، o عكسي */
 export type Goal = { i: Side; p: string; a: string; t: string; k: 'n' | 'p' | 'o' };
 export type Pend = { i: Side; n: number; cid: string; at: number };
-export type State = { m: string; fid: number; s: [number, number]; g: Goal[]; at: number; rev: number; down: number; pend: Pend[]; done: boolean };
-export type Push = { cid: string; title: string; body: string; sound: boolean };
+export type State = { m: string; fid: number; s: [number, number]; g: Goal[]; at: number; rev: number; down: number; pend: Pend[]; done: boolean; /** الشوط: 1 الأول، 2 الاستراحة، 3 الثاني */ h?: number; /** [الدقيقة، وقت القراءة بالثواني]، والدقيقة 0 = استراحة. نفس شكل mn في بيانات الصفحة */ mn?: [number, number] | null };
+/** pic: للأجهزة اللي تعرض صورة عند الضغط المطول. نصها النتيجة بس، والهداف في الصورة. إلغاء الهدف بدونها */
+export type Push = { cid: string; title: string; body: string; sound: boolean; pic?: { body: string; data: Record<string, unknown> } };
 export type Ours = { id: string; home: string; away: string; league: string; t: number };
-export type Team = { ar: string; k: string[] };
-export type Names = Record<string, [string, string][]>;
+export type Team = { ar: string; k: string[]; logo?: string | null };
+/** لاعبين كل فريق: [اسمه باللاتيني، اسمه المشهور بالعربي، رقم قميصه] */
+export type Names = Record<string, [string, string, number?][]>;
 type Ev = { time: { elapsed: number; extra: number | null }; team: { id: number }; player: { id: number | null; name: string | null }; type: string; detail: string; comments: string | null };
 export type Fixture = {
   fixture: { id: number; date: string; status: { short: string; elapsed: number | null; extra?: number | null } };
@@ -57,7 +59,7 @@ function near(a: string, b: string) {
   return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i);
 }
 /** الاسم العربي من قائمة الفريق [اسمه باللاتيني، اسمه بالعربي]. لازم يطلع لاعب واحد بس، وإلا "" وما نخمّن */
-export function arabic(name: string, list: [string, string][] = []) {
+export function arabic(name: string, list: [string, string, number?][] = []) {
   const p = strip(name).replace(/['’`]/g, '').split(/[\s.\-]+/).filter(Boolean), short = p.filter(x => x.length === 1), full = p.filter(x => x.length > 1);
   if (!full.length) return '';
   const sq = list.map(([s, a]) => [s.split('-').filter(Boolean), a] as const);
@@ -78,10 +80,17 @@ export function arabic(name: string, list: [string, string][] = []) {
 
 const PENS = 'penalty shootout';
 /** الأهداف من الأحداث. في الهدف العكسي نتأكد من الطرف بالنتيجة، ولو العدد ما يطابق النتيجة ok = false */
-export function goals(f: Fixture, s: [number, number], keys: [string, string], N: Names): { g: Goal[]; ok: boolean } {
+/** لاعب من تشكيلة المصدر: بالاسم، وإذا ما انعرف برقم قميصه بشرط كلمة من اسمه تطابق. وإلا "" */
+export function player(name: string, num: number | null, list: [string, string, number?][] = []) {
+  const a = arabic(name, list); if (a || !num) return a;
+  const c = list.filter(x => x[2] === num), w = strip(name).split(/[^a-z]+/).filter(x => x.length > 3).map(fold);
+  return c.length === 1 && c[0][0].split('-').some(x => x.length > 3 && w.includes(fold(x))) ? c[0][1] : '';
+}
+/** ids: من تشكيلة المباراة، رقم اللاعب عند المصدر ← اسمه المشهور. الاسم اللاتيني الكامل p ما يطلع برا السيرفر أبداً */
+export function goals(f: Fixture, s: [number, number], keys: [string, string], N: Names, ids: Record<string, string> = {}): { g: Goal[]; ok: boolean } {
   const g: Goal[] = (f.events ?? []).filter(e => e.type.toLowerCase() === 'goal' && e.detail !== 'Missed Penalty' && (e.comments ?? '').toLowerCase() !== PENS).map(e => {
     const i: Side = e.team.id === f.teams.home.id ? 0 : 1, own = e.detail === 'Own Goal', p = e.player?.name ?? '';
-    return { i, p, a: p ? arabic(p, N[keys[own ? 1 - i : i]]) || (own ? arabic(p, N[keys[i]]) : '') : '', t: e.time.elapsed + (e.time.extra ? '+' + e.time.extra : ''), k: own ? 'o' : e.detail === 'Penalty' ? 'p' : 'n' };
+    return { i, p, a: ids[e.player?.id ?? ''] || (p ? arabic(p, N[keys[own ? 1 - i : i]]) || (own ? arabic(p, N[keys[i]]) : '') : ''), t: e.time.elapsed + (e.time.extra ? '+' + e.time.extra : ''), k: own ? 'o' : e.detail === 'Penalty' ? 'p' : 'n' };
   });
   const fit = (x: Goal[]) => x.filter(y => y.i === 0).length === s[0] && x.filter(y => y.i === 1).length === s[1];
   if (fit(g)) return { g, ok: true };
@@ -90,25 +99,37 @@ export function goals(f: Fixture, s: [number, number], keys: [string, string], N
 }
 
 export const OVER = ['FT', 'AET', 'PEN', 'AWD', 'WO', 'ABD', 'CANC', 'PST', 'SUSP'];
-const LATE = 8 * 6e4, GAP = 10 * 6e4;
+const LATE = 8 * 6e4;
+export const GAP = 10 * 6e4;
 const kind = { n: '', p: ' (ركلة جزاء)', o: ' (هدف عكسي)' };
 /** hold: كم مرة ورا بعض لازم تتم النتيجة أقل قبل ما نقول «إلغاء هدف» */
-type Info = { m: Ours; T: Record<string, Team>; N: Names; hold?: number };
+type Info = { m: Ours; T: Record<string, Team>; N: Names; ids?: Record<string, string>; hold?: number };
 const line = (x: Info, s: [number, number]) => `${x.T[x.m.home].ar} ${s[0]} - ${s[1]} ${x.T[x.m.away].ar}`;
 /** اسم الفريق بعد اللام: للعين، لشباب الأهلي */
 export const li = (n: string) => (n.startsWith('ال') ? 'لل' + n.slice(2) : 'ل' + n);
+/** 90+4 عقب كلام عربي تنقلب 4+90، والعلامة \u200e تثبتها */
+const ltr = (t: string) => (t.includes('+') ? `\u200e${t}\u200e` : t);
 function msg(x: Info, i: Side, s: [number, number], g: Goal | undefined, min: string, cid: string, sound: boolean): Push {
-  const n = x.T[i ? x.m.away : x.m.home].ar;
-  return { cid, sound, title: `هدف ${li(n)}${min ? ` في الدقيقة ${min}` : ''}`, body: (g?.a ? g.a + kind[g.k] + '\n' : '') + line(x, s) };
+  const n = x.T[i ? x.m.away : x.m.home].ar, side = (k: string) => [x.T[k].ar, x.T[k].logo ?? ''];
+  const pic = { body: line(x, s), data: { h: side(x.m.home), a: side(x.m.away), s: [...s], i, min, p: g?.a ?? '', g: g?.k ?? 'n' } };
+  return { pic, cid, sound, title: `هدف ${li(n)}${min ? ` في الدقيقة ${ltr(min)}` : ''}`, body: (g?.a ? g.a + kind[g.k] + '\n' : '') + line(x, s) };
 }
+
+/** نهاية الشوط الأول h1 وبداية الثاني h2، بنفس شكل إشعار الهدف. i = 2 يعني مب هدف لحد */
+function half(x: Info, s: [number, number], g: 'h1' | 'h2', cid: string): Push {
+  const p = msg(x, 0, s, undefined, '', cid, true);
+  return { ...p, title: g === 'h1' ? 'نهاية الشوط الأول' : 'بداية الشوط الثاني', pic: { ...p.pic!, data: { ...p.pic!.data, i: 2, g } } };
+}
+const HALF: Record<string, number> = { '1H': 1, HT: 2, '2H': 3 };
 
 /** خطوة وحدة: من الحالة السابقة وبيانات المصدر الآن إلى الحالة اليديدة والإشعارات */
 export function step(o: State | null, f: Fixture, x: Info, now: number): { st: State; push: Push[] } {
   const s: [number, number] = [f.goals.home ?? 0, f.goals.away ?? 0], done = OVER.includes(f.fixture.status.short), push: Push[] = [];
-  const { g, ok } = goals(f, s, [x.m.home, x.m.away], x.N);
+  const { g, ok } = goals(f, s, [x.m.home, x.m.away], x.N, x.ids), h = HALF[f.fixture.status.short], el = f.fixture.status.elapsed;
+  const mn: State['mn'] = h === 2 ? [0, Math.floor(now / 1e3)] : h && el ? [el, Math.floor(now / 1e3)] : null;
   // أول مرة نشوفها، أو السيرفر كان واقف: نحفظ النتيجة وما نرسل أهداف قديمة. إلا لو كنا متابعين من قبل البداية
-  if (!o || now - o.at > GAP) return { st: { m: x.m.id, fid: f.fixture.id, s, g: ok ? g : [], at: now, rev: (o?.rev ?? 0) + 1, down: 0, pend: [], done }, push };
-  const st: State = { ...o, at: now, done, pend: o.pend.filter(p => now - p.at < LATE) };
+  if (!o || now - o.at > GAP) return { st: { m: x.m.id, fid: f.fixture.id, s, g: ok ? g : [], at: now, rev: (o?.rev ?? 0) + 1, down: 0, pend: [], done, h, mn }, push };
+  const st: State = { ...o, at: now, done, mn, pend: o.pend.filter(p => now - p.at < LATE) };
   if (s[0] < o.s[0] || s[1] < o.s[1]) {
     // المصدر أحياناً يرجع لنتيجة أقدم لحظة: ما نقول «انلغى» إلا لو تكررت
     if (o.down < (x.hold ?? 1)) return { st: { ...st, down: o.down + 1, done: false }, push };
@@ -126,7 +147,18 @@ export function step(o: State | null, f: Fixture, x: Info, now: number): { st: S
     if (!y?.p) st.pend.push({ i, n: s[i], cid, at: now });
   }
   // قائمة بدون أحداث والنتيجة نفسها: الهدافين اللي عندنا يتمون
-  if (ok) st.g = g; else if (f.events || s[0] !== o.s[0] || s[1] !== o.s[1]) st.g = [];
+  if (ok) st.g = g;
+  else if (s[0] !== o.s[0] || s[1] !== o.s[1]) {
+    // هدف يديد وتفاصيله ما وصلت: الأهداف اللي نعرفها تتم، واليديد بدقيقته وبدون اسم لين يوصل. وهدفين مع بعض ما نعرف دقيقة كل واحد، فما نعرضهم
+    const full = s[0] + s[1] === o.s[0] + o.s[1] + 1 && [0, 1].every(i => o.g.filter(y => y.i === i).length === o.s[i] && s[i] >= o.s[i]);
+    st.g = full ? [...o.g, ...([0, 1] as Side[]).flatMap(i => Array.from({ length: s[i] - o.s[i] }, () => ({ i, a: '', p: '', t: clock, k: 'n' as const })))] : [];
+  } else if (f.events && [0, 1].some(i => o.g.filter(y => y.i === i).length !== s[i])) st.g = [];
   st.s = s;
+  // الشوط ما يرجع لورا، فكل إشعار يوصل مرة وحدة. وبداية الشوط الثاني ما تنرسل لو عرفناها متأخرين
+  if (h && h > (o.h ?? 0)) {
+    st.h = h;
+    if (h === 2 && o.h === 1) push.push(half(x, s, 'h1', `g${st.fid}-h1`));
+    if (h === 3 && o.h === 2 && (e ?? 45) <= 52) push.push(half(x, s, 'h2', `g${st.fid}-h2`));
+  }
   return { st, push };
 }

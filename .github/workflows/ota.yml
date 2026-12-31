@@ -1,0 +1,37 @@
+# يرسل تعديل صغير للي عندهم التطبيق بدون نسخة في المتجر. الأوامر في app/scripts/ota.js، وما يشتغل إلا يوم يتغير app/ota/run.txt بعد موافقة إبراهيم.
+name: ota
+on:
+  push:
+    branches: [main]
+    paths: [app/ota/run.txt]
+permissions:
+  contents: read
+concurrency:
+  group: ota
+  cancel-in-progress: false
+defaults:
+  run:
+    working-directory: app
+    shell: bash
+jobs:
+  ota:
+    if: github.repository == 'el3azy22/jadwal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          filter: blob:none
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm install --global --no-audit --no-fund eas-cli@28.5.0
+      - run: npm ci --no-audit --no-fund
+      - run: npm run check
+      - env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: node scripts/ota.js

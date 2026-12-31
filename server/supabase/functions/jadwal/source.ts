@@ -6,6 +6,7 @@ export type SourceEnv = {
   /** ذاكرة صغيرة في القاعدة */
   get: <T>(k: string) => Promise<T | undefined>; put: (k: string, v: unknown) => Promise<unknown>;
 };
+export type Man = { i: 0 | 1; id: number; name: string; num: number | null };
 export type Source = {
   /** أكثر طلبات نسمح فيها في اليوم */
   max: number;
@@ -17,6 +18,8 @@ export type Source = {
   live: (want: Ours[], all: Ours[], T: Record<string, Team>) => Promise<Fixture[]>;
   /** مباريات بأرقامها مع أحداثها */
   byId: (ids: number[]) => Promise<Fixture[]>;
+  /** لاعبين المباراة من التشكيلة: رقمه عندهم، اسمه المختصر المشهور، رقم قميصه، وطرفه. أسماء الأحداث كاملة وما نعرفها دايماً */
+  squad?: (id: number) => Promise<Man[]>;
   /** طلب واحد كما هو، عشان نفحص تغطية المصدر من القاعدة */
   probe?: (path: string) => Promise<unknown>;
 };
@@ -114,6 +117,11 @@ export function highlightly(e: SourceEnv): Source {
       return out;
     },
     async byId(ids) { const out: HMatch[] = []; for (const id of ids) { const r = await data('/matches/' + id); out.push(...(Array.isArray(r) ? r : [r])); } return shape(out); },
+    async squad(id) {
+      type P = { id: number | null; name: string; number: number | null }; type S = { initialLineup?: P[][]; substitutes?: P[] };
+      const r = await data('/lineups/' + id) as { homeTeam?: S; awayTeam?: S };
+      return ([r.homeTeam, r.awayTeam] as (S | undefined)[]).flatMap((s, i) => [...(s?.initialLineup ?? []).flat(), ...(s?.substitutes ?? [])].filter(p => p?.id && p.name).map(p => ({ i: i as 0 | 1, id: p.id!, name: p.name, num: p.number })));
+    },
     probe: get,
   };
 }

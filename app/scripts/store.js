@@ -32,6 +32,14 @@ module.exports = async ({ token, identifier, mode }) => {
     console.log("NEW VERSION", versionString);
     await new Promise((r) => setTimeout(r, 15000));
   }
+  // An update reaches phones that update by themselves over 7 days. pause and resume work while that runs
+  const phased = () => get(`appStoreVersions/${version.id}/appStoreVersionPhasedRelease`);
+  const phase = async () => (await phased()) || post("appStoreVersionPhasedReleases", { phasedReleaseState: "INACTIVE" }, { appStoreVersion: rel("appStoreVersions", version.id) });
+  if (mode === "pause" || mode === "resume") {
+    const p = await phased(), want = mode === "pause" ? "ACTIVE" : "PAUSED";
+    if (p?.attributes.phasedReleaseState !== want) throw new Error(`NO_${mode.toUpperCase()} the 7-day release is ${p?.attributes.phasedReleaseState ?? "off"}`);
+    return console.log("VERSION", version.attributes.versionString, "7 days", (await patch("appStoreVersionPhasedReleases", p.id, { phasedReleaseState: mode === "pause" ? "PAUSED" : "ACTIVE" })).attributes.phasedReleaseState);
+  }
   const infos = await get(`apps/${app.id}/appInfos`), info = infos.find((i) => !LIVE.includes(i.attributes.state || i.attributes.appStoreState)) || infos[0];
   const places = async () => (await get(`v2/appAvailabilities/${app.id}/territoryAvailabilities?limit=200&include=territory`)).map((t) => ({ id: t.id, available: t.attributes.available, code: t.relationships?.territory?.data?.id || JSON.parse(Buffer.from(t.id, "base64").toString()).t }));
   const show = async (title) => {
@@ -40,6 +48,7 @@ module.exports = async ({ token, identifier, mode }) => {
     console.log("APP", JSON.stringify({ name: a.name, locale: a.primaryLocale, contentRights: a.contentRightsDeclaration }));
     console.log("VERSION", JSON.stringify((await get(`appStoreVersions/${version.id}`)).attributes));
     console.log("BUILD", (await get(`appStoreVersions/${version.id}/build`))?.attributes.version ?? "none");
+    console.log("VERSION 7 days", JSON.stringify((await phased())?.attributes ?? "off"));
     for (const b of await get(`builds?filter[app]=${app.id}&sort=-uploadedDate&limit=3`)) console.log(" uploaded", b.attributes.version, b.attributes.processingState, b.attributes.usesNonExemptEncryption);
     for (const l of await get(`appInfos/${info.id}/appInfoLocalizations`)) console.log("INFO", JSON.stringify(l.attributes));
     for (const l of await get(`appStoreVersions/${version.id}/appStoreVersionLocalizations`)) {
@@ -65,6 +74,7 @@ module.exports = async ({ token, identifier, mode }) => {
   };
   if (mode === "submit") {
     // Only after the owner said yes to sending this version to Apple
+    await phase();
     const open = (await get(`reviewSubmissions?filter[app]=${app.id}&filter[platform]=IOS&filter[state]=READY_FOR_REVIEW`))[0] || (await post("reviewSubmissions", { platform: "IOS" }, { app: rel("apps", app.id) }));
     if (!(await get(`reviewSubmissions/${open.id}/items`))?.length) await post("reviewSubmissionItems", undefined, { reviewSubmission: rel("reviewSubmissions", open.id), appStoreVersion: rel("appStoreVersions", version.id) });
     console.log("SUBMITTED", (await patch("reviewSubmissions", open.id, { submitted: true })).attributes.state);
@@ -89,6 +99,7 @@ module.exports = async ({ token, identifier, mode }) => {
   await step("name, subtitle, privacy link", () => patch("appInfoLocalizations", il.id, L.info));
   await step("description, keywords, links", () => patch("appStoreVersionLocalizations", pl.id, L.page));
   await step("version", () => patch("appStoreVersions", version.id, L.version));
+  await step("7-day release", phase);
   await step("categories", () => patch("appInfos", info.id, undefined, { primaryCategory: rel("appCategories", L.categories[0]), ...(L.categories[1] ? { secondaryCategory: rel("appCategories", L.categories[1]) } : {}) }));
   if (L.contentRights) await step("content rights", () => patch("apps", app.id, { contentRightsDeclaration: L.contentRights }));
   await step("age rating", async () => patch("ageRatingDeclarations", (await get(`appInfos/${info.id}/ageRatingDeclaration`)).id, L.age));

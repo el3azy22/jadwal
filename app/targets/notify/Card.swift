@@ -10,7 +10,7 @@ struct CardInfo {
   // التذكير
   var start: Date?, time = "", per = "", angle: CGFloat = 0, rows: [ChannelRow] = [], note = ""
   // الهدف
-  var score: [Int]?, side = 0, minute = "", scorer = "", kind = ""
+  var score: [Int]?, side = 0, minute = "", scorer = "", kind = "", half = ""
 
   init() {}
   init(_ d: [String: Any], title: String, body: String) {
@@ -20,10 +20,11 @@ struct CardInfo {
       return (n, x.count > 1 ? x[1] as? String ?? "" : "")
     }
     guard two.count == 2 else { return }
-    if let s = d["s"] as? [Any], s.count == 2, let i = (d["i"] as? NSNumber)?.intValue, i == 0 || i == 1 {
+    if let s = d["s"] as? [Any], s.count == 2, let i = (d["i"] as? NSNumber)?.intValue, (0...2).contains(i) {
       score = s.map { ($0 as? NSNumber)?.intValue ?? 0 }; side = i
       minute = d["min"] as? String ?? ""; scorer = d["p"] as? String ?? ""
       kind = ["o": "هدف عكسي", "p": "ركلة جزاء"][d["g"] as? String ?? ""] ?? ""
+      if i == 2 { half = d["g"] as? String ?? "" }  // h1 نهاية الشوط الأول، h2 بداية الثاني
     } else if let t = (d["t"] as? NSNumber)?.doubleValue {
       start = Date(timeIntervalSince1970: t / 1000)
       time = d["hm"] as? String ?? ""; per = d["per"] as? String ?? ""; note = d["no"] as? String ?? ""
@@ -170,8 +171,11 @@ final class CardView: UIView {
   }
 
   private func goal(_ s: [Int]) {
-    for i in 0...1 { text(String(s[i]), .num, 46, x: i == 0 ? 237 : 123, y: 144, lh: 50, c: UIColor.white.withAlphaComponent(i == info.side ? 1 : 0.55), ltr: true) }
-    if !info.minute.isEmpty {
+    for i in 0...1 { text(String(s[i]), .num, 46, x: i == 0 ? 237 : 123, y: 144, lh: 50, c: UIColor.white.withAlphaComponent(i == info.side || info.side == 2 ? 1 : 0.55), ltr: true) }
+    if !info.half.isEmpty {
+      text(info.half == "h1" ? "الشوط الأول" : "الشوط الثاني", .semi, 12, x: 180, y: 146, lh: 15, c: Self.ice, max: 72)
+      pill(info.half == "h1" ? "انتهى" : "بدأ", 13.5, y: 164, h: 24, pad: 12)
+    } else if !info.minute.isEmpty {
       text("الدقيقة", .semi, 12, x: 180, y: 146, lh: 15, c: Self.ice)
       pill(info.minute, 16, y: 164, h: 24, pad: 12, ltr: true)
     }

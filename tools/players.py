@@ -17,9 +17,13 @@ def ids(d):
         r = verify.find(m, d["teams"], [x for x in rows if abs((x[0] - t0).total_seconds() / 60 - m["mins"]) <= 180], t0)
         if r: out[m["home"]], out[m["away"]] = r[1]
     return out
+def famous(a):
+    """الاسم المشهور. لاعب معروف بلقب من كلمة وحدة (juninho) أحياناً name فيه اسمه الرسمي «أنطونيو فالمور» واللقب في shortName. ولو shortName هو اسم العايلة بس نتم على الاسم"""
+    n, s = " ".join(a["name"].split()), " ".join((a.get("shortName") or "").split())
+    return s if s and "-" not in a["nameForURL"] and s != n.split()[-1] else n
 def squad(cid):
     j = json.loads(S.get(f"{info.API}squads/?{info.Q}&competitors={cid}"))
-    return [[a["nameForURL"], " ".join(a["name"].split())] for s in j.get("squads", []) for a in s["athletes"]
+    return [[a["nameForURL"], famous(a), *([a["jerseyNum"]] if (a.get("jerseyNum") or 0) > 0 else [])] for s in j.get("squads", []) for a in s["athletes"]
             if a.get("nameForURL") and a.get("position", {}).get("id") and re.search("[ء-ي]", a.get("name", ""))]   # position 0 = المدرب
 
 def main(day):

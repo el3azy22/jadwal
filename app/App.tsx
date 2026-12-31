@@ -16,14 +16,14 @@ import { C } from './src/config';
 import { DayShareView } from './src/DayShare';
 import { FindPage } from './src/Find';
 import { Home } from './src/Home';
-import { Day, load, Match, over, Raw, st, TeamsFile } from './src/model';
+import { fresh, Fresh, Day, load, Match, over, Raw, st, TeamsFile } from './src/model';
 import * as N from './src/notify';
 import { register } from './src/push';
 import { sync } from './src/refresh';
 import { wants } from './src/reminders';
 import { Channels, Reminders, SettingsScreen } from './src/Screens';
 import { DeviceSheet, HourSheet, MatchSheet, ShareView } from './src/Sheets';
-import { cachedTeams, dropOldDays, fetchDay, fetchPush, fetchTeams, readSettings, refreshPicks, Settings, writeSettings } from './src/store';
+import { cachedTeams, dropOldDays, fetchDay, fetchGoals, fetchPush, fetchTeams, readSettings, refreshPicks, Settings, writeSettings } from './src/store';
 import { TeamsPage } from './src/Teams';
 import { loc, realDay, setZone, shift } from './src/time';
 import { DarkCtx, Dir, FitCtx, Icon, IconName, Sheet, T } from './src/ui';
@@ -56,8 +56,22 @@ function Main({ initial }: { initial: Settings }) {
   const gotTeams = useCallback((f: TeamsFile | null) => { if (!f) return; setTeams(f); setS(o => (o.teams.length ? refreshPicks(o, f) : o)); }, []);
   useEffect(() => { cachedTeams().then(c => { gotTeams(c); return fetchTeams(); }).then(gotTeams); startBackground(); fetchPush().then(setPush); N.perm().then(setPerm); }, [gotTeams]);
 
+  // الهدف يوصل بالإشعار قبل بيانات الصفحة بكم دقيقة: نحط نتيجته على طول، ونجيب الهدافين من السيرفر
+  const [live, setLive] = useState<Record<string, Fresh>>({}), [goalAt, setGoalAt] = useState(0);
+  useEffect(() => N.onGoal((id, f) => { if (f) setLive(o => ((o[id]?.at ?? 0) < f.at ? { ...o, [id]: f } : o)); setGoalAt(Date.now()); }), []);
+  useEffect(() => {
+    const look = () => N.goalWaiting().then(y => { if (y) setGoalAt(Date.now()); });
+    look(); const a = AppState.addEventListener('change', s => { if (s === 'active') look(); }); return () => a.remove();
+  }, []);
+  useEffect(() => {
+    if (!push || !goalAt) return;
+    // السيرفر يحفظ الهدف قبل ما يرسله. والاسم أحياناً يتأخر، فنسأل مرة ثانية عقب دقيقة
+    const go = () => fetchGoals(push).then(g => { if (g) setLive(o => ({ ...o, ...Object.fromEntries(Object.entries(g).filter(([k, v]) => v.at >= (o[k]?.at ?? 0) - 3e4).map(([k, v]) => [k, { ...v, mn: v.mn ?? o[k]?.mn }])) })); });
+    go(); const id = setTimeout(go, 6e4); return () => clearTimeout(id);
+  }, [push, goalAt]);
+
   // نفس الأيام تنبني من جديد لو تغيّر التوقيت المختار
-  const built = useMemo(() => Object.fromEntries(Object.entries(raws).map(([k, v]) => [k, load(v.raw)])) as Record<string, Day>, [raws, S.tz]);
+  const built = useMemo(() => Object.fromEntries(Object.entries(raws).map(([k, v]) => [k, load(fresh(v.raw, live))])) as Record<string, Day>, [raws, live, S.tz]);
   const day = built[cur] ?? null, days = useMemo(() => [today, shift(today, 1)].map(d => built[d]).filter(Boolean), [built, today]), nt = useMemo(() => teams?.nt ?? [], [teams]);
   // اليوم في بياناتنا يتبدل 4 فجراً لأن مباريات عقب نص الليل من سهرة اليوم اللي قبله. فعقب نص الليل: «الليلة» لين تخلص المباريات، وبعدها ننتقل لليوم اليديد
   const late = loc(now).d > today, tmr = shift(today, 1), rolled = late && !!built[tmr]?.M.length && !!built[today] && over(built[today], now), shownDay = rolled ? tmr : today, was = useRef(shownDay);
