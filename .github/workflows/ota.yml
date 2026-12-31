@@ -2,8 +2,7 @@
 name: ota
 on:
   push:
-    # الفرع الثاني لتجربة نسخة TestFlight بس، وينشال قبل ما تنزل 1.0.3 للناس
-    branches: [main, claude/project-thread-kxqd4s]
+    branches: [main]
     paths: [app/ota/run.txt]
 permissions:
   contents: read
