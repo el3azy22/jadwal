@@ -309,6 +309,7 @@ def main():
     out = {"date": today, "built": dt.datetime.now(TZ).isoformat(timespec="minutes"), "teams": teams.out,
            "leagues": {k: {"ar": v["ar"], "logo": v["logo"], "group": v["group"], "cup": v["cup"], "post": v["post"]} for k, v in L.items() if k in used},
            "channels": cfg["channels"], "providers": cfg["providers"], "matches": rows, "yesterday": yest}
+    prev = None
     try:   # الملعب والمعلق والقناة الدقيقة (info.py). أي خلل هنا ما يوقف التحديث
         import info
         pf = DATA / f"day_{today}.json"; tf = DATA / "today.json"; prev = json.load(open(pf)) if pf.exists() else None
@@ -341,6 +342,9 @@ def main():
     alerts += health
     alerts += [f"بطولة عربية جديدة تظهر باسم إنجليزي، أضف اسمها العربي في fs_comps.json: {c}" for c in sorted(NEW_COMPS) if any(m["league"] == "fs:" + c for m in out["matches"])]
     for m in out["matches"]: m.pop("_ts", None)
+    old = {m["id"]: m.get("mn") for m in (prev or {}).get("matches", [])}
+    for m in out["matches"]:
+        if m.get("mn"): m["mn"] = S.extra(m["mn"], old.get(m["id"]))
     out["matches"].sort(key=lambda m: (-m["power"], m["mins"]))
     json.dump({"date": today, "built": out["built"], "n": len(out["matches"]), "alerts": alerts, "differ": list(dict.fromkeys(differ))}, open(DATA / f"status_{today}.json", "w"), ensure_ascii=False)
     drop_minor(out, cfg)

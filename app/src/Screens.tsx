@@ -12,7 +12,7 @@ import { ap, hm, loc, longDay, tzName } from './time';
 import { END, Btn, Card, ChLogo, Crest, DARK, H, Icon, IconName, ownLogo, OwnLogo, Page, Row, Seg, T, TeamCrest, Toggle } from './ui';
 
 export function Reminders({ bottom, perm, ask }: { bottom: number; perm: Perm; ask: () => void }) {
-  const { S, set, days, nt, now, page, bell, goals } = useApp(), P = plan({ ...S, remind: true }, days, nt, now);
+  const { S, set, days, nt, now, page, sheet, bell, goals } = useApp(), P = plan({ ...S, remind: true }, days, nt, now);
   const Tog = ({ l, k, first }: { l: string; k: 'ch' | 'com'; first?: boolean }) => <Row first={first}><T s={15} w={600}>{l}</T><Toggle on={S[k]} set={v => set({ [k]: v })} label={l} /></Row>;
   return (
     <Page title="تنبيهاتي" sub={goals ? 'نذكّرك قبل المباراة، ونخبرك بالأهداف.' : 'نذكّرك قبل المباراة، حتى لو التطبيق مغلق.'} bottom={bottom}>
@@ -31,7 +31,7 @@ export function Reminders({ bottom, perm, ask }: { bottom: number; perm: Perm; a
       {S.remind && <>
         <H>التنبيهات القادمة</H>
         {P.length ? <Card>{P.map((p, i) => { const d = days.find(x => x.M.includes(p.m))!, a = loc(p.at); return (
-          <Row key={p.id} first={!i} style={{ gap: 9 }}><View style={{ flexDirection: 'row', gap: 3 }}><TeamCrest t={d.raw.teams[p.m.home]} s={32} /><TeamCrest t={d.raw.teams[p.m.away]} s={32} /></View>
+          <Row key={p.id} first={!i} onPress={() => sheet({ k: 'match', id: p.m.id })} style={{ gap: 9 }}><View style={{ flexDirection: 'row', gap: 3 }}><TeamCrest t={d.raw.teams[p.m.home]} s={32} /><TeamCrest t={d.raw.teams[p.m.away]} s={32} /></View>
             <View style={{ flex: 1, minWidth: 0 }}><T s={13.5} w={600} fit>{`${d.raw.teams[p.m.home].ar} × ${d.raw.teams[p.m.away].ar}`}</T><T s={12} c={C.soft} n={1}>{`ينبهك ${hm(a)} ${ap(a)} · ${longDay(a.d).split(' ')[0]}`}</T></View>
             <Toggle on set={() => bell(p.m)} label="تنبيه المباراة" /></Row>); })}</Card>
           : <Card style={{ padding: 16 }}><T s={14} c={C.soft}>{S.teams.length ? 'لا توجد مباريات قادمة لفرقك اليوم أو غداً. نجهّز التنبيه عندما تُضاف المباراة إلى الجدول.' : 'اختر فريقك، أو اضغط الجرس عند أي مباراة في الجدول.'}</T></Card>}

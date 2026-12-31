@@ -216,9 +216,16 @@ function Dot({ s }: { s: number }) {
     </View>
   );
 }
-export function Status({ s, label, size = 12, c = C.soft, w = 500 }: { s: State; label: string; size?: number; c?: string; w?: 500 | 600 }) {
-  if (s !== 'live') return <T s={size} w={w} c={c} lh={Math.round(size * 1.5)} mid>{label}</T>;
-  return <View style={[u.live, { gap: size * 0.42, paddingHorizontal: size * 0.75 }]}><Dot s={size * 0.42} /><T s={size} w={600} c="#fff" lh={Math.round(size * 1.5)}>{label}</T></View>;
+export function Status({ s, label, size = 12, c = C.soft, w = 500, plus }: { s: State; label: string; size?: number; c?: string; w?: 500 | 600; /** كم أعلن الحكم وقت بدل ضائع */ plus?: number }) {
+  const lh = Math.round(size * 1.5);
+  if (s !== 'live') return <T s={size} w={w} c={c} lh={lh} mid>{label}</T>;
+  const pill = <View style={[u.live, { gap: size * 0.42, paddingHorizontal: size * 0.75 }]}><Dot s={size * 0.42} /><T s={size} w={600} c="#fff" lh={lh}>{label}</T></View>;
+  if (!plus) return pill;
+  return (
+    <View accessibilityLabel={`${label}، الوقت بدل الضائع ${plus}`} style={{ flexDirection: 'row', alignSelf: 'center', borderRadius: 99, overflow: 'hidden', backgroundColor: '#FBE3DF' }}>
+      {pill}<T s={size} w={700} c={C.red} lh={lh} style={{ paddingStart: size * 0.42, paddingEnd: size * 0.7 }}>{`\u200E+${plus}\u200E`}</T>
+    </View>
+  );
 }
 export const Moved = ({ label }: { label: string }) => <View style={u.moved}><T s={11.5} w={600} c="#7A3A06" lh={19}>{label}</T></View>;
 

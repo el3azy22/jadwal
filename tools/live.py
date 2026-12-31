@@ -28,10 +28,13 @@ def main(now=None):
         if m["status"] == "FT" and r["status"] != "FT": continue
         if r["status"] == "NS" and m["status"] != "NS": continue
         m["status"] = r["status"]; m["score"] = sc or m.get("score")
-        if r.get("mn") and m["status"] == "LIVE": m["mn"] = r["mn"]
+        if r.get("mn") and m["status"] == "LIVE": m["mn"] = S.extra(r["mn"], m.get("mn"))
         else: m.pop("mn", None)
         if r.get("pens") and r["status"] == "FT": m["pens"] = r["pens"]
         n += b != (m["status"], m.get("score"), m.get("pens"))
+    try:
+        import added; added.run(d, now)   # كم دقيقة أعلن الحكم
+    except Exception as e: print("added:", repr(e))
     d["built"] = now.isoformat(timespec="minutes")
     for p in (f, B.DATA / f"day_{d['date']}.json"): json.dump(d, open(p, "w"), ensure_ascii=False)
     print(f"live: {len(w)} مباراة في وقتها، تغيّر {n}" + (f"، بلا مصدر الآن: {miss}" if miss else "")); return True

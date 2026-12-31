@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, ClipPath, Defs, G, Line, LinearGradient as SLG, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { useApp } from './app-context';
 import { BAR, C } from './config';
-import { best, Day, groups, Match, mine, onMine, over, sameCh, shown, st, word } from './model';
+import { added, best, Day, groups, Match, mine, onMine, over, sameCh, shown, st, word } from './model';
 import { ap, Clock, cnt, DAYS, dO, hm, loc, longDay, per, shift, tzName } from './time';
 import { Btn, Chips, Fill, Icon, LeagueLogo, LeagueTag, Moved, Name, Score, START, Status, T, TeamCrest, tone, u } from './ui';
 import { Watch } from './Watch';
@@ -53,7 +53,7 @@ export function MatchRow({ m, d, foot, first, time, open }: { m: Match; d: Day; 
         {side(m.home, 0)}
         <View style={{ position: 'absolute', start: '32%', end: '32%', top: 0, minHeight: 38, alignItems: 'center', justifyContent: 'center' }}>
           {sh ? <Score v={m.score!} s={19} /> : time ? <T num s={19} lh={23}>{hm(m.c)}</T> : s === 'up' ? <T s={17} c={C.soft} lh={26}>×</T> : null}
-          {s === 'up' ? (time ? <T s={12} w={500} c={C.soft} lh={18}>{per(m.c)}</T> : null) : m.pens && s === 'ft' ? null : <Status s={s} label={word(m, s)} />}
+          {s === 'up' ? (time ? <T s={12} w={500} c={C.soft} lh={18}>{per(m.c)}</T> : null) : m.pens && s === 'ft' ? null : <Status s={s} label={word(m, s)} plus={added(m, s, now)} />}
           {mv ? <Moved label={mv} /> : null}
         </View>
         {side(m.away, 1)}
@@ -106,7 +106,7 @@ export function TeamCard({ m, d }: { m: Match; d: Day }) {
       <View style={{ flexDirection: 'row', alignSelf: 'stretch' }}>
         {col(A)}
         <View style={{ position: 'absolute', start: 0, end: 0, top: 0, height: 52, alignItems: 'center', justifyContent: 'center' }}>
-          {sh ? <Score v={m.score!} s={23} /> : <T num s={23} lh={27}>{hm(m.c)}</T>}<Status s={s} label={s === 'up' ? per(m.c) : word(m, s)} />
+          {sh ? <Score v={m.score!} s={23} /> : <T num s={23} lh={27}>{hm(m.c)}</T>}<Status s={s} label={s === 'up' ? per(m.c) : word(m, s)} plus={added(m, s, now)} />
         </View>
         {col(B)}
       </View>

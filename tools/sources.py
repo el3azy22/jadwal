@@ -212,8 +212,17 @@ def minute(tm, at):
     tm = html.unescape(tm).strip()
     if re.search(r"half.?time|^HT$|^break", tm, re.I): return [0, at]
     x = re.match(r"(\d{1,3})\s*(?:\+\s*\d*)?\s*['’′]?$", tm)
-    if x and 0 < int(x[1]) <= 120: return [int(x[1]), at - 60 * ("+" in tm)]   # 45+ كأنها 45 من دقيقة، فتنكتب 45+
+    if x and 0 < int(x[1]) <= 120: return [int(x[1]), at - 60, 1] if "+" in tm else [int(x[1]), at]   # 45+ كأنها 45 من دقيقة، فتنكتب 45+. والثالث علامة لـextra
     print("Flashscore: دقيقة ما نعرفها:", tm); return None
+
+def extra(new, old):
+    """المصدر يكتب 45+ و90+ بدون رقم. نحسب كم مر من الوقت الضايع من آخر دقيقة قريناها في نفس الشوط، ونحطه ثالثاً: [90, الوقت, 2] = 90+2 في هذيك اللحظة.
+    ما عندنا قراءة قريبة قبلها = بدون رقم. النسخ القديمة من التطبيق (1.0.2 وقبل) تقرا أول رقمين بس وتكتب 90+"""
+    b, at = new[:2]
+    if b not in (45, 90, 105, 120): return [b, at]
+    if not new[2:]: return [b, at, 0]                    # 90 بالضبط. new[2] = المصدر كاتب «+»
+    if not old or not b - 15 < old[0] <= b or (old[0] == b and len(old) < 3) or not -60 <= at - old[1] <= 900: return [b, at]
+    return [b, at, max(0, round((at - old[1]) / 60) + (old[2] if len(old) > 2 else old[0] - b))] + (old[3:4] if old[0] == b else [])
 
 def fs_day(day, comps, today=None, open_prefixes=()):
     """day: 'YYYY-MM-DD' (يوم بتوقيت أوروبا الوسطى = نافذة السهرة بتوقيت الإمارات). comps: data/fs_comps.json
