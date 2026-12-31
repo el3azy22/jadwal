@@ -3,7 +3,7 @@ export type Side = 0 | 1;
 /** هدف: i الطرف، p الاسم كما في المصدر، a الاسم بالعربي أو ""، t الدقيقة، k نوعه: n عادي، p ركلة جزاء، o عكسي */
 export type Goal = { i: Side; p: string; a: string; t: string; k: 'n' | 'p' | 'o' };
 export type Pend = { i: Side; n: number; cid: string; at: number };
-export type State = { m: string; fid: number; s: [number, number]; g: Goal[]; at: number; rev: number; down: number; pend: Pend[]; done: boolean; /** الشوط: 1 الأول، 2 الاستراحة، 3 الثاني */ h?: number };
+export type State = { m: string; fid: number; s: [number, number]; g: Goal[]; at: number; rev: number; down: number; pend: Pend[]; done: boolean; /** الشوط: 1 الأول، 2 الاستراحة، 3 الثاني */ h?: number; /** [الدقيقة، وقت القراءة بالثواني]، والدقيقة 0 = استراحة. نفس شكل mn في بيانات الصفحة */ mn?: [number, number] | null };
 /** pic: للأجهزة اللي تعرض صورة عند الضغط المطول. نصها النتيجة بس، والهداف في الصورة. إلغاء الهدف بدونها */
 export type Push = { cid: string; title: string; body: string; sound: boolean; pic?: { body: string; data: Record<string, unknown> } };
 export type Ours = { id: string; home: string; away: string; league: string; t: number };
@@ -125,10 +125,11 @@ const HALF: Record<string, number> = { '1H': 1, HT: 2, '2H': 3 };
 /** خطوة وحدة: من الحالة السابقة وبيانات المصدر الآن إلى الحالة اليديدة والإشعارات */
 export function step(o: State | null, f: Fixture, x: Info, now: number): { st: State; push: Push[] } {
   const s: [number, number] = [f.goals.home ?? 0, f.goals.away ?? 0], done = OVER.includes(f.fixture.status.short), push: Push[] = [];
-  const { g, ok } = goals(f, s, [x.m.home, x.m.away], x.N, x.ids), h = HALF[f.fixture.status.short];
+  const { g, ok } = goals(f, s, [x.m.home, x.m.away], x.N, x.ids), h = HALF[f.fixture.status.short], el = f.fixture.status.elapsed;
+  const mn: State['mn'] = h === 2 ? [0, Math.floor(now / 1e3)] : h && el ? [el, Math.floor(now / 1e3)] : null;
   // أول مرة نشوفها، أو السيرفر كان واقف: نحفظ النتيجة وما نرسل أهداف قديمة. إلا لو كنا متابعين من قبل البداية
-  if (!o || now - o.at > GAP) return { st: { m: x.m.id, fid: f.fixture.id, s, g: ok ? g : [], at: now, rev: (o?.rev ?? 0) + 1, down: 0, pend: [], done, h }, push };
-  const st: State = { ...o, at: now, done, pend: o.pend.filter(p => now - p.at < LATE) };
+  if (!o || now - o.at > GAP) return { st: { m: x.m.id, fid: f.fixture.id, s, g: ok ? g : [], at: now, rev: (o?.rev ?? 0) + 1, down: 0, pend: [], done, h, mn }, push };
+  const st: State = { ...o, at: now, done, mn, pend: o.pend.filter(p => now - p.at < LATE) };
   if (s[0] < o.s[0] || s[1] < o.s[1]) {
     // المصدر أحياناً يرجع لنتيجة أقدم لحظة: ما نقول «انلغى» إلا لو تكررت
     if (o.down < (x.hold ?? 1)) return { st: { ...st, down: o.down + 1, done: false }, push };

@@ -40,7 +40,7 @@ function goal(n: Notifications.Notification): { id: string; f?: Fresh } | null {
   const d = n.request.content.data as { id?: unknown; s?: [number, number]; i?: 0 | 1 | 2; min?: string; p?: string; g?: string } | undefined;
   if ((n.request.trigger as { type?: string } | null)?.type !== 'push' || typeof d?.id !== 'string') return null;
   const at = n.date < 1e12 ? n.date * 1e3 : n.date;
-  return Date.now() - at > 4 * 36e5 ? null : { id: d.id, f: Array.isArray(d.s) ? { s: d.s, at, add: d.i === 0 || d.i === 1 ? [d.i, d.p ?? '', d.min ?? '', d.g ?? 'n'] : undefined } : undefined };
+  return Date.now() - at > 4 * 36e5 ? null : { id: d.id, f: Array.isArray(d.s) ? { s: d.s, at, mn: d.i === 2 ? [d.g === 'h1' ? 0 : 46, Math.floor(at / 1e3)] : undefined, add: d.i === 0 || d.i === 1 ? [d.i, d.p ?? '', d.min ?? '', d.g ?? 'n'] : undefined } : undefined };
 }
 /** وصل هدف والتطبيق مفتوح، أو انضغط إشعاره */
 export function onGoal(f: (id: string, x?: Fresh) => void) {

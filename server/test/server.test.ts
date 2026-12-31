@@ -48,7 +48,7 @@ test('من التسجيل لين الإشعار', { skip }, async () => {
   live = [f(0, 1, [goal])]; await go(); await go();
   assert.equal(sent.length, 1); assert.deepEqual(sent[0].to.sort(), [tok(1), tok(3)]);
   assert.equal(sent[0].title, 'هدف للعين في الدقيقة 9'); assert.equal(sent[0].body, 'رامي ربيعة\nالشارقة 0 - 1 العين'); assert.ok(sent[0].collapseId.length <= 64); assert.equal(sent[0].data.id, 'm-1');
-  assert.deepEqual(await (await app(new Request('http://x/jadwal/goals'))).json(), { 'm-1': { s: [0, 1], at: now, g: [[1, 'رامي ربيعة', '9', 'n']] } });
+  assert.deepEqual(await (await app(new Request('http://x/jadwal/goals'))).json(), { 'm-1': { s: [0, 1], at: now, mn: [9, now / 1000], g: [[1, 'رامي ربيعة', '9', 'n']] } });
 });
 test('لفتين مع بعض: وحدة بس تشتغل', { skip }, async () => {
   now += 15000; const n = sent.length; live = [f(1, 1, undefined)]; byId = [f(1, 1, [goal, { ...goal, team: { id: 1 }, player: { id: 6, name: null } }])];

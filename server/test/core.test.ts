@@ -20,6 +20,7 @@ test('نهاية الشوط الأول وبداية الثاني: كل وحدة 
   const all = run([fx(1, 0, [], 44), fx(1, 0, [], 45, 'HT'), fx(1, 0, [], 45, 'HT'), fx(1, 0, [], 46, '2H'), fx(1, 0, [], 45, 'HT'), fx(1, 0, [], 47, '2H')]).flatMap(r => r.push);
   assert.deepEqual(all.map(p => [p.title, p.body]), [['نهاية الشوط الأول', 'الشارقة 1 - 0 العين'], ['بداية الشوط الثاني', 'الشارقة 1 - 0 العين']]);
   assert.deepEqual([all[0].pic!.data.i, all[0].pic!.data.g, all[1].pic!.data.g], [2, 'h1', 'h2']); assert.notEqual(all[0].cid, all[1].cid);
+  const mins = run([fx(1, 0, [], 44), fx(1, 0, [], 45, 'HT'), fx(1, 0, [], 46, '2H'), fx(1, 0, [], 90, 'FT')]).map(r => r.st.mn?.[0]); assert.deepEqual(mins, [44, 0, 46, undefined]);
   assert.deepEqual(S([45, 'HT'], [46, '2H']), ['بداية الشوط الثاني']);   // أول مرة نشوفها في الاستراحة
   assert.deepEqual(S([44, '1H'], [60, '2H']), []); assert.deepEqual(S([45, 'HT'], [60, '2H']), []); assert.deepEqual(S([70, '2H'], [90, 'FT']), []);
 });

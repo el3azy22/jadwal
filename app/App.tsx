@@ -66,7 +66,7 @@ function Main({ initial }: { initial: Settings }) {
   useEffect(() => {
     if (!push || !goalAt) return;
     // السيرفر يحفظ الهدف قبل ما يرسله. والاسم أحياناً يتأخر، فنسأل مرة ثانية عقب دقيقة
-    const go = () => fetchGoals(push).then(g => { if (g) setLive(o => ({ ...o, ...Object.fromEntries(Object.entries(g).filter(([k, v]) => v.at >= (o[k]?.at ?? 0) - 3e4)) })); });
+    const go = () => fetchGoals(push).then(g => { if (g) setLive(o => ({ ...o, ...Object.fromEntries(Object.entries(g).filter(([k, v]) => v.at >= (o[k]?.at ?? 0) - 3e4).map(([k, v]) => [k, { ...v, mn: v.mn ?? o[k]?.mn }])) })); });
     go(); const id = setTimeout(go, 6e4); return () => clearTimeout(id);
   }, [push, goalAt]);
 
