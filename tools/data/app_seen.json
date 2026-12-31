@@ -1073,6 +1073,20 @@
 "n": "نوتنغهام فورست",
 "p": 0
 },
+"es:8346|saudi arabia": {
+"c": "#197050",
+"cc": "saudi arabia",
+"g": "cm8946v8.png",
+"in": 1,
+"k": [
+"ahli@saudi arabia",
+"es:8346",
+"الاهلي@saudi arabia"
+],
+"l": "دوري روشن السعودي",
+"n": "الأهلي",
+"p": 0
+},
 "es:8363|saudi arabia": {
 "c": "#0E503C",
 "cc": "saudi arabia",
@@ -1206,6 +1220,19 @@
 ],
 "l": "كأس الكونفدرالية الأفريقية",
 "n": "الأهلي طرابلس",
+"p": 1
+},
+"fs:Al Ahly|egypt": {
+"c": "#C92638",
+"cc": "egypt",
+"g": "cm8200v20.png",
+"k": [
+"ahly@egypt",
+"fs:Al Ahly",
+"الاهلي@egypt"
+],
+"l": "كأس مصر",
+"n": "الأهلي",
 "p": 1
 },
 "fs:Al Arabi Irbid|jordan": {
@@ -1389,6 +1416,20 @@
 "n": "أهلي حلب",
 "p": 1
 },
+"fs:Al Ittihad|libya": {
+"c": "#FCF100",
+"cc": "libya",
+"g": "cm8258v6.png",
+"in": 1,
+"k": [
+"fs:Al Ittihad",
+"ittihad@libya",
+"الاتحاد@libya"
+],
+"l": "الدوري الليبي الممتاز",
+"n": "الاتحاد",
+"p": 1
+},
 "fs:Al Jazeera Amman|jordan": {
 "c": "#DE1316",
 "cc": "jordan",
@@ -1473,6 +1514,19 @@
 "n": "الخالدية",
 "p": 0
 },
+"fs:Al Kharitiyath|qatar": {
+"c": "#031097",
+"cc": "qatar",
+"g": "cm7078v1.png",
+"k": [
+"fs:Al Kharitiyath",
+"kharitiyath@qatar",
+"الخريطيات@qatar"
+],
+"l": "كأس أمير قطر",
+"n": "الخريطيات",
+"p": 1
+},
 "fs:Al Kuwait|kuwait": {
 "c": "#E12229",
 "cc": "kuwait",
@@ -1486,6 +1540,19 @@
 "l": "الدوري الكويتي الممتاز",
 "n": "الكويت",
 "p": 0
+},
+"fs:Al Mesaimeer|qatar": {
+"c": "#F5CD18",
+"cc": "qatar",
+"g": "fl0ac0acac.png",
+"k": [
+"fs:Al Mesaimeer",
+"mesaimeer@qatar",
+"مسيمير@qatar"
+],
+"l": "كأس أمير قطر",
+"n": "مسيمير",
+"p": 1
 },
 "fs:Al Minaa|iraq": {
 "c": "#025293",
@@ -1949,6 +2016,19 @@
 "n": "الطليعة",
 "p": 1
 },
+"fs:Al Waab|qatar": {
+"c": "#2DAA4B",
+"cc": "qatar",
+"g": "cm57283v6.png",
+"k": [
+"fs:Al Waab",
+"waab@qatar",
+"الوعب@qatar"
+],
+"l": "كأس أمير قطر",
+"n": "الوعب",
+"p": 1
+},
 "fs:Al Wahda|syria": {
 "c": "#901C49",
 "cc": "syria",
@@ -1961,6 +2041,20 @@
 ],
 "l": "الدوري السوري الممتاز",
 "n": "الوحدة",
+"p": 1
+},
+"fs:Al Watan|libya": {
+"c": "#FF7613",
+"cc": "libya",
+"g": "cm85565v2.png",
+"in": 1,
+"k": [
+"fs:Al Watan",
+"watan@libya",
+"الوطن@libya"
+],
+"l": "الدوري الليبي الممتاز",
+"n": "الوطن",
 "p": 1
 },
 "fs:Al Wehdat|jordan": {
@@ -3223,7 +3317,7 @@
 "fs:Karbala|iraq": {
 "c": "#0E4B17",
 "cc": "iraq",
-"g": "fl594220fc.png",
+"g": "cm8243v3.png",
 "in": 1,
 "k": [
 "fs:Karbala",
@@ -3586,6 +3680,19 @@
 "n": "الاتحاد المنستيري",
 "p": 0
 },
+"fs:Muaither SC|qatar": {
+"c": "#7C349D",
+"cc": "qatar",
+"g": "cm13313v3.png",
+"k": [
+"fs:Muaither SC",
+"muaither@qatar",
+"معيذر@qatar"
+],
+"l": "كأس أمير قطر",
+"n": "معيذر",
+"p": 1
+},
 "fs:Nacional|portugal": {
 "c": "#002F80",
 "cc": "portugal",
@@ -3603,7 +3710,7 @@
 "fs:Naft Missan|iraq": {
 "c": "#05863A",
 "cc": "iraq",
-"g": "fle8239d22.png",
+"g": "cm8250v2.png",
 "in": 1,
 "k": [
 "Naft Missan@iraq",
@@ -3814,6 +3921,19 @@
 ],
 "l": "دوري أبطال أفريقيا",
 "n": "بترو أتلتيكو",
+"p": 1
+},
+"fs:Petrojet|egypt": {
+"c": "#0E286F",
+"cc": "egypt",
+"g": "cm8302v4.png",
+"k": [
+"fs:Petrojet",
+"petrojet@egypt",
+"بتروجت@egypt"
+],
+"l": "كأس مصر",
+"n": "بتروجت",
 "p": 1
 },
 "fs:Pharco|egypt": {
@@ -4784,6 +4904,20 @@
 ],
 "l": "الدوري الإنجليزي الممتاز",
 "n": "أستون فيلا",
+"p": 0
+},
+"yk:أهلي جدة|saudi arabia": {
+"c": "#197050",
+"cc": "saudi arabia",
+"g": "cm8946v8.png",
+"in": 1,
+"k": [
+"ahli@saudi arabia",
+"yk:أهلي جدة",
+"الاهلي@saudi arabia"
+],
+"l": "دوري روشن السعودي",
+"n": "الأهلي",
 "p": 0
 },
 "yk:أوجسبورج|germany": {

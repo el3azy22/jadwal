@@ -62,6 +62,7 @@ def article(day):
             mn = int(tm.group(1)) * 60 + int(tm.group(2)); mn += 1440 if mn < 180 else 0
             k = re.sub(r"^\(.*\)$", "", r[ix["k"]]).strip() if ix["k"] is not None else ""
             out.append((mn, nm[0].strip(), nm[1].strip(), r[ix["c"]], "" if "معلن" in k or "يحدد" in k or k in ("-", "–") else k))
+    if not pg: print("المعلقون: «المشهد» رجّع صفحة فاضية (يصير من GitHub دايماً؛ مهمة «تصليح القنوات والمعلقين» تقرا المقال بدله)"); return out
     if not out: HEALTH.append(f"مقال المعلقين (المشهد) موجود وما قرينا منه شي ({pg.count('<table')} جدول، {len(pg)} حرف)")
     return out
 
@@ -433,7 +434,9 @@ def confirmed(out):
     n = 0
     for m in out["matches"]:
         x = F.get(m["id"]) or {}; ch = {c: (k or "").strip() for c, k in (x.get("channels") or {}).items() if c in out["channels"] and c not in ("na", "tod")}
-        if not ch or len(set(x.get("src") or [])) < 2: continue
+        if len(set(x.get("src") or [])) < 2: continue
+        if x.get("v") and m.get("v") != x["v"]: m["v"] = x["v"]; n += 1   # ملعب مؤكد
+        if not ch: continue
         b = (m["channels"], m.get("com")); com = {c: k for c, k in ch.items() if known(k)}
         m["channels"] = [*ch] + (["tod"] if "tod" in m["channels"] else []); m.pop("cm", None); m["yc"] = 1
         if com: m["com"] = com
