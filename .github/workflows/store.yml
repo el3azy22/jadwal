@@ -4,7 +4,7 @@
 name: store
 on:
   push:
-    branches: [claude/project-thread-ewmfxt, claude/project-thread-clxwh2]
+    branches: [claude/project-thread-ewmfxt, claude/project-thread-clxwh2, claude/project-thread-2rap8x]
     paths: [app/store/run.txt]
 permissions:
   contents: read

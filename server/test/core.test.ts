@@ -15,6 +15,14 @@ test('هدف باسم صاحبه ودقيقته', () => {
   const r = run([fx(0, 0), fx(0, 1, [ev(9, 2, 'Rami Rabia')])]);
   assert.deepEqual(r[1].push.map(p => [p.title, p.body, p.sound]), [['هدف للعين في الدقيقة 9', 'رامي ربيعة\nالشارقة 0 - 1 العين', true]]);
 });
+test('نهاية الشوط الأول وبداية الثاني: كل وحدة مرة، وما توصل متأخرة', () => {
+  const S = (...l: [number, string][]) => run(l.map(([el, st]) => fx(1, 0, [ev(9, 1, 'Kodjo Laba')], el, st))).flatMap(r => r.push.map(p => p.title));
+  const all = run([fx(1, 0, [], 44), fx(1, 0, [], 45, 'HT'), fx(1, 0, [], 45, 'HT'), fx(1, 0, [], 46, '2H'), fx(1, 0, [], 45, 'HT'), fx(1, 0, [], 47, '2H')]).flatMap(r => r.push);
+  assert.deepEqual(all.map(p => [p.title, p.body]), [['نهاية الشوط الأول', 'الشارقة 1 - 0 العين'], ['بداية الشوط الثاني', 'الشارقة 1 - 0 العين']]);
+  assert.deepEqual([all[0].pic!.data.i, all[0].pic!.data.g, all[1].pic!.data.g], [2, 'h1', 'h2']); assert.notEqual(all[0].cid, all[1].cid);
+  assert.deepEqual(S([45, 'HT'], [46, '2H']), ['بداية الشوط الثاني']);   // أول مرة نشوفها في الاستراحة
+  assert.deepEqual(S([44, '1H'], [60, '2H']), []); assert.deepEqual(S([45, 'HT'], [60, '2H']), []); assert.deepEqual(S([70, '2H'], [90, 'FT']), []);
+});
 test('المباراة كاملة: ثلاث إشعارات بس، والهدافين بالترتيب', () => {
   const A = ev(9, 2, 'R. Rabia'), B = ev(43, 2, 'G. Giakoumakis'), C = ev(45, 1, 'Kodjo Fo-Doh Laba');
   const r = run([fx(0, 0), fx(0, 1, [A]), fx(0, 1, [A]), fx(0, 2, [A, B]), fx(1, 2, [A, B, C]), fx(1, 2, [A, B, C], 90, 'FT')]);
@@ -68,4 +76,9 @@ test('الاسم بكتابة ثانية نعرفه، ولو في لاعبين �
   const a = (n: string) => arabic(n, L);
   assert.deepEqual(['Ramy Rabia', 'Georgios Giakoumakis', 'Hussein Najm', 'Aymane El Hassouni', 'Mohammed Maran'].map(a), ['رامي ربيعة', 'جياكوماكيس', 'حسين نجم', 'أيمن الحسوني', 'محمد مران']);
   assert.deepEqual(['Mohamed Ali', 'Saleem Saad', 'Hussein Nadim', 'Ahmed Rabia', 'S. Saad'].map(a), ['', '', '', '', '']);
+});
+
+test('الوقت بدل الضايع ما ينقلب في العنوان', () => {
+  const r = run([fx(0, 0), fx(0, 1, [ev(90, 2, 'Rami Rabia', 'Normal Goal', 4)])]);
+  assert.equal(r[1].push[0].title, 'هدف للعين في الدقيقة \u200e90+4\u200e');
 });

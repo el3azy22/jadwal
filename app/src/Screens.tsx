@@ -15,10 +15,10 @@ export function Reminders({ bottom, perm, ask }: { bottom: number; perm: Perm; a
   const { S, set, days, nt, now, page, bell, goals } = useApp(), P = plan({ ...S, remind: true }, days, nt, now);
   const Tog = ({ l, k, first }: { l: string; k: 'ch' | 'com'; first?: boolean }) => <Row first={first}><T s={15} w={600}>{l}</T><Toggle on={S[k]} set={v => set({ [k]: v })} label={l} /></Row>;
   return (
-    <Page title="تنبيهاتي" sub={goals ? 'نذكّرك قبل المباراة، ونخبرك بالأهداف.' : 'نذكّرك قبل المباراة، حتى لو التطبيق مغلق.'} bottom={bottom}>
+    <Page title="تنبيهاتي" sub={goals ? 'نذكّرك قبل المباراة، ونخبرك بالأهداف والأشواط.' : 'نذكّرك قبل المباراة، حتى لو التطبيق مغلق.'} bottom={bottom}>
       {perm !== 'granted' && <Card style={{ marginBottom: 14, padding: 14, gap: 10 }}><T s={14.5} w={600}>{perm === 'denied' ? 'التنبيهات مغلقة من إعدادات الجهاز.' : 'اسمح بالتنبيهات حتى نذكّرك قبل المباراة.'}</T><Btn label={perm === 'denied' ? 'افتح إعدادات الجهاز' : 'السماح بالتنبيهات'} icon="bell" onPress={() => (perm === 'denied' ? Linking.openSettings() : ask())} /></Card>}
       <Card><Row first><T s={15} w={600}>تنبيه قبل المباراة</T><Toggle on={S.remind} set={v => set({ remind: v })} label="تنبيه قبل المباراة" /></Row>
-        {goals && <Row><T s={15} w={600}>تنبيه الأهداف</T><Toggle on={S.goals} set={v => set({ goals: v })} label="تنبيه الأهداف" /></Row>}</Card>
+        {goals && <Row><T s={15} w={600}>تنبيه الأهداف والأشواط</T><Toggle on={S.goals} set={v => set({ goals: v })} label="تنبيه الأهداف والأشواط" /></Row>}</Card>
       {S.remind && <>
         <H>كم دقيقة قبل المباراة؟</H><Card style={{ padding: 8 }}><Seg v={S.lead} set={v => set({ lead: v })} opts={[[10, '10 دقائق'], [30, '30 دقيقة'], [60, '60 دقيقة']]} /></Card>
         <H>ما يظهر في التنبيه</H><Card><Tog first l="القناة الناقلة" k="ch" /><Tog l="المعلق" k="com" /></Card>
