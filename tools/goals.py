@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
 """الهدافون في بيانات اليوم وأمس، من سيرفر الأهداف (server/): python3 goals.py <اليوم> <مجلد البيانات المنشورة>
-العنوان في data/push.json، وفاضي = مغلق. m["gl"] = [[الطرف، الاسم، الدقيقة، النوع]]، وما ينكتب إلا لو عدد الأهداف يطابق نتيجتنا. لو السيرفر ما رد نبقي المنشور."""
+العنوان في data/push.json، وفاضي = مغلق. m["gl"] = [[الطرف، الاسم، الدقيقة، النوع]]، وما ينكتب إلا لو عدد الأهداف يطابق نتيجتنا، أو أقل والمباراة شغالة. لو السيرفر ما رد نبقي المنشور."""
 import json, pathlib, sys, urllib.request, datetime as dt
 DATA = pathlib.Path(__file__).resolve().parent / "data"
 def fit(g, sc): return bool(g and sc) and [sum(x[0] == i for x in g) for i in (0, 1)] == list(sc)
+def part(g, sc): return bool(g and sc) and all(sum(x[0] == i for x in g) <= sc[i] for i in (0, 1))
 def put(d, new, old):
     """يرجع هل تغير شي"""
     ch = False
     for m in d["matches"]:
-        g = next((g for g in (new.get(m["id"], {}).get("g"), old.get(m["id"])) if fit(g, m.get("score"))), None)
+        gs = [new.get(m["id"], {}).get("g"), old.get(m["id"])]
+        g = next((g for g in gs if fit(g, m.get("score"))), None)
+        # النتيجة سبقت الهدافين والمباراة شغالة: نبقي اللي نعرفه لين يوصل الناقص
+        if not g and m.get("status") == "LIVE": g = max((g for g in gs if part(g, m.get("score"))), key=len, default=None)
         if g != m.get("gl"):
             ch = True
             if g: m["gl"] = g

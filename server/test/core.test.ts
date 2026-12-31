@@ -93,3 +93,12 @@ test('لاعب من التشكيلة: بالاسم، أو برقم قميصه ل
   assert.equal(player('Waleed Al Mahrezi', 23, l), 'وليد راشد المحرزي'); assert.equal(player('Neto', null, l), 'نيتو');
   assert.equal(player('Waleed Al Mahrezi', 55, l), ''); assert.equal(player('Somebody Else', 55, l), ''); assert.equal(player('Zed', 7, l), '');
 });
+test('هدفين مع بعض وتفاصيلهم ما وصلت: الهدافين اللي نعرفهم يتمون', () => {
+  const a = [ev(9, 2, 'Rami Rabia')], r = run([fx(0, 0), fx(0, 1, a), fx(1, 2, a), fx(1, 2, a)]);
+  assert.deepEqual(r.map(x => x.st.g.length), [0, 1, 1, 1]);
+});
+test('الإلغاء وقت التوفير: ما ننطر 4 لفات بطيئة، ورجعة لحظة ما ترسل شي', () => {
+  const g = [ev(9, 2, 'Rami Rabia')], go = (l: ReturnType<typeof fx>[], gap: number) => { let s: any = null, t = 1e12; return l.map(f => { const r = step(s, f, { m, T, N, hold: 4 }, t += gap); s = r.st; return r.push.length; }); };
+  assert.deepEqual(go([fx(0, 0), fx(0, 1, g), fx(0, 0), fx(0, 0)], 27e4), [0, 1, 0, 1]);
+  assert.deepEqual(go([fx(0, 0), fx(0, 1, g), fx(0, 0), fx(0, 1, g), fx(0, 0), fx(0, 0)], 6e4), [0, 1, 0, 0, 0, 0]);
+});
