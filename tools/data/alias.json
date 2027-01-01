@@ -290,5 +290,11 @@
 "fs:SAUDI ARABIA: Saudi Professional League|Al Khaleej": "yk:الخليج",
 "fs:SAUDI ARABIA: Saudi Professional League|Al Diriyah": "yk:الدرعية",
 "fs:SAUDI ARABIA: Saudi Professional League|Al Faisaly": "yk:الفيصلي",
-"fs:FRANCE: Ligue 1|Rennes": "es:169"
+"fs:FRANCE: Ligue 1|Rennes": "es:169",
+"fs:SAUDI ARABIA: Division 2|Al Arabi": "fs:Al Arabi (Ksa)",
+"fs:SAUDI ARABIA: Division 2|Al Sahel": "fs:Al Sahel (Ksa)",
+"fs:SAUDI ARABIA: Division 2|Al Ain": "fs:Al Ain (Ksa)",
+"fs:SAUDI ARABIA: Division 2|Al Safa": "fs:Al Safa (Ksa)",
+"fs:SAUDI ARABIA: Division 2|Al Rayan": "fs:Al Rayan (Ksa)",
+"fs:SYRIA: Premier League|Al Shorta": "fs:Al Shorta (Syr)"
 }
