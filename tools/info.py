@@ -129,6 +129,16 @@ def arabic_names(out):
     json.dump(names, open(AN, "w"), ensure_ascii=False, indent=0)
     print("أسماء عربية جديدة من 365:", n)
 
+def crests365(out):
+    """نادٍ بلا شعار: شعاره من 365 بنفس مطابقة enrich. audit.faces تستخدمها للأيام الياية"""
+    T = out["teams"]; t0 = dt.datetime.fromisoformat(out["date"] + "T00:00:00+04:00"); G = games(out["date"])["games"]
+    pr = pair([(i, m["mins"], T[m["home"]]["ar"], T[m["away"]]["ar"]) for i, m in enumerate(out["matches"])],
+              [(i, (dt.datetime.fromisoformat(g["startTime"]) - t0).total_seconds() / 60, g["homeCompetitor"]["name"], g["awayCompetitor"]["name"]) for i, g in enumerate(G)])
+    for i, j in pr.items():
+        for s in ("home", "away"):
+            t, c = T[out["matches"][i][s]], G[j][s + "Competitor"]
+            if not t["logo"] and sim(t["ar"], c["name"]) >= .6: t["logo"] = team_logo(c["id"])
+
 def pieces365(day):
     """المعلقون من مقالات 365 «القنوات الناقلة لمباراة …» (تنزل قبل المباراة بيوم): [(أرض، ضيف، [المعلقون])]"""
     d = dt.date.fromisoformat(day); out = []

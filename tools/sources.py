@@ -189,7 +189,8 @@ def fetch_crest(url, out):
 
 # ---------- Flashscore (النسخة الخفيفة flashscore.mobi — كل البطولات) ----------
 PRG = ZoneInfo("Europe/Prague")   # أوقات الصفحة بتوقيت أوروبا الوسطى، ويومها يبدأ 03:00 بتوقيت الإمارات (نفس نافذة السهرة)
-FS_EXCLUDE = re.compile(r"\bW\b|Women|\bU\d\d\b|U-\d\d|Reserve|Primavera|Youth|Junior|Development|Premier League 2|Next Gen|Fall Season|Amateur", re.I)
+FS_EXCLUDE = re.compile(r"\bW\b|Women|\bU\d\d\b|U-\d\d|Reserve|Primavera|Youth|Junior|Development|Premier League 2|Next Gen|Fall Season|Amateur|Olympic|Academy|Espoirs|Universi|\bUnder.?\d\d", re.I)   # الفريق الأول والمنتخب الأول بس (إبراهيم، 1 يناير 2027)
+FS_TEAM = re.compile(r"\bW\b|Women|\bU-?\d\d\b|Reserve|Youth", re.I)   # في اسم الفريق: أضيق، عشان Boca Juniors وOlympic Charleroi أندية كبار
 
 # أسماء بطولات في Flashscore تختلف عن مفاتيحنا في fs_comps.json (صفحات مؤرشفة من ديسمبر 2025 ويونيو وأكتوبر وديسمبر 2026)
 FS_SAME = {"ASIA: AFC Champions League": "ASIA: AFC Champions League Elite", "ASIA: AFC Champions League 2": "ASIA: AFC Champions League Two",
@@ -231,13 +232,14 @@ def fs_day(day, comps, today=None, open_prefixes=()):
     KICK = json.load(open(kf)) if kf.exists() else {}
     for h, seg in zip(re.findall(r"<h4>([^<]+)", s), re.split(r"<h4>[^<]+", s)[1:]):
         comp = fs_comp(h, comps)
+        if any(comp.startswith(x) for x in comps.get("_hidden", [])): continue   # بطولات شالها إبراهيم
         if (comp not in comps and comp.split(":")[0] not in open_prefixes) or FS_EXCLUDE.search(html.unescape(h)): continue
         for it in re.finditer(r'<span(?: class="(\w+)")?>([^<]*)</span>([^<]+?) <a href="/match/(\w+)/[^"]*" class="(\w+)">([^<]*)</a>', seg):
             cls, tm, names, mid, st_cls, sc = it.groups()
             if " - " not in names: continue
             home, away = names.rsplit(" - ", 1) if names.count(" - ") > 1 else names.split(" - ")
             home, away = home.strip(), away.strip()
-            if FS_EXCLUDE.search(home) or FS_EXCLUDE.search(away): continue   # منتخبات الشباب والسيدات
+            if FS_TEAM.search(home) or FS_TEAM.search(away): continue   # منتخبات الشباب والسيدات
             if re.match(r"\d\d:\d\d$", tm): KICK[mid] = tm
             if KICK.get(mid):   # المباريات الجارية تظهر بالدقيقة بدل الوقت، فنرجع لوقتها المحفوظ من آخر جلب
                 t = dt.datetime.strptime(f"{day} {KICK[mid]}", "%Y-%m-%d %H:%M").replace(tzinfo=PRG).astimezone(DXB)

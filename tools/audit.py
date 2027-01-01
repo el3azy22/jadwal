@@ -64,12 +64,31 @@ def run(out):
     n = [m[s] for m in out["matches"] for s in ("home", "away")]
     return alerts(out["date"], T, M) + [f"{out['teams'][x]['ar']} عنده مباراتين في نفس اليوم، يمكن ناديين انحسبوا واحد (alias.json)" for x in dict.fromkeys(n) if n.count(x) > 1]
 
+def bare(T, when):
+    """أندية بلا اسم عربي أو بلا شعار. طلب إبراهيم (1 يناير 2027): «ليش في أندية شعاراتها ناقصة»، فننبه قبل ما توصل للناس. ما نحط شعار نادي ثاني"""
+    en = [t["ar"] for t in T if not re.search("[ء-ي]", t["ar"])]; no = [t["ar"] for t in T if not t["logo"]]
+    return ([f"أندية اسمها بالإنجليزي{when}، أضفها في ar_names.json: " + "، ".join(en)] if en else []) + ([f"أندية بلا شعار{when}، أضف شعارها في logo_fix.json: " + "، ".join(no)] if no else [])
+
+def faces(day, rows):
+    """أسماء وشعارات أندية يوم جاي بنفس طريق البناء نفسه (build.register وبعدها 365)، فاللي يطلع هني ناقص بيطلع ناقص للناس"""
+    import build
+    cfg = load("config.json"); S.HQ = False; T = build.Teams(cfg); M = []; t0 = dt.datetime.fromisoformat(day + "T00:00:00+04:00")
+    for m in rows:
+        mins = (m["dt"] - t0).total_seconds() / 60
+        if not 180 <= mins < 1620: continue
+        c = COMPS.get(m["fs_comp"]); lg = c[4] if c and c[4] in cfg["leagues"] else "fs:" + m["fs_comp"]; ids = [T.canon(m[s]) for s in ("home", "away")]
+        for i, s in zip(ids, ("home", "away")): T.register(i, m[s], lg)
+        M.append({"home": ids[0], "away": ids[1], "mins": mins, "league": lg})
+    info.arabic_names({"date": day, "teams": T.out, "matches": M}); info.crests365({"date": day, "teams": T.out, "matches": M})
+    return bare(T.out.values(), f" يوم {day}")
+
 def ahead(day):
     """الأيام الياية من صفحات Flashscore بس، قبل ما ينبني لها جدول. نجمع الأسبوع كله أول: 365 يحط تاريخاً مبدئياً لجولات ما تحدد يومها، وfind تلقى المباراة ولو كانت بعدها بيوم أو يومين"""
     import build
-    ar = load("ar_names.json"); al = []; T, W = {}, []; d0 = dt.date.fromisoformat(day)
+    ar = load("ar_names.json"); al = []; T, W, F = {}, [], []; d0 = dt.date.fromisoformat(day)
     for n in range(0, 8):
         x = (d0 + dt.timedelta(n)).isoformat(); fs = S.fs_day(x, COMPS)
+        F += S.fs_day(x, COMPS, open_prefixes=build.ARAB_PREFIXES) + S.pinned_day(x, [fs])
         for m in fs + S.pinned_day(x, [fs]):
             for s in ("home", "away"):
                 en = build.club_of(m[s]["en"], "fs:" + m["fs_comp"])[0]; T[m[s]["key"]] = {"ar": ar.get(en) or ar.get(m[s]["en"]) or "", "k": [build.norm_en(en)]}
@@ -77,6 +96,8 @@ def ahead(day):
     for n in range(2, 7):
         d = (d0 + dt.timedelta(n)).isoformat(); t0 = dt.datetime.fromisoformat(d + "T00:00:00+04:00")
         x = alerts(d, T, [{**m, "mins": (m["dt"] - t0).total_seconds() / 60} for m in W], f" يوم {d}"); al += x; print(d, "تنبيهات", x)
+        try: x = faces(d, F); al += x; print(d, "أسماء وشعارات", x)
+        except Exception as e: print("faces: تعذّر", repr(e)); al.append("فحص أسماء وشعارات الأندية الياية تعطّل")
     return al
 
 if __name__ == "__main__":
