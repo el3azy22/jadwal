@@ -166,7 +166,8 @@ def merge(lists, teams):
             best = None
             for r in rows:
                 if r["league"] != m["league"] or r["sids"].get(m["src"], m["sid"]) != m["sid"]: continue   # نفس المصدر ما يكتب المباراة مرتين: الوداد–حسنية أكادير انحسبت وداد تمارة–طنجة وضاعت (27 ديسمبر)
-                if not m.get("notime") and abs((r["dt"] - m["dt"]).total_seconds()) > 7200: continue
+                same = h == r["h"] and a == r["a"] and not h.startswith(SRC_PFX) and not a.startswith(SRC_PFX)   # نفس الفريقين بالمعرّف: مباراة وحدة ولو الوقت مختلف بين المصادر (الظفرة × عجمان طلعت مرتين، 1 يناير)، وverify يختار الوقت
+                if not m.get("notime") and abs((r["dt"] - m["dt"]).total_seconds()) > (43200 if same else 7200): continue
                 sh, sa = sim_pair(m["home"], r["mh"], teams), sim_pair(m["away"], r["ma"], teams)
                 if h == r["h"] and not h.startswith(SRC_PFX): sh = 1.0
                 elif not h.startswith(SRC_PFX) and not r["h"].startswith(SRC_PFX): sh = 0.0   # معرّفان حقيقيان مختلفان = فريقان مختلفان
