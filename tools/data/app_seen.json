@@ -907,17 +907,18 @@
 "p": 0
 },
 "es:169|france": {
-"c": "#E23127",
+"c": "#E13227",
 "cc": "france",
-"g": "es65c6e0ef.png",
+"g": "cm477v5.png",
 "in": 1,
 "k": [
 "Stade Rennais@france",
 "es:169",
-"stade rennais@france"
+"stade rennais@france",
+"رين@france"
 ],
 "l": "الدوري الفرنسي",
-"n": "Stade Rennais",
+"n": "رين",
 "p": 0
 },
 "es:170|france": {
@@ -2032,17 +2033,18 @@
 "p": 0
 },
 "fs:Al Malaab El Libby|libya": {
-"c": null,
+"c": "#04B3E8",
 "cc": "libya",
-"g": "",
+"g": "cm78095.png",
 "in": 1,
 "k": [
 "Al Malaab El Libby@libya",
 "fs:Al Malaab El Libby",
-"malaab el libby@libya"
+"malaab el libby@libya",
+"الملعب الليبي@libya"
 ],
 "l": "الدوري الليبي الممتاز",
-"n": "Al Malaab El Libby",
+"n": "الملعب الليبي",
 "p": 0
 },
 "fs:Al Markhiya|qatar": {
