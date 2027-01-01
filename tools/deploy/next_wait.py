@@ -5,9 +5,9 @@
 - تصليح نزل على main في ملفات البناء (BUILD): نقطع الانتظار، وrun.py يبني الجدول كله على طول (إبراهيم، 1 يناير).
 python3 tools/deploy/next_wait.py <وقت بداية اللفة بالثواني>   ← ينطر بروحه ويفحص main كل 20 ثانية، ويطبع الباقي (0)"""
 import json, sys, pathlib, subprocess, time, datetime as dt
-BUILD = ["tools/" + f for f in ("build.py", "sources.py", "verify.py", "info.py", "audit.py", "channels.py",
+BUILD = ["tools/" + f for f in ("build.py", "sources.py", "verify.py", "info.py", "audit.py", "channels.py", "gate.py",
     # الملفات اللي نعدلها بيدنا وتأثر على الجدول. ملف يديد من هالنوع ينضاف هني
-    "data/pinned.json", "data/confirmed.json", "data/config.json", "data/fs_comps.json", "data/comps365.json", "data/fs_ignore.json", "data/ys_comps.json", "data/alias.json", "data/ar_names.json",
+    "data/pinned.json", "data/confirmed.json", "data/rights.json", "data/config.json", "data/fs_comps.json", "data/comps365.json", "data/fs_ignore.json", "data/ys_comps.json", "data/alias.json", "data/ar_names.json",
     "data/logo_fix.json", "data/logo_keep.json", "data/comp_logo.json", "data/venue_fix.json")]
 def changed():
     root = pathlib.Path(__file__).resolve().parents[2]; g = lambda *a: subprocess.run(["git", *a], cwd=root, timeout=30, capture_output=True).returncode
