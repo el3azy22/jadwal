@@ -1880,6 +1880,20 @@
 "n": "الاتحاد",
 "p": 0
 },
+"fs:Al Jaish|syria": {
+"c": "#103926",
+"cc": "syria",
+"g": "cm8332v5.png",
+"in": 1,
+"k": [
+"fs:Al Jaish",
+"jaish@syria",
+"الجيش السوري@syria"
+],
+"l": "الدوري السوري الممتاز",
+"n": "الجيش السوري",
+"p": 1
+},
 "fs:Al Jazeera Amman|jordan": {
 "c": "#DE1316",
 "cc": "jordan",
@@ -3715,6 +3729,20 @@
 "n": "هارتس",
 "p": 1
 },
+"fs:Homs Al Fidaa|syria": {
+"c": "#E81D30",
+"cc": "syria",
+"g": "cm8331v4.png",
+"in": 1,
+"k": [
+"fs:Homs Al Fidaa",
+"homs fidaa@syria",
+"حمص الفداء@syria"
+],
+"l": "الدوري السوري الممتاز",
+"n": "حمص الفداء",
+"p": 1
+},
 "fs:Horoya (Gui)": {
 "c": "#DE474B",
 "cc": "",
@@ -4646,6 +4674,20 @@
 "n": "بيراميدز",
 "p": 1
 },
+"fs:Qamishli|syria": {
+"c": "#02389B",
+"cc": "syria",
+"g": "cm97428v2.png",
+"in": 1,
+"k": [
+"fs:Qamishli",
+"qamishli@syria",
+"قامشلي سبورت@syria"
+],
+"l": "الدوري السوري الممتاز",
+"n": "قامشلي سبورت",
+"p": 1
+},
 "fs:Raja Casablanca|morocco": {
 "c": "#91D1AF",
 "cc": "morocco",
@@ -5013,6 +5055,20 @@
 ],
 "l": "دوري المؤتمر الأوروبي",
 "n": "تون",
+"p": 1
+},
+"fs:Tishreen|syria": {
+"c": "#F2AE04",
+"cc": "syria",
+"g": "cm8341v6.png",
+"in": 1,
+"k": [
+"fs:Tishreen",
+"tishreen@syria",
+"تشرين@syria"
+],
+"l": "الدوري السوري الممتاز",
+"n": "تشرين",
 "p": 1
 },
 "fs:Toulouse|france": {
