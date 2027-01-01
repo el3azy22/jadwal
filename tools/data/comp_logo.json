@@ -45,5 +45,7 @@
 "fs:FRANCE: Ligue 2": "cp36",
 "fs:SPAIN: LaLiga2": "cp12",
 "fs:SCOTLAND: Premiership": "cp61",
-"fs:ALGERIA: Super Cup": "cp6165"
+"fs:ALGERIA: Super Cup": "cp6165",
+"fs:INDIA: ISL": "cp6172",
+"fs:PORTUGAL: Taça de Portugal": "cp75"
 }
