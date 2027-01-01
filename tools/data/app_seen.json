@@ -1548,6 +1548,20 @@
 "n": "أياكس",
 "p": 1
 },
+"fs:Al Afreeki|libya": {
+"c": "#578C3A",
+"cc": "libya",
+"g": "cm93007v2.png",
+"in": 1,
+"k": [
+"afreeki@libya",
+"fs:Al Afreeki",
+"الافريقي@libya"
+],
+"l": "الدوري الليبي الممتاز",
+"n": "الأفريقي",
+"p": 0
+},
 "fs:Al Ahli Manama|bahrain": {
 "c": "#EFE939",
 "cc": "bahrain",
@@ -1601,6 +1615,20 @@
 "n": "الأهلي",
 "p": 1
 },
+"fs:Al Akhdar|libya": {
+"c": "#8FCBAC",
+"cc": "libya",
+"g": "flde585d6a.png",
+"in": 1,
+"k": [
+"akhdar@libya",
+"fs:Al Akhdar",
+"الاخضر@libya"
+],
+"l": "الدوري الليبي الممتاز",
+"n": "الأخضر",
+"p": 0
+},
 "fs:Al Arabi Irbid|jordan": {
 "c": "#FE0404",
 "cc": "jordan",
@@ -1627,6 +1655,34 @@
 ],
 "l": "الدوري الكويتي الممتاز",
 "n": "العربي",
+"p": 0
+},
+"fs:Al Bashaer|libya": {
+"c": "#4E5F9A",
+"cc": "libya",
+"g": "cm78097v4.png",
+"in": 1,
+"k": [
+"bashaer@libya",
+"fs:Al Bashaer",
+"البشائر@libya"
+],
+"l": "الدوري الليبي الممتاز",
+"n": "البشائر",
+"p": 0
+},
+"fs:Al Batnan|libya": {
+"c": "#C4AF67",
+"cc": "libya",
+"g": "cm98021v2.png",
+"in": 1,
+"k": [
+"batnan@libya",
+"fs:Al Batnan",
+"البطنان@libya"
+],
+"l": "الدوري الليبي الممتاز",
+"n": "البطنان",
 "p": 0
 },
 "fs:Al Bidda|qatar": {
@@ -1795,6 +1851,20 @@
 "n": "أهلي حلب",
 "p": 1
 },
+"fs:Al Ittihad Misurata|libya": {
+"c": "#0D6A37",
+"cc": "libya",
+"g": "cm49764v2.png",
+"in": 1,
+"k": [
+"fs:Al Ittihad Misurata",
+"ittihad misurata@libya",
+"الاتحاد المصراتي@libya"
+],
+"l": "الدوري الليبي الممتاز",
+"n": "الاتحاد المصراتي",
+"p": 0
+},
 "fs:Al Ittihad|libya": {
 "c": "#FCF100",
 "cc": "libya",
@@ -1807,7 +1877,7 @@
 ],
 "l": "الدوري الليبي الممتاز",
 "n": "الاتحاد",
-"p": 1
+"p": 0
 },
 "fs:Al Jazeera Amman|jordan": {
 "c": "#DE1316",
@@ -1931,6 +2001,48 @@
 ],
 "l": "الدوري الكويتي الممتاز",
 "n": "الكويت",
+"p": 0
+},
+"fs:Al Madina|libya": {
+"c": null,
+"cc": "libya",
+"g": "cm8260v2.png",
+"in": 1,
+"k": [
+"fs:Al Madina",
+"madina@libya",
+"المدينه@libya"
+],
+"l": "الدوري الليبي الممتاز",
+"n": "المدينة",
+"p": 0
+},
+"fs:Al Majd|libya": {
+"c": "#FFEF03",
+"cc": "libya",
+"g": "cm85562v2.png",
+"in": 1,
+"k": [
+"fs:Al Majd",
+"majd@libya",
+"المجد@libya"
+],
+"l": "الدوري الليبي الممتاز",
+"n": "المجد",
+"p": 0
+},
+"fs:Al Malaab El Libby|libya": {
+"c": null,
+"cc": "libya",
+"g": "",
+"in": 1,
+"k": [
+"Al Malaab El Libby@libya",
+"fs:Al Malaab El Libby",
+"malaab el libby@libya"
+],
+"l": "الدوري الليبي الممتاز",
+"n": "Al Malaab El Libby",
 "p": 0
 },
 "fs:Al Markhiya|qatar": {
@@ -2069,6 +2181,20 @@
 ],
 "l": "دوري يلو",
 "n": "النجمة",
+"p": 0
+},
+"fs:Al Nasr|libya": {
+"c": "#0E7313",
+"cc": "libya",
+"g": "fl3cd515d9.png",
+"in": 1,
+"k": [
+"fs:Al Nasr",
+"nasr@libya",
+"النصر@libya"
+],
+"l": "الدوري الليبي الممتاز",
+"n": "النصر",
 "p": 0
 },
 "fs:Al Nasr|oman": {
@@ -2347,6 +2473,20 @@
 "n": "الشباب",
 "p": 0
 },
+"fs:Al Sharara|libya": {
+"c": "#D79822",
+"cc": "libya",
+"g": "cm30722v2.png",
+"in": 1,
+"k": [
+"fs:Al Sharara",
+"sharara@libya",
+"الشراره@libya"
+],
+"l": "الدوري الليبي الممتاز",
+"n": "الشرارة",
+"p": 0
+},
 "fs:Al Shorta|iraq": {
 "c": "#088837",
 "cc": "iraq",
@@ -2378,6 +2518,20 @@
 "l": "الدوري السوري الممتاز",
 "n": "الشرطة",
 "p": 1
+},
+"fs:Al Taawun|libya": {
+"c": "#FAFA07",
+"cc": "libya",
+"g": "cm30276v1.png",
+"in": 1,
+"k": [
+"fs:Al Taawun",
+"taawun@libya",
+"التعاون@libya"
+],
+"l": "الدوري الليبي الممتاز",
+"n": "التعاون",
+"p": 0
 },
 "fs:Al Taee|saudi arabia": {
 "c": null,
@@ -2460,7 +2614,7 @@
 ],
 "l": "الدوري الليبي الممتاز",
 "n": "الوطن",
-"p": 1
+"p": 0
 },
 "fs:Al Wehdat|jordan": {
 "c": "#01A048",
@@ -2558,6 +2712,20 @@
 ],
 "l": "الدوري البرتغالي",
 "n": "أروكا",
+"p": 0
+},
+"fs:Asswehly|libya": {
+"c": "#F60302",
+"cc": "libya",
+"g": "cm8267v2.png",
+"in": 1,
+"k": [
+"asswehly@libya",
+"fs:Asswehly",
+"السويحلي@libya"
+],
+"l": "الدوري الليبي الممتاز",
+"n": "السويحلي",
 "p": 0
 },
 "fs:Atalanta": {
@@ -2940,6 +3108,20 @@
 "l": "الدوري السوري الممتاز",
 "n": "دمشق الأهلي",
 "p": 1
+},
+"fs:Darnes|libya": {
+"c": "#FCB944",
+"cc": "libya",
+"g": "cm8317v1.png",
+"in": 1,
+"k": [
+"darnes@libya",
+"fs:Darnes",
+"دارنس@libya"
+],
+"l": "الدوري الليبي الممتاز",
+"n": "دارنس",
+"p": 0
 },
 "fs:Dayrout|egypt": {
 "c": "#CD0103",
@@ -4030,6 +4212,20 @@
 "l": "دوري المؤتمر الأوروبي",
 "n": "ميتييلاند",
 "p": 1
+},
+"fs:Military Union|libya": {
+"c": "#313993",
+"cc": "libya",
+"g": "cm93009v2.png",
+"in": 1,
+"k": [
+"fs:Military Union",
+"military union@libya",
+"الاتحاد العسكري@libya"
+],
+"l": "الدوري الليبي الممتاز",
+"n": "الاتحاد العسكري",
+"p": 0
 },
 "fs:Milizac|france": {
 "c": "#FBFB04",
