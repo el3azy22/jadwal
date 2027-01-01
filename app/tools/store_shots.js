@@ -10,10 +10,10 @@ const card = p => p.getByRole('button').filter({ hasText: 'دوري أدنوك �
 const SHOTS = [
   ['1-home', 'كل مباريات اليوم\nفي ساعة واحدة', 'المواعيد والبطولات بنظرة واحدة', async () => {}],
   ['2-match', 'اعرف القناة والمعلق', 'الملعب، وكل معلق بجانب قناته', card],
-  ['3-team', 'فريقك أولاً', 'مباراته بألوانه في صفحة خاصة', p => p.mouse.move(200, 500).then(() => p.mouse.wheel(0, 330))],
+  ['3-team', 'فريقك أولاً', 'مباراته بألوانه في صفحة خاصة', async p => { await tab('فريقي')(p); await wait(400); await p.mouse.move(200, 500); await p.mouse.wheel(0, 330); }],
   ['4-search', 'ابحث عن أي فريق', 'مبارياته القادمة في صفحة واحدة', async p => { await tab('بحث')(p); await wait(700); await p.getByRole('button', { name: TEAM.n, exact: true }).first().click(); }],
   ['5-bell', 'نذكّرك قبل المباراة', 'اختر الوقت، ويصلك التنبيه والتطبيق مغلق', tab('تنبيهاتي')],
-  ['6-list', 'جدول مرتّب بالساعة', 'كل بطولة وقنواتها في مكان واحد', async p => { await tab('كل المباريات')(p); await wait(400); await p.mouse.move(200, 500); await p.mouse.wheel(0, 640); }],
+  ['6-list', 'جدول مرتّب بالساعة', 'كل بطولة وقنواتها في مكان واحد', async p => { await p.mouse.move(200, 500); await p.mouse.wheel(0, 640); }],
   ['7-day', 'شارك جدول اليوم', 'كل المباريات في صورة واحدة', p => p.getByRole('button', { name: /شارك جدول/ }).first().click()],
   ['8-share', 'شارك المباراة بصورة', 'جاهزة للإرسال والستوري', async p => { await card(p); await wait(700); await p.getByRole('button', { name: 'شارك المباراة' }).click(); }],
 ];

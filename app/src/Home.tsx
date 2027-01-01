@@ -134,9 +134,9 @@ export function Home({ cur, today, night, setCur, state, off, refresh, bottom }:
   const G_ = useMemo(() => (d ? groups(S.onlyMine && S.chans.length ? d.ord.filter(x => onMine(x, d.raw, S.chans)) : d.ord) : []), [d, S.onlyMine, S.chans]);
   const first = G_[0]?.t ?? 0, [at, setAt] = useState(first), [stuck, setStuck] = useState(false), nShown = G_.reduce((a, g) => a + g.n, 0);
   const mineToday = useMemo(() => (d ? d.ord.filter(x => mine(S.teams, x, d.raw, nt).length) : []), [d, S.teams, nt]);
-  // «فريقي» يفتح أول يوم يكون فريقك يلعب، وبدون فرق مختارة ما في أزرار
-  const [seg, setSeg] = useState<'all' | 'my' | null>(null), my = S.teams.length > 0 && (seg ?? (mineToday.length ? 'my' : 'all')) === 'my';
-  useEffect(() => setSeg(null), [cur]);
+  // كل يوم يفتح على «كل المباريات»، و«فريقي» بالضغط بس. وبدون فرق مختارة ما في أزرار
+  const [seg, setSeg] = useState<'all' | 'my'>('all'), my = S.teams.length > 0 && seg === 'my';
+  useEffect(() => setSeg('all'), [cur]);
   useEffect(() => { setAt(first); setStuck(false); pos.current = {}; }, [first, cur, my]);
   const RAIL = 50 + top;
   const spy = (y: number) => {
