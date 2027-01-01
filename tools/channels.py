@@ -18,7 +18,7 @@ def due(d, now):
 def main(now=None):
     f = B.DATA / "today.json"; d = json.load(open(f)); now = now or dt.datetime.now(B.TZ); ids = due(d, now)
     if not ids: print("channels: ما في مباراة قريبة"); return 0
-    n = info.ys_apply(d, ids=ids, ttl=480) + info.confirmed(d)
+    n = info.ys_apply(d, ids=ids, ttl=480) + info.apply_official(d, ids, 1200) + info.confirmed(d)
     if n:
         d["built"] = now.isoformat(timespec="minutes")
         for p in (f, B.DATA / f"day_{d['date']}.json"): json.dump(d, open(p, "w"), ensure_ascii=False)
