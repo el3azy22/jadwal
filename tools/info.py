@@ -291,6 +291,7 @@ def place(m, names=None):
 
 # ---------- YSscores: القناة والمعلق لكل مباراة (يغطي القنوات المحلية: عمان، الكويت، ثمانية…) ----------
 YS = "https://www.ysscores.com/ar/"
+YS_NAME = {k: v[0] for k, v in json.load(open(DATA / "ys_comps.json")).items() if k != "_note"}   # رقم البطولة عندهم ← اسمها عندنا
 def ys_channel(t):
     t = re.sub(r"بي\s*[إا]ن\s*سبورتس?", "beIN SPORTS", t); t = re.sub(r"[إا]كسترا", "XTRA", t)
     c = channel(t)
@@ -307,38 +308,51 @@ def ys_code(t, out):
     c = "z" + hashlib.md5(who(t).encode()).hexdigest()[:6]
     out["channels"].setdefault(c, [t, "", 0, {}, ""])
     return c
-def ys_rows(s):
-    """[(رابط، أرض، ضيف، دقيقة البداية بتوقيت الصفحة أو None للجارية والمنتهية)]"""
-    out = []
-    for b in re.split(r'<div class="mb-row-shell">', s)[1:]:
+def ys_rows(s, comp="", day=None):
+    """[(رابط، أرض، ضيف، دقيقة البداية بتوقيت الصفحة أو None للجارية والمنتهية، رقم البطولة، يوم الصفحة)]"""
+    out = []; B = re.split(r'<div class="mb-row-shell">', s)
+    for i, b in enumerate(B[1:]):
+        comp = next(iter(re.findall(r'/championship/(\d+)/[^"]*"\s+class="champ-title"', B[i])[::-1]), comp)   # عنوان البطولة قبل مبارياتها
         x = re.search(r'<a\s[^>]*?href="(https://www\.ysscores\.com/ar/match/\d+/[^"]+?)"[^>]*?home_name="([^"]*)"\s+away_name="([^"]*)"', b)
         if not x: continue
         t = re.search(r'class="match-date">\s*(\d\d?):(\d\d)\s*(?:<i[^>]*>\s*([صم]))?', b)
         mn = (int(t.group(1)) % 12 + (12 if t.group(3) == "م" else 0)) * 60 + int(t.group(2)) if t and t.group(3) else None
-        out.append((x.group(1), html.unescape(x.group(2)), html.unescape(x.group(3)), mn))
+        out.append((x.group(1), html.unescape(x.group(2)), html.unescape(x.group(3)), mn, comp, day))
     return out
+def ys_same(o, r, off=None):
+    """هل الصف ممكن يكون مباراتنا؟ نفس اليوم ونفس البطولة. نادي «الاتحاد» موجود في السعودية وليبيا ومصر…
+    (31 ديسمبر: الاتحاد × الوطن الليبية باكر انربطت بالاتحاد × التعاون السعودية اليوم، وخذت قنواتها ومعلقينها).
+    o[4:6]: بطولتنا ويومنا، r[4:6]: رقم البطولة ويوم الصفحة. اللي ما نعرفه ما نفحصه"""
+    if len(o) < 6 or len(r) < 6: return True
+    if YS_NAME.get(r[4], o[4]) != o[4]: return False
+    if not r[5]: return True
+    x = (dt.date.fromisoformat(o[5]) - dt.date.fromisoformat(r[5])).days * 1440 + o[1]   # دقايق من بداية يوم الصفحة بتوقيتنا
+    if off is None: return -720 <= x < 2160   # ما نعرف توقيت الصفحة: أوسع فرق ممكن 12 ساعة
+    f = off if off <= 720 else off - 1440; return f <= x < f + 1440
 def ys_off(ours, rows):
     """فرق توقيت الصفحة عن الإمارات بالدقايق، من المباريات المتطابقة بالاسم. None: ما عرفناه"""
-    df = [(o[1] - r[3]) % 1440 for o in ours for r in rows if r[3] is not None and sim(o[2], r[1]) + sim(o[3], r[2]) == 2]
+    df = [(o[1] - r[3]) % 1440 for o in ours for r in rows if r[3] is not None and sim(o[2], r[1]) + sim(o[3], r[2]) == 2 and ys_same(o, r)]
     return max(set(df), key=df.count) if df else None
 def ys_pick(ours, rows, off=None, league=False):
     """ours: [(مفتاح، دقيقة، أرض، ضيف)] ← {مفتاح: رابط}. كل رابط لمباراة وحدة. توقيت الصفحة يتغير حسب مكان الجهاز، فنعرف الفرق من المباريات المتطابقة بالاسم.
     اسمان متشابهان في دوريين (حطين × الطليعة في سوريا والسعودية): الوقت يفصل بينهما، وبلا وقت نتركهما.
     league: الصفحة صفحة نفس البطولة ونفس اليوم. يكفي اسم واحد واضح ونفس الوقت، لأن الفريق ما يلعب مباراتين مع بعض («بتروجت» عندهم «السويس بتروجيت»)"""
     c = [(sim(o[2], r[1]) + sim(o[3], r[2]), min(sim(o[2], r[1]), sim(o[3], r[2])), i, j) for i, o in enumerate(ours) for j, r in enumerate(rows)]
-    c = [x for x in c if x[1] >= .65 and x[0] >= 1.65]
     if off is None: off = ys_off(ours, rows)
+    sure = lambda o, r: len(o) > 5 and len(r) > 5 and YS_NAME.get(r[4]) == o[4]   # نفس البطولة أكيد
+    c = [x for x in c if x[1] >= .65 and x[0] >= 1.65 and ys_same(ours[x[2]], rows[x[3]], off)]
     def late(i, j):
         if off is None or rows[j][3] is None: return None
         x = (ours[i][1] - rows[j][3] - off) % 1440; return min(x, 1440 - x)
-    c = sorted(((t, -(late(i, j) or 0), i, j) for t, _, i, j in c if (late(i, j) or 0) <= 30), reverse=True)
+    # بلا وقت وبلا بطولة معروفة: الاسمين لازم يكونون واضحين («الوطن» و«التعاون» تشابههم .67)
+    c = sorted(((t, -(late(i, j) or 0), i, j) for t, lo, i, j in c if (late(i, j) or 0) <= 30 and (late(i, j) is not None or lo >= .8 or sure(ours[i], rows[j]))), reverse=True)
     out, ui, uj = {}, set(), set()
     for t, l, i, j in c:
         if i in ui or j in uj: continue
         if any(x[3] == j and x[2] != i and x[2] not in ui and x[:2] == (t, l) for x in c): uj.add(j); continue   # مباراتان بنفس التشابه والوقت: ما نخمّن
         ui.add(i); uj.add(j); out[ours[i][0]] = rows[j][0]
     if league and off is not None:
-        near = lambda i, j: max(sim(ours[i][2], rows[j][1]), sim(ours[i][3], rows[j][2])) >= .9 and (late(i, j) if late(i, j) is not None else 99) <= 5
+        near = lambda i, j: ys_same(ours[i], rows[j], off) and max(sim(ours[i][2], rows[j][1]), sim(ours[i][3], rows[j][2])) >= .9 and (late(i, j) if late(i, j) is not None else 99) <= 5
         for i in set(range(len(ours))) - ui:
             js = [j for j in range(len(rows)) if j not in uj and near(i, j)]
             if len(js) == 1 and sum(near(k, js[0]) for k in set(range(len(ours))) - ui) == 1: out[ours[i][0]] = rows[js[0]][0]
@@ -346,13 +360,14 @@ def ys_pick(ours, rows, off=None, league=False):
 def ys_list():
     """مباريات اليوم من صفحة YSscores"""
     s = S.get(YS + "fixtures", cache=S.SRC / "ys_fixtures.html", ttl=600)
-    return ys_rows(s)
+    x = re.search(r'id="get_date"[^>]*?data-date="(\d{4}-\d\d-\d\d)', s)
+    return ys_rows(s, day=x and x.group(1))
 def ys_league(path, day):
     """مباريات بطولة من صفحتها في YSscores: تغطي باكر وأمس بعد، وصفحة اليوم لليوم فقط. نأخذ مباريات اليوم المطلوب (وجاره، لأن توقيت الصفحة غير توقيتنا)"""
     s = S.get(YS + path, cache=S.SRC / ("ys_l" + re.sub(r"\D", "", path) + ".html"), ttl=3000); d = dt.date.fromisoformat(day); out = {}
     for b in re.split(r'(?=<div class="matches-week-title)', s)[1:]:
         x = re.search(r'class="date">[^<]*?(\d\d)-(\d\d)-(\d{4})', b)
-        if x and abs((dt.date(int(x[3]), int(x[2]), int(x[1])) - d).days) <= 1: out.update({r[0]: r for r in ys_rows(b)})   # الجارية تنكتب مرتين في الصفحة
+        if x and abs((dt.date(int(x[3]), int(x[2]), int(x[1])) - d).days) <= 1: out.update({r[0]: r for r in ys_rows(b, path.split('/')[1], f"{x[3]}-{x[2]}-{x[1]}")})   # الجارية تنكتب مرتين في الصفحة
     return list(out.values())
 def ys_paths(leagues):
     """بطولتنا ← صفحتها في YSscores، من data/ys_comps.json بالاسم"""
@@ -428,12 +443,19 @@ def differ(M, T, by):
     return out
 CF = DATA / "confirmed.json"
 def confirmed(out):
-    """قناة أو معلق تأكدنا منه من مصدرين وكتبناه في data/confirmed.json: {معرّف المباراة: {"channels": {القناة: المعلق أو ""}, "src": [روابط]}}. أقوى من كل المصادر"""
+    """قناة أو معلق تأكدنا منه من مصدرين وكتبناه في data/confirmed.json: {معرّف المباراة: {"channels": {القناة: المعلق أو ""}, "src": [روابط]}}. أقوى من كل المصادر.
+    "drop": [قنوات] تشيل قناة غلط ومعلقها (قناة مباراة ثانية دخلت على هذي)، لأن المصدر الساكت ما يمسح"""
     try: F = json.load(open(CF))
     except Exception as e: print("confirmed.json:", repr(e)); return 0
     n = 0
     for m in out["matches"]:
-        x = F.get(m["id"]) or {}; ch = {c: (k or "").strip() for c, k in (x.get("channels") or {}).items() if c in out["channels"] and c not in ("na", "tod")}
+        x = F.get(m["id"]) or {}; bad = [c for c in x.get("drop") or [] if c in m["channels"]]
+        if bad:
+            com = {c: k for c, k in (m.get("com") or {}).items() if c not in bad}; m["channels"] = [c for c in m["channels"] if c not in bad] or ["na"]; n += 1
+            if com: m["com"] = com
+            else: m.pop("com", None)
+            if m["channels"] == ["na"]: m.pop("yc", None); m.pop("cm", None)
+        ch = {c: (k or "").strip() for c, k in (x.get("channels") or {}).items() if c in out["channels"] and c not in ("na", "tod")}
         if len(set(x.get("src") or [])) < 2: continue
         if x.get("v") and m.get("v") != x["v"]: m["v"] = x["v"]; n += 1   # ملعب مؤكد
         if not ch: continue
@@ -452,7 +474,7 @@ def ys_apply(out, seen=None, extra=None, ids=None, ttl=3000):
     T = out["teams"]; M = out["matches"]; n = 0; url = {}; read = 0; seen = seen or {}; extra = extra or {}
     try: rows = ys_list()   # صفحة اليوم. لو طاحت نكمل بصفحات البطولات
     except Exception as e: rows = []; print("YSscores", repr(e))
-    row = lambda m: (m["id"], m["mins"], T[m["home"]]["ar"], T[m["away"]]["ar"]); off = ys_off([row(m) for m in M], rows)
+    row = lambda m: (m["id"], m["mins"], T[m["home"]]["ar"], T[m["away"]]["ar"], out["leagues"][m["league"]]["ar"], out["date"]); off = ys_off([row(m) for m in M], rows)
     full = lambda m: m["status"] == "FT" and (r := [c for c in m["channels"] if c not in ("na", "tod")]) and all(c in (m.get("com") or {}) for c in r)
     url.update(ys_pick([row(m) for m in M], rows, off))   # الدوري الإماراتي بعد: في GitHub ما لقينا مبارياته من صفحة بطولته (30 ديسمبر)
     more = {}; paths = {**ys_paths(out["leagues"]), **YS_ONLY}   # اللي مب في صفحة اليوم (مباريات باكر كلها، واسم فريق مكتوب بشكل ثاني): من صفحة بطولتها
