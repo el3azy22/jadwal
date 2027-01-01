@@ -66,6 +66,42 @@ def article(day):
     if not out: HEALTH.append(f"مقال المعلقين (المشهد) موجود وما قرينا منه شي ({pg.count('<table')} جدول، {len(pg)} حرف)")
     return out
 
+def rows_kooora(pg):
+    """جدول كووورة اليومي: [(دقيقة بتوقيت الإمارات، أرض، ضيف، [(نص القناة، المعلق)])]. المباراة على قناتين: الصف الثاني فيه القناة والمعلق بس"""
+    out = []
+    for tb in re.findall(r"<table.*?</table>", pg, re.S):
+        rows = [[" ".join(html.unescape(re.sub(r"<[^>]+>", " ", c)).split()) for c in re.findall(r"<t[dh].*?</t[dh]>", r, re.S)] for r in re.findall(r"<tr.*?</tr>", tb, re.S)]
+        if not rows or len(rows[0]) != 4 or "المباراة" not in rows[0][0] or "القنوات" not in rows[0][2] or "التعليق" not in rows[0][3]: continue
+        cur = None
+        for c in rows[1:]:
+            if len(c) == 4:
+                g = re.split(r"\s+[-–×]\s+", c[0]); t = re.search(r"(\d\d?):(\d\d)\s*الإمارات", c[1]); k = re.search(r"(\d\d?):(\d\d)\s*السعودية", c[1]); x = t or k; cur = None
+                if len(g) != 2 or not x: continue
+                mn = (int(x[1]) * 60 + int(x[2]) + (0 if t else 60)) % 1440; cur = (mn, g[0], g[1], []); out.append(cur)
+            if cur and len(c) in (2, 4): cur[3].append((c[-2], c[-1] if known(c[-1]) else ""))
+    return out
+def kooora(day):
+    d = dt.date.fromisoformat(day); nm = f"{d.day}-{MON[d.month - 1]}-{d.year}"
+    sm = S.get("https://www.kooora.com/sitemap/google-news.xml", cache=S.SRC / "kooora_sm.xml", ttl=1500)
+    u = next((u for u in re.findall(r"<loc>([^<]+)</loc>", sm) if re.search(rf"جدول-مباريات-اليوم-\D*{nm}-", urllib.parse.unquote(u))), None)
+    if not u: print("كووورة: مقال", day, "ما نزل بعد"); return []
+    r = rows_kooora(S.get(u, cache=S.SRC / f"kooora_{day}.html", ttl=1500))
+    if not r: HEALTH.append("مقال كووورة موجود وما قرينا منه شي، يمكن شكله تغيّر")
+    return r
+def kooora_match(out, rows):
+    """{المباراة: [(رمز القناة، المعلق)]}"""
+    T = out["teams"]; ours = [(m["id"], m["mins"] % 1440, T[m["home"]]["ar"], T[m["away"]]["ar"]) for m in out["matches"]]
+    hit = pair(ours, [(i, *r[:3]) for i, r in enumerate(rows)])
+    return {k: [(c, n) for t, n in rows[i][3] if (c := ys_code(t, out))] for k, i in hit.items()}
+def kooora_names(out, K):
+    """معلق من كووورة لقناة عندنا وناقصها معلق. ما نبدل اسم من مصدر ثاني"""
+    n = 0
+    for m in out["matches"]:
+        for c, k in K.get(m["id"], []):
+            com = m.get("com") or {}
+            if k and c in m["channels"] and not com.get(c) and who(k) not in {who(x) for x in com.values()}: m["com"] = {**com, c: k}; place(m); n += 1
+    return n
+
 def tied(k):
     """عمود المعلق في مقال «المشهد»: «محمد الشامسي (أبوظبي HD1) / عمر الطنيجي (دبي HD1)» ← ({القناة: المعلق}، [أسماء بلا قناة]).
     كنا ناخذ النص كله اسماً واحداً ونرميه إذا للمباراة أكثر من قناة، فضاع معلق دبي الرياضية (30 ديسمبر)"""
@@ -273,6 +309,48 @@ ALKASS = "https://shoofapi.alkass.net/Mix/tv-guide-web.php?channel_name=%s"   # 
 KAS = ("one", "two", "three", "four", "five", "six", "seven", "eight")
 DUBAI = "https://d1vr1mlm6fadud.cloudfront.net/content/channels/%s?region=US&maxParentalRatings=18&language=en-US&platform=web&byListingTime=%d~%d"   # دليل دبي+ (dubaiplus.net/epg)، 72 ساعة بالكثير
 DXB = {"dx1": 702096936067, "dx2": 702096936079}
+SPLAY = "https://epg.aws.playco.com/api/v1.1/epg/category/events/a4f8f86fa35f4e6d918adcc3346be98e-sp?ts_start=%d&ts_end=%d&lang=en&pg=18&category=all&page=1&limit=10&pageNumberForCache=1&x-geo-country=AE"   # دليل STARZPLAY، المنصة الرسمية لأبوظبي الرياضية
+SPC = {"admnadsports1": "ad1", "admnadsports2": "ad2"}
+def rows_splay(s, day):
+    t0 = dt.datetime.fromisoformat(day + "T00:00:00+04:00").timestamp()
+    return [(int((e["tsStart"] - t0) / 60), int((e["tsEnd"] - t0) / 60), e["title"], SPC[c["slug"]]) for c in json.loads(s)["data"] if c.get("slug") in SPC for e in c["events"]]
+def splay(day, ttl=3000):
+    t0 = dt.datetime.fromisoformat(day + "T00:00:00+04:00"); out = []
+    for h in (9, 17):   # الدليل يرد 18 ساعة بالكثير في كل طلب
+        a = int(t0.timestamp()) + h * 3600
+        try: out += rows_splay(S.get(SPLAY % (a, a + 12 * 3600), cache=S.SRC / f"sp_{day}_{h}.json", ttl=ttl), day)
+        except Exception as e: print("دليل أبوظبي الرياضية تعذّر", repr(e))
+    if not out and t0 < dt.datetime.now(t0.tzinfo) + dt.timedelta(days=2): HEALTH.append("دليل أبوظبي الرياضية ما انقرا")
+    return sorted(set(out))
+def ad_slots(M, rows):
+    """دليل أبوظبي يكتب «ADNOC Pro League» بلا أسماء الفرق. المباراة المباشرة قبلها استوديو على نفس القناة وتبدا مع ضربة البداية.
+    مباراة وحدة في هالوقت: هي اللي على القناة. مباراتين على قناتين: الثنتين على أبوظبي الرياضية بلا رقم، لأن الدليل ما يقول أي وحدة على أي قناة"""
+    L = [m for m in M if m["league"] == "301" and m["status"] != "PST"]; out = {}
+    studio = {(c, e) for a, e, t, c in rows if re.match(r"studio: adnoc pro league", t, re.I)}
+    live = [(a, c) for a, e, t, c in rows if re.match(r"adnoc pro league(?! magazine)", t, re.I) and (c, a) in studio and e - a >= 90]
+    for m in L:
+        same = [o for o in L if abs(o["mins"] - m["mins"]) <= 20]; cs = sorted({c for a, c in live if abs(a - m["mins"]) <= 5})
+        if len(same) == 1 and cs: out[m["id"]] = cs[0]
+        elif len(same) > 1 and len(same) == len(cs): out[m["id"]] = "ad"
+    return out
+def apply_splay(out, ids=None, ttl=3000):
+    """أبوظبي الرياضية للدوري الإماراتي. نضيف القناة بس، وما نبدل رقم عندنا من مصدر ثاني"""
+    M, T = out["matches"], out["teams"]; todo = [m for m in M if m["league"] == "301" and m["status"] not in ("FT", "PST") and (ids is None or m["id"] in ids)]
+    if not todo: return 0
+    rows = splay(out["date"], ttl); slot = ad_slots(M, rows); n = 0
+    for m in todo:
+        for c in [slot.get(m["id"])]:
+            have = [x for x in m["channels"] if c and net(x) == net(c)]
+            if not c or c not in out["channels"] or c in have: continue
+            if any(x != net(x) for x in have):
+                if c != net(c): DIFFER.append(f"{T[m['home']]['ar']} × {T[m['away']]['ar']}: عندنا {'+'.join(have)} ودليل أبوظبي الرياضية {c}")
+                continue
+            m["channels"] = [c if x in have else x for x in m["channels"] if x != "na"] if have else [x for x in m["channels"] if x not in ("na", "tod")] + [c] + [x for x in m["channels"] if x == "tod"]
+            if have and have[0] in (m.get("com") or {}): m["com"] = {c if k == have[0] else k: v for k, v in m["com"].items()}
+            m["yc"] = 1; n += 1
+    print(f"دليل أبوظبي الرياضية: {len(rows)} برنامج، طابقنا {len(slot)} مباراة، وتغيّر {n}")
+    return n
+
 NOTFOOT = r"basket|volley|hand\s?ball|futsal|rugby|women|ladies|girls|padel|tennis|\bu-?\d\d\b|youth|reserve|beach|highlight|magazine|studio|سيدات|سلة|طائرة|ملخص"
 def rows_kas(s, code, day):
     """[(بداية، نهاية بدقايق الإمارات، العنوان، الرمز)]"""
@@ -704,10 +782,21 @@ def enrich(out, prev):
             seen.setdefault(mid, []).append(D[i][2]) if D[i][3] else extra.setdefault(mid, []).extend(D[i][2]); k += 1
         print(f"قنوات 365: {k} من {len(D)}")
     except Exception as e: print("قنوات 365:", repr(e))
+    K = {}
+    try:
+        K = kooora_match(out, kooora(day))
+        for mid, v in K.items():
+            if v: extra.setdefault(mid, []).extend(c for c, _ in v if c not in by[mid]["channels"] and not any((net(x) == net(c) and x != net(x)) or x[:2] == c[:2] == "on" for x in by[mid]["channels"]))   # «أون سبورت» عندنا و«بلس» عندهم: ما نكرر الشبكة
+        print("كووورة:", len(K), "مباراة")
+    except Exception as e: print("كووورة:", repr(e))
     try: ys_apply(out, seen, extra)
     except Exception as e: print("YSscores:", repr(e)); HEALTH.append("قراءة القنوات والمعلقين تعطّلت")
     try: apply_guide(out, old)
     except Exception as e: print("جدول beIN:", repr(e))
+    try: apply_splay(out)
+    except Exception as e: print("دليل أبوظبي:", repr(e)); HEALTH.append("قراءة دليل أبوظبي الرياضية تعطّلت")
+    try: print("معلقين من كووورة:", kooora_names(out, K))
+    except Exception as e: print("معلقين كووورة:", repr(e))
     try: apply_official(out)
     except Exception as e: print("الجداول الرسمية:", repr(e)); HEALTH.append("قراءة الجداول الرسمية للقنوات تعطّلت")
     confirmed(out)
