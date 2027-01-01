@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """فحص قواعد القنوات والمعلقين بدون إنترنت: python3 tools/test_channels.py"""
-import datetime as dt, info, channels
+import os, datetime as dt, info, channels
 eq = lambda a, b: (_ for _ in ()).throw(AssertionError(f"{a} != {b}")) if a != b else None
 M = info.merge
 eq(M(["ad1", "dx1"], ["dx1", "ad2"], []), ["dx1", "ad2"])                 # رقم القناة تبدّل
@@ -109,6 +109,6 @@ def sp(*M, rows=G, T=T):
     finally: info.splay = so; info.DIFFER.clear()
 eq(sp(U("a", 1015, ch=["ad2"]), U("b", 1015, ch=["dx1"]), U("c", 1185, ch=["ad"])), ([["ad2"], ["dx1", "ad"], ["ad1"]], 0)); eq(sp(U("c", 1185, ch=["ad2"])), ([["ad2"]], 1))   # رقم من مصدر ثاني ما ينتبدل، وينبهنا
 # الترتيب: وقت المصدر الأول غلط (20:00) فما نعرف القناة، وعقب ما يتصلح (19:45) نعرفها
-eq(sp(U("c", 1200, ch=["dx1"])), ([["dx1"]], 0)); src = open("verify.py").read(); assert src.index('m["mins"] = int(new)') < src.index("info.after_times(out)") < src.index("# تنبيهات")
+eq(sp(U("c", 1200, ch=["dx1"])), ([["dx1"]], 0)); src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "verify.py"), encoding="utf-8").read(); assert src.index('m["mins"] = int(new)') < src.index("info.after_times(out)") < src.index("# تنبيهات")
 _s = info.splay; info.splay = lambda *a: G; o = {"date": "2027-01-02", "teams": T, "matches": [U("c", 1185, ch=["dx1"])], "channels": {"ad1": 1, "dx1": 1}}; info.after_times(o); info.splay = _s; eq(o["matches"][0]["channels"], ["dx1", "ad1"])
 print("OK")
