@@ -157,7 +157,24 @@ def code365(t, out):
     """قنوات 365 مكتوبة بالإنجليزي: نفس الرمز اللي يعطيه YSscores لنفس القناة. غير المعروفة نتركها"""
     for pat, ar in ((r"iraqi?\s+syriac", "العراقية السريانية"), (r"iraqi?\s+sport", "العراقية الرياضية"), (r"moroc", "الرياضية المغربية"), (r"algeria", "التلفزيون الجزائري"), (r"kuwait", "الكويت الرياضية"), (r"oman", "عمان الرياضية"), (r"jordan", "الأردن الرياضية")):
         if re.search(pat, t, re.I): return ys_code(ar, out)
-    c = ys_channel(t); return c if c in out["channels"] else ""
+    c = ys_channel(t) or ys_channel(re.sub(r"\([^)]*\)", " ", t))   # «قنوات ثمانية (Thmanyah)»: الاسم مكرر بالإنجليزي بين قوسين
+    return c if c in out["channels"] else ""
+def rows365(pg):
+    """جداول مقال 365: [(أرض، ضيف، نص القناة)]. نعرف العمود من عنوانه، لأنهم يزيدون أعمدة (1 يناير: «البطولة» أول عمود).
+    نعدّ من آخر الصف: لو عمود البطولة مدموج على كذا صف، الصفوف اللي تحته تنقص خانة من أولها"""
+    res = []
+    for tb in re.findall(r"<table.*?</table>", pg, re.S):
+        gi = ci = None
+        for tr in re.findall(r"<tr.*?</tr>", tb, re.S):
+            c = [" ".join(html.unescape(re.sub(r"<[^>]+>", " ", x)).split()) for x in re.findall(r"<t[dh].*?</t[dh]>", tr, re.S)]
+            if gi is None:
+                a = [i for i, x in enumerate(c) if "المباراة" in x or "المباريات" in x]; b = [i for i, x in enumerate(c) if re.search("القناة|القنوات", x)]
+                if a and b and a[0] != b[0]: gi, ci = a[0] - len(c), b[0] - len(c)
+                continue
+            if len(c) < max(-gi, -ci): continue
+            g = re.split(r"\s+(?:ضد|[×xX])\s+", c[gi])   # من 30 ديسمبر يكتبونها «×»
+            if len(g) == 2: res.append((g[0], g[1], c[ci]))
+    return res
 def daily365(out):
     """مقال 365 «القنوات الناقلة لمباريات اليوم …»: كل قنوات كل مباراة [(أرض، ضيف، [الرموز]، هل عرفنا كل القنوات)]"""
     d = dt.date.fromisoformat(out["date"]); res = []
@@ -169,13 +186,10 @@ def daily365(out):
         pg = S.get(urllib.parse.quote(name, safe=":/"), cache=S.SRC / f"d365_{re.sub(chr(92) + 'D', '', lm)[:14]}.html", ttl=86400)
         h1 = " ".join(re.sub(r"<[^>]+>", " ", "".join(re.findall(r"<h1.*?</h1>", pg, re.S)[:1])).split())
         if not re.search(rf"\b{d.day} {MON[d.month - 1]} {d.year}", h1): continue
-        for tr in re.findall(r"<tr.*?</tr>", pg, re.S):
-            c = [" ".join(html.unescape(re.sub(r"<[^>]+>", " ", x)).split()) for x in re.findall(r"<t[dh].*?</t[dh]>", tr, re.S)]
-            g = re.split(r"\s+(?:ضد|[×xX])\s+", c[0]) if len(c) == 3 else []   # من 30 ديسمبر يكتبونها «×»
-            if len(g) != 2: continue
-            cs = [code365(x, out) for x in re.split(r"\s*(?:/|،|\+|\|)\s*", c[2]) if x]
+        for h, a, ch in rows365(pg):
+            cs = [code365(x, out) for x in re.split(r"\s*(?:/|،|\+|\|)\s*", ch) if x]
             ok = [x for x in dict.fromkeys(cs) if x]
-            if ok: res.append((g[0], g[1], ok, all(cs)))
+            if ok: res.append((h, a, ok, all(cs)))
         if not res: HEALTH.append("مقال قنوات 365 موجود وما قرينا منه شي، يمكن شكله تغيّر")
         break
     return res

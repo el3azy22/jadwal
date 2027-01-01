@@ -44,6 +44,17 @@ eq(busy(["ad1"], ["ad2"], {}), (["ad1"], {}, ["ad2"])); eq(busy(["on"], ["on"], 
 T = {"h": {"ar": "أ"}, "w": {"ar": "ب"}}; n = lambda i: {"id": i, "home": "h", "away": "w", "mins": 1015, "status": "NS"}
 eq(len(info.differ([n("a"), n("b")], T, {"a": [{"ad1"}, {"ad1", "dx1"}], "b": [{"dx1"}, {"dx2"}]})), 2)   # رقمين لنفس المباراة، ورقم لمباراتين
 eq(info.differ([n("a")], T, {"a": [{"ad1"}, {"ad1", "dx1"}, set()]}), [])
+# مقال قنوات 365: نفس اليوم بأشكال الجدول اللي شفناها، والعمود نعرفه من عنوانه
+tb = lambda *r: "<table>" + "".join("<tr>" + "".join(f"<td>{x}</td>" for x in c) + "</tr>" for c in r) + "</table>"
+eq(info.rows365(tb(["المباراة", "التوقيت", "القناة الناقلة"], ["الاتحاد ضد التعاون", "07:00", "Thmanyah"])), [("الاتحاد", "التعاون", "Thmanyah")])
+eq(info.rows365(tb(["المباراة", "الموعد", "القناة"], ["الميناء × الشرطة", "03:30", "Iraqi Sport HD"])), [("الميناء", "الشرطة", "Iraqi Sport HD")])
+J = tb(["البطولة", "المباراة", "الموعد (بتوقيت القاهرة – EET )", "القناة الناقلة"], ["الدوري السعودي", "أبها × الفتح", "02:50", "قنوات ثمانية (Thmanyah)"], ["نيوم × الأهلي", "04:00", "ثمانية 2 (Thmanyah 2)"], ["كأس مصر", "الأهلي × بتروجت", "05:00", "أون سبورت 1 (ON Sport 1)"], ["الدوري الإنجليزي", "ليدز × إيفرتون", "10:00", "بي إن سبورتس 1 (beIN Sports HD 1)"])   # 1 يناير، والصف الثاني بطولته مدموجة
+eq(info.rows365(J)[:2], [("أبها", "الفتح", "قنوات ثمانية (Thmanyah)"), ("نيوم", "الأهلي", "ثمانية 2 (Thmanyah 2)")])
+eq(info.rows365(tb(["المباراة", "القناة", "المعلق"], ["أ × ب", "ثمانية 1", "فلان"])), [("أ", "ب", "ثمانية 1")]); eq(info.rows365(tb(["الفريق", "النقاط"], ["أ × ب", "3"])), [])
+sg = info.S.get; U = "https://www.365scores.com/ar/news/magazine/القنوات-الناقلة-لمباريات-اليوم-الجمع-58/"
+def art(t): info.S.get = lambda u, **k: f"<loc>{U}</loc><lastmod>2027-01-01T08:45:04+00:00" if "sitemap" in u else f"<h1>القنوات الناقلة لمباريات اليوم الجمعة 1 يناير 2027</h1>{t}"; info.HEALTH.clear(); return info.daily365({"date": "2027-01-01", "channels": dict.fromkeys(["t0", "t2", "on", "b1"], 1)})
+eq([(x[2], x[3]) for x in art(J)], [(["t0"], True), (["t2"], True), (["on"], True), (["b1"], True)]); eq(info.HEALTH, [])
+eq(art("<p>شكل يديد</p>"), []); eq(len(info.HEALTH), 1); info.S.get = sg   # لو تغيّر مرة ثانية ينبهنا
 import json, tempfile, pathlib
 info.CF = pathlib.Path(tempfile.mkdtemp()) / "c.json"; o = {"channels": {"dx1": 1, "dx2": 1, "ad1": 1}, "matches": [{"id": "a", "channels": ["ad1", "dx"], "com": {"ad1": "سالم علي"}}]}
 info.CF.write_text(json.dumps({"a": {"channels": {"dx2": "محمد"}, "src": ["u1"]}})); eq(info.confirmed(o), 0)                        # مصدر واحد ما يكفي
