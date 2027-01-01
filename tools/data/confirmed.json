@@ -1,42 +1,4 @@
 {
- "301-20261230-uae_wahda-uae_hatta": {
-  "channels": {
-   "ad1": "محمد الشامسي",
-   "dx": "عمر الطنيجي"
-  },
-  "src": [
-   "https://www.ysscores.com/ar/match/6366044/Al-Wahda-FC-vs-Hatta-Club",
-   "https://www.almashhad.com/article/218257510540304-sports/286419774937511-%D8%AC%D8%AF%D9%88%D9%84-%D9%85%D9%88%D8%A7%D8%B9%D9%8A%D8%AF-%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA-%D8%A7%D9%84%D9%8A%D9%88%D9%85-%D8%A7%D9%84%D8%A3%D8%B1%D8%A8%D8%B9%D8%A7%D8%A1-30122026-%D9%88%D8%A7%D9%84%D9%82%D9%86%D9%88%D8%A7%D8%AA-%D8%A7%D9%84%D9%86%D8%A7%D9%82%D9%84%D8%A9-%D9%88%D8%A7%D9%84%D9%85%D8%B9%D9%84%D9%82%D9%8A%D9%86/"
-  ]
- },
- "301-20261230-uae_shababahli-uae_kalba": {
-  "channels": {
-   "ad2": "عيسى الحربين",
-   "dx1": "عبدالحميد الجسمي"
-  },
-  "src": [
-   "https://www.ysscores.com/ar/match/6366043/Shabab-Al-Ahli-Club-vs-Kalba-FC",
-   "https://www.almashhad.com/article/218257510540304-sports/286419774937511-%D8%AC%D8%AF%D9%88%D9%84-%D9%85%D9%88%D8%A7%D8%B9%D9%8A%D8%AF-%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA-%D8%A7%D9%84%D9%8A%D9%88%D9%85-%D8%A7%D9%84%D8%A3%D8%B1%D8%A8%D8%B9%D8%A7%D8%A1-30122026-%D9%88%D8%A7%D9%84%D9%82%D9%86%D9%88%D8%A7%D8%AA-%D8%A7%D9%84%D9%86%D8%A7%D9%82%D9%84%D8%A9-%D9%88%D8%A7%D9%84%D9%85%D8%B9%D9%84%D9%82%D9%8A%D9%86/"
-  ]
- },
- "39-20261230-yk:نيوكاسل-yk:نوتينجهام فورست": {
-  "channels": {
-   "b5": "باسم الزير",
-   "tod": ""
-  },
-  "src": [
-   "https://www.ysscores.com/ar/match/5795593/Newcastle-United-vs-Nottingham-Forest",
-   "https://www.almashhad.com/article/218257510540304-sports/286419774937511-%D8%AC%D8%AF%D9%88%D9%84-%D9%85%D9%88%D8%A7%D8%B9%D9%8A%D8%AF-%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA-%D8%A7%D9%84%D9%8A%D9%88%D9%85-%D8%A7%D9%84%D8%A3%D8%B1%D8%A8%D8%B9%D8%A7%D8%A1-30122026-%D9%88%D8%A7%D9%84%D9%82%D9%86%D9%88%D8%A7%D8%AA-%D8%A7%D9%84%D9%86%D8%A7%D9%82%D9%84%D8%A9-%D9%88%D8%A7%D9%84%D9%85%D8%B9%D9%84%D9%82%D9%8A%D9%86/",
-   "https://www.kooora.com/%D9%83%D8%B1%D8%A9-%D9%82%D8%AF%D9%85/%D8%A3%D8%AE%D8%A8%D8%A7%D8%B1/%D8%AC%D8%AF%D9%88%D9%84-%D9%85%D8%A8%D8%A7%D8%B1%D9%8A%D8%A7%D8%AA-%D8%A7%D9%84%D9%8A%D9%88%D9%85-%D8%A7%D9%84%D8%A7%D9%94%D8%B1%D8%A8%D8%B9%D8%A7%D8%A1-30-%D8%AF%D9%8A%D8%B3%D9%85%D8%A8%D8%B1-2026-%D8%A7%D9%84%D9%82%D9%86%D9%88%D8%A7%D8%AA-%D8%A7%D9%84%D9%86%D8%A7%D9%82%D9%84%D8%A9-%D9%88%D8%A7%D9%84%D9%85%D8%B9%D9%84%D9%82%D9%8A%D9%86/bltf708a9f24fcf61e2"
-  ]
- },
- "308-20261231-fs:Damac-2958": {
-  "v": "مدينة الأمير سلطان بن عبدالعزيز الرياضية",
-  "src": [
-   "https://arriyadiyah.com/908134/",
-   "https://alwatan.com.sa/article/%D8%B1%D8%A7%D8%A8%D8%B7%D8%A9-%D8%A7%D9%84%D8%A3%D9%88%D9%84%D9%89-%D8%AA%D8%A4%D8%AC%D9%84-%D8%B6%D9%85%D9%83-%D9%88%D8%A7%D9%84%D8%AC%D8%A8%D9%84%D9%8A%D9%86"
-  ]
- },
  "fs:LIBYA: Premier League-20270101-fs:Al Ittihad-fs:Al Watan": {
   "drop": [
    "t1",
@@ -45,6 +7,24 @@
   "src": [
    "https://www.ysscores.com/ar/match/34039651/Al-Ittihad-SC-vs-Al-Watan-SC",
    "https://www.ysscores.com/ar/match/5970237/Al-Ittihad-Club-vs-Al-Taawoun-FC"
+  ]
+ },
+ "fs:QATAR: Emir Cup-20270101-fs:Muaither SC-fs:Al Mesaimeer": {
+  "channels": {
+   "k1": ""
+  },
+  "src": [
+   "https://www.alkass.net/tvguide",
+   "https://www.instagram.com/p/Dhny6-kFjoM/"
+  ]
+ },
+ "fs:QATAR: Emir Cup-20270101-fs:Al Kharitiyath-fs:Al Waab": {
+  "channels": {
+   "k1": ""
+  },
+  "src": [
+   "https://www.alkass.net/tvguide",
+   "https://www.instagram.com/p/Dhny6-kFjoM/"
   ]
  }
 }
