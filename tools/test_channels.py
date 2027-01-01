@@ -19,6 +19,18 @@ rows = [("u1", "السويس بتروجيت", "الشرقية إنبي", 420), (
 eq(P([("a", 1140, "بتروجت", "إنبي")], rows, 720, True), {"a": "u1"})      # اسم مكتوب بشكل ثاني، نفس البطولة والوقت
 eq(P([("a", 1300, "بتروجت", "إنبي")], rows, 720, True), {})               # وقت غير: ما نخمّن
 eq(P([("a", 1140, "بتروجت", "إنبي")], rows, None, True), {})
+# أندية بنفس الاسم في بلدين (31 ديسمبر: الاتحاد × الوطن الليبية خذت قنوات الاتحاد × التعاون السعودية)
+LY = ("ly", 1050, "الاتحاد", "الوطن", "الدوري الليبي الممتاز", "2027-01-01"); SA = ("sa", 1260, "الاتحاد", "التعاون", "دوري روشن السعودي", "2026-12-31")
+r6 = lambda u, h, a, mn, c, d: (u, h, a, mn, c, d); sa = lambda mn, c="7167": r6("usa", "الاتحاد", "التعاون", mn, c, "2026-12-31"); ly = lambda mn: r6("uly", "الاتحاد", "الوطن", mn, "999", "2027-01-01")
+for off in (None, 60):
+    for mn in (1200, None): eq(P([LY], [sa(mn)], off), {}); eq(P([LY], [sa(mn, "")], off), {}); eq(P([SA], [sa(mn)], off), {"sa": "usa"})
+eq(P([LY], [r6("usa", "الاتحاد", "الوطن", None, "7167", "2027-01-01")], 60), {})       # نفس الاسمين ونفس اليوم، بطولة ثانية
+eq(P([LY], [r6("x", "الاتحاد", "الوطن", None, "999", "2026-12-31")], 60), {})          # نفس الاسمين، يوم ثاني
+eq(P([LY, SA], [sa(None), ly(990)], 60), {"ly": "uly", "sa": "usa"}); eq(P([LY], [ly(990)]), {"ly": "uly"})
+eq(P([LY[:4]], [sa(None)[:4]]), {})                                       # بلا وقت ولا بطولة: اسم قريب ما يكفي
+eq(P([("l", 1440, "ليدز يونايتد", "إيفرتون", "الدوري الإنجليزي الممتاز", "2027-01-01")], [r6("u", "ليدز يونايتد", "إيفرتون", 1380, "6811", "2027-01-01")], 60), {"l": "u"})   # عقب نص الليل عندنا
+H = '<span id="get_date" class="filtered-date" data-date="2027-01-01T12:00:00">' + "".join(f'<a href="https://www.ysscores.com/ar/championship/{c}/X" class="champ-title"></a><div class="mb-row-shell"><a href="https://www.ysscores.com/ar/match/{i}/x" home_name="أ" away_name="ب"><b class="match-date">04:30<i>م</i></b>' for c, i in ((7167, 1), (999, 2)))
+sg = info.S.get; info.S.get = lambda *a, **k: H; eq([r[3:] for r in info.ys_list()], [(990, "7167", "2027-01-01"), (990, "999", "2027-01-01")]); info.S.get = sg
 Z = dt.timezone(dt.timedelta(hours=4)); now = dt.datetime(2026, 12, 29, 20, 0, tzinfo=Z)
 g = lambda i, mins, st="NS", ch=("jo",), com=None: {"id": i, "mins": mins, "status": st, "channels": list(ch), "com": com}
 eq(channels.due({"date": "2026-12-29", "matches": [g("بعد ساعة", 1260, com={"jo": "x"}), g("بعد أربع", 1441), g("جارية ناقصة", 1140, "LIVE"), g("جارية كاملة", 1140, "LIVE", com={"jo": "x"}), g("خالصة", 1190, "FT")]}, now), {"بعد ساعة", "جارية ناقصة"})
@@ -36,6 +48,9 @@ import json, tempfile, pathlib
 info.CF = pathlib.Path(tempfile.mkdtemp()) / "c.json"; o = {"channels": {"dx1": 1, "dx2": 1, "ad1": 1}, "matches": [{"id": "a", "channels": ["ad1", "dx"], "com": {"ad1": "سالم علي"}}]}
 info.CF.write_text(json.dumps({"a": {"channels": {"dx2": "محمد"}, "src": ["u1"]}})); eq(info.confirmed(o), 0)                        # مصدر واحد ما يكفي
 info.CF.write_text(json.dumps({"a": {"channels": {"ad1": "سالم علي", "dx2": "محمد"}, "src": ["u1", "u2"]}})); eq(info.confirmed(o), 1); eq(o["matches"][0]["com"], {"ad1": "سالم علي", "dx2": "محمد"}); eq(info.confirmed(o), 0)
+d = lambda ch, com: {"channels": {"t0": 1, "t1": 1, "jo": 1}, "matches": [{"id": "a", "channels": ch, "com": com, "yc": 1}]}
+info.CF.write_text(json.dumps({"a": {"drop": ["t1", "t0"], "src": ["u1", "u2"]}})); o = d(["t1", "t0"], {"t1": "س", "t0": "ص"}); eq(info.confirmed(o), 1); eq(o["matches"][0], {"id": "a", "channels": ["na"]}); eq(info.confirmed(o), 0)   # نشيل قناة غلط
+o = d(["t1", "jo"], {"t1": "س", "jo": "ص"}); info.confirmed(o); eq((o["matches"][0]["channels"], o["matches"][0]["com"]), (["jo"], {"jo": "ص"}))
 sv = (info.ys_list, info.ys_league); info.ys_list = lambda: []; info.ys_league = lambda *a: []
 o = {"date": "2026-12-30", "leagues": {"301": {"ar": "x"}}, "teams": T, "channels": {"ad1": 1, "ad2": 1, "dx1": 1}, "matches": [{**n("a"), "league": "301", "yc": 1, "channels": ["ad1"], "com": {"ad1": "محمد"}}]}
 info.ys_apply(o, {"a": [["ad2", "dx1"]]}); eq((o["matches"][0]["channels"], o["matches"][0]["com"]), (["ad1", "dx1"], {"ad1": "محمد"}))   # المصدر الأول ساكت
