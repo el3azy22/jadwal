@@ -309,7 +309,7 @@ def main():
             yest.append({"id": f"{r['league']}-{r['dt']:%Y%m%d}-{r['h']}-{r['a']}", "score": r["score"], "status": "FT"})
     out = {"date": today, "built": dt.datetime.now(TZ).isoformat(timespec="minutes"), "teams": teams.out,
            "leagues": {k: {"ar": v["ar"], "logo": v["logo"], "group": v["group"], "cup": v["cup"], "post": v["post"]} for k, v in L.items() if k in used},
-           "channels": cfg["channels"], "providers": cfg["providers"], "matches": rows, "yesterday": yest}
+           "channels": cfg["channels"], "watch": {k: v for k, v in cfg.get("watch", {}).items() if k[0] != "_"}, "providers": cfg["providers"], "matches": rows, "yesterday": yest}
     try:   # الملعب والمعلق والقناة الدقيقة (info.py). أي خلل هنا ما يوقف التحديث
         import info
         pf = DATA / f"day_{today}.json"; tf = DATA / "today.json"; prev = json.load(open(pf)) if pf.exists() else None

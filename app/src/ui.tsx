@@ -187,11 +187,11 @@ export function chipOf(x: Channel) {
   return { logo, own, self, lab, li, dark };
 }
 /** المربعات كلها بيضا، والكحلي بس لشعار أبيض ما له نسخة غامقة عندنا. uni: ارتفاع واحد لكل القنوات في صور المشاركة */
-export function Chip({ x, na, dim, k = 1, wide, uni }: { x?: Channel; na?: boolean; dim?: string; k?: number; wide?: number; uni?: boolean }) {
+export function Chip({ x, na, dim, k = 1, wide, uni, bare }: { x?: Channel; /** بدون إطار، لأن الزر اللي حوله هو الإطار */ bare?: boolean; na?: boolean; dim?: string; k?: number; wide?: number; uni?: boolean }) {
   if (na || !x) return <T s={12} w={500} c={dim ?? C.soft}>لم تُعلن القناة</T>;
   const { logo, own, self, lab, li, dark } = chipOf(x);
   return (
-    <View accessible accessibilityLabel={x[0]} style={[u.chip, (k !== 1 || !!wide) && { gap: 5 * k, minHeight: 26 * k, paddingVertical: 3 * k, paddingHorizontal: 8 * k, borderRadius: 8 * k, borderWidth: k, width: wide, justifyContent: 'center' }, uni && { height: 27 * k, paddingVertical: 0 }, dark ? { backgroundColor: C.deep, borderColor: '#ffffff33' } : null]}>
+    <View accessible accessibilityLabel={x[0]} style={[u.chip, (k !== 1 || !!wide) && { gap: 5 * k, minHeight: 26 * k, paddingVertical: 3 * k, paddingHorizontal: 8 * k, borderRadius: 8 * k, borderWidth: k, width: wide, justifyContent: 'center' }, uni && { height: 27 * k, paddingVertical: 0 }, dark ? { backgroundColor: C.deep, borderColor: '#ffffff33' } : null, bare && { borderWidth: 0 }]}>
       {li ? <Image source={li[0]} contentFit="contain" style={{ width: li[2] * li[1] * k, height: li[2] * k }} /> : own ? <OwnLogo o={own} h={own[2] * k} /> : logo ? <ChLogo id={logo} h={16 * k} max={54 * k} /> : null}
       {lab ? <T s={12 * k * (uni && wide ? Math.min(1, (wide / k - (own ? 39 : 16)) / 6.3 / lab.length) : 1)} w={self ? 700 : 600} c={dark ? '#fff' : C.ink} lh={17 * k} n={wide ? 1 : undefined} fit={!!wide} style={wide ? { flexShrink: 1 } : undefined}>{lab}</T> : null}
     </View>

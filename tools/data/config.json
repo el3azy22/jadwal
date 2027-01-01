@@ -703,6 +703,26 @@
    0
   ]
  },
+ "watch": {
+  "_note": "روابط المشاهدة الرسمية بس: اسم القناة، أو شعار عائلتها ← [المنصة، الرابط]. القناة اللي ما تأكدنا من رابطها ما تنكتب هني، فما تنضغط",
+  "bein": ["TOD", "https://www.tod.tv/ar/live"],
+  "TOD": ["TOD", "https://www.tod.tv/ar/live"],
+  "thm": ["ثمانية", "https://app.thmanyah.com/"],
+  "adsp": ["STARZPLAY", "https://starzplay.com/ar/admn/admnsports"],
+  "StarzPlay": ["STARZPLAY", "https://starzplay.com/ar/sports"],
+  "دبي الرياضية 1": ["دبي+", "https://www.dubaisports.ae/content/dubaisports/livestreaming/channel-1.html"],
+  "mbca": ["شاهد", "https://shahid.mbc.net/ar/livestream/MBC-Action/livechannel-400921"],
+  "shd": ["شاهد", "https://shahid.mbc.net/ar/livestream"],
+  "الشارقة الرياضية": ["مرايا", "https://maraya.sba.net.ae/ar/live/2"],
+  "الشارقة الرياضية 2": ["مرايا", "https://maraya.sba.net.ae/ar/live/14"],
+  "عُمان الرياضية": ["عين", "https://ayn.om/live/159"],
+  "الكويت الرياضية": ["51", "https://51.com.kw/live/362/%D8%A7%D9%84%D9%82%D9%86%D8%A7%D8%A9-%D8%A7%D9%84%D8%B1%D9%8A%D8%A7%D8%B6%D9%8A%D8%A9"],
+  "الرياضية المغربية": ["SNRT Live", "https://snrtlive.ma/ar/arryadia"],
+  "تمازيغت": ["SNRT Live", "https://snrtlive.ma/ar/tamazight"],
+  "العراقية الرياضية": ["شبكة الإعلام العراقي", "https://imn.iq/ar/channels/iraqi-sports"],
+  "العراقية العامة": ["شبكة الإعلام العراقي", "https://imn.iq/ar/channels/iraqia-general-1"],
+  "العراقية السريانية": ["شبكة الإعلام العراقي", "https://imn.iq/ar/channels/syriac"]
+ },
  "providers": {
   "bein": [
    "جهاز beIN",
