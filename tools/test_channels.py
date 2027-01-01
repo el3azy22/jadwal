@@ -111,4 +111,12 @@ eq(sp(U("a", 1015, ch=["ad2"]), U("b", 1015, ch=["dx1"]), U("c", 1185, ch=["ad"]
 # الترتيب: وقت المصدر الأول غلط (20:00) فما نعرف القناة، وعقب ما يتصلح (19:45) نعرفها
 eq(sp(U("c", 1200, ch=["dx1"])), ([["dx1"]], 0)); src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "verify.py"), encoding="utf-8").read(); assert src.index('m["mins"] = int(new)') < src.index("info.after_times(out)") < src.index("# تنبيهات")
 _s = info.splay; info.splay = lambda *a: G; o = {"date": "2027-01-02", "teams": T, "matches": [U("c", 1185, ch=["dx1"])], "channels": {"ad1": 1, "dx1": 1}}; info.after_times(o); info.splay = _s; eq(o["matches"][0]["channels"], ["dx1", "ad1"])
+# إبراهيم، 1 يناير: «اعرض كل المباريات حتى لو القنوات مب معلنة». 5 مباريات سورية بدت 4:00 وما طلعت إلا 4:10 لأن قناتها ما كانت معروفة
+import build
+fd, pd, others = build.S.fs_day, build.S.pinned_day, (build.S.yk_day, build.S.espn_day)
+N = ["SYRIA: Premier League", "ENGLAND: Championship", "KUWAIT: Division 1", "ENGLAND: Premier League", "JORDAN: Division 9"]
+build.S.fs_day = lambda *a, **k: [{"fs_comp": c} for c in N]; build.S.pinned_day = lambda *a: []; build.S.yk_day = build.S.espn_day = lambda *a: []
+L = build.league_table({"leagues": build.CFG_L, "fs_channels": {"KUWAIT": ["kw"]}}); eq([m["fs_comp"] for m in build.collect("2027-01-01", L, None)[-1]], N)
+eq(L["fs:KUWAIT: Division 1"]["channels"], ["na"])   # وما نخمّن قناة الدولة على الدرجة الأولى
+build.S.fs_day, build.S.pinned_day, (build.S.yk_day, build.S.espn_day) = fd, pd, others
 print("OK")

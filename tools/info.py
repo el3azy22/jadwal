@@ -779,6 +779,7 @@ def enrich(out, prev):
                     if fn:
                         T[m[sd]]["logo"] = fn; T[m[sd]]["color"] = T[m[sd]]["color"] or g[sd + "Competitor"].get("color"); blank.discard(m[sd])
                         fx = DATA / "logo_fix.json"; F = json.load(open(fx)) if fx.exists() else {}; F[m[sd]] = fn; json.dump(F, open(fx, "w"), ensure_ascii=False, indent=0)
+            if not re.search("[ء-ي]", out["leagues"][m["league"]]["ar"]) and re.search("[ء-ي]", g.get("competitionDisplayName") or ""): out["leagues"][m["league"]]["ar"] = g["competitionDisplayName"]   # بطولة عربية يديدة مب في fs_comps.json: اسمها العربي من 365 لين نسجلها
             if m["league"] in nol:
                 fn = comp_logo(g["competitionId"])
                 if fn: CL[m["league"]] = fn; out["leagues"][m["league"]]["logo"] = fn; nol.discard(m["league"])
