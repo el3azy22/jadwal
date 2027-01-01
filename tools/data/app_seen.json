@@ -2577,6 +2577,34 @@
 "n": "الطليعة",
 "p": 1
 },
+"fs:Al Thaid|united arab emirates": {
+"c": "#9732C9",
+"cc": "united arab emirates",
+"g": "cm11131v1.png",
+"in": 1,
+"k": [
+"fs:Al Thaid",
+"thaid@united arab emirates",
+"الذيد@united arab emirates"
+],
+"l": "دوري الدرجة الأولى الإماراتي",
+"n": "الذيد",
+"p": 1
+},
+"fs:Al Urooba|united arab emirates": {
+"c": "#00A651",
+"cc": "united arab emirates",
+"g": "cm11565v1.png",
+"in": 1,
+"k": [
+"fs:Al Urooba",
+"urooba@united arab emirates",
+"العروبه@united arab emirates"
+],
+"l": "دوري الدرجة الأولى الإماراتي",
+"n": "العروبة",
+"p": 1
+},
 "fs:Al Waab|qatar": {
 "c": "#2DAA4B",
 "cc": "qatar",
