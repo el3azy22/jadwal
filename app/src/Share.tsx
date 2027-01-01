@@ -6,7 +6,7 @@ import { PixelRatio, StyleSheet, useWindowDimensions, View } from 'react-native'
 import { Defs, LinearGradient as SLG, Rect, Stop } from 'react-native-svg';
 import { captureRef } from 'react-native-view-shot';
 import { useApp } from './app-context';
-import { chs, Day, Match, shown, st, State, word } from './model';
+import { Day, Match, rows, shown, st, word } from './model';
 import { postText } from './post';
 import { hm, longDay, per, tzName } from './time';
 import { Btn, Chip, Crest3D, Fill, Icon, LeagueLogo, Name, Score, Status, T } from './ui';
@@ -17,15 +17,6 @@ const RW = 140, CX = 180, CY = 248;
 /** كل القنوات بنفس المقاس: عرض المستطيل وارتفاع السطر */
 const CW = 130, ROW = 33;
 
-/** سطور القنوات: كل قناة وجنبها معلقها، والي بدون معلق تحت ثنتين ثنتين. عقب المباراة ما نعرضها */
-function rows(m: Match, d: Day, s: State) {
-  const list = s === 'ft' ? [] : chs(m, d.raw).filter(c => c !== 'na'), n = list.length, com = m.com ?? {}, all = s === 'ft' ? [] : [...new Set([...list.map(c => com[c]), ...(m.cm ?? [])].filter(Boolean))] as string[];
-  // معلق واحد على كل القنوات، أو ما نعرف قناته: القنوات فوق بعض والاسم جنبها كلها
-  const joint = all.length > 0 && (!!m.cm?.length || (n > 1 && list.every(c => com[c] === all[0]))), named = joint ? [] : list.filter(c => com[c]), left = joint ? [] : list.filter(c => !com[c]);
-  // قناة وحدة بدون معلق: سطر في نفس العمود
-  const own = named.length && left.length === 1 ? [...named, ...left] : named, rest = own === named ? left : [], tail = Array.from({ length: Math.ceil(rest.length / 2) }, (_, i) => rest.slice(i * 2, i * 2 + 2));
-  return { list, n, com, all, joint, own, tail, R: joint ? Math.max(n, all.length) : own.length + tail.length || (s === 'up' ? 1 : 0) };
-}
 /** ارتفاع البطاقة على عدد السطور (عرضها 360): من 3:4 عقب المباراة لين 9:16 */
 export const cardH = (m: Match, d: Day, now: number) => { const { R } = rows(m, d, st(m, d.raw.built, now)); return Math.min(640, Math.max(480, 440 + R * ROW + 44)); };
 

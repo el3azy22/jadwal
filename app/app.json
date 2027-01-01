@@ -7,6 +7,12 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/f3d80755-20c5-4cc7-84bc-3467bd71f3f3"
+    },
     "ios": {
       "icon": {
         "light": "./assets/icon.png",
@@ -15,7 +21,7 @@
       },
       "supportsTablet": false,
       "bundleIdentifier": "ae.el3azy.jadwal",
-      "buildNumber": "16",
+      "buildNumber": "17",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "CFBundleDevelopmentRegion": "ar",
@@ -90,7 +96,8 @@
           "groupIdentifier": "group.ae.el3azy.jadwal",
           "bundleIdentifier": "ae.el3azy.jadwal.widget"
         }
-      ]
+      ],
+      "./plugins/notify"
     ],
     "owner": "el3azy22",
     "extra": {

@@ -392,6 +392,13 @@
    },
    "Watch iT"
   ],
+  "onp": [
+   "ON Sport Plus",
+   "ons",
+   0,
+   {},
+   "Watch iT"
+  ],
   "onm": [
    "ON Sport Max",
    "ons",
@@ -434,7 +441,7 @@
     "du": 501,
     "elife": 701
    },
-   "ADtv"
+   "STARZPLAY"
   ],
   "ad2": [
    "أبوظبي الرياضية 2",
@@ -444,7 +451,7 @@
     "du": 502,
     "elife": 702
    },
-   "ADtv"
+   "STARZPLAY"
   ],
   "dx1": [
    "دبي الرياضية 1",
@@ -455,7 +462,7 @@
     "du": 551,
     "elife": 711
    },
-   "Dubai Sports"
+   "دبي+"
   ],
   "dx2": [
    "دبي الرياضية 2",
@@ -466,7 +473,7 @@
     "du": 552,
     "elife": 712
    },
-   "Dubai Sports"
+   "دبي+"
   ],
   "bn": [
    "beIN SPORTS",
@@ -687,7 +694,8 @@
    {},
    0
   ],
-  "ad": ["أبوظبي الرياضية", "adsp", 1, {}, "ADtv"], "dx": ["دبي الرياضية", "dxbs", 1, {}, "Dubai Sports"], "shj": ["الشارقة الرياضية", 0, 0, {}, 0],
+  "ad": ["أبوظبي الرياضية", "adsp", 1, {}, "STARZPLAY"], "dx": ["دبي الرياضية", "dxbs", 1, {}, "دبي+"], "shj": ["الشارقة الرياضية", 0, 0, {}, 0],
+  "lby": ["ليبيا الرياضية", 0, 0, {}, 0],
   "kw": [
    "الكويت الرياضية",
    0,
@@ -807,6 +815,7 @@
  },
  "_fs_channels_note": "قنوات بطولات Flashscore التي ليست في leagues: المفتاح بداية اسم البطولة في fs_comps.json. bn = شبكة beIN بدون رقم قناة مؤكد.",
  "fs_channels": {
+  "LIBYA: Premier League": ["lby"],
   "EUROPE: Conference League": [
    "bn",
    "tod"

@@ -1,0 +1,36 @@
+# مشروع صغير يجرب صورة الإشعار على آيفون تجريبي: xcodegen ثم xcodebuild test (.github/workflows/notify-look.yml)
+name: NotifyTest
+options: { bundleIdPrefix: ae.el3azy.test, deploymentTarget: { iOS: "16.4" } }
+settings: { SWIFT_VERSION: "5.0", CODE_SIGN_IDENTITY: "-", TARGETED_DEVICE_FAMILY: "1", MARKETING_VERSION: "1.0", CURRENT_PROJECT_VERSION: "1" }
+targets:
+  Host:
+    type: application
+    platform: iOS
+    sources:
+      - Host.swift
+      - gen/Assets.xcassets
+      - cases.json
+      - path: ../../ios/JadwalNotify
+        excludes: [Info.plist, NotificationViewController.swift, crests]
+      - { path: ../../ios/JadwalNotify/crests, type: folder }
+    info: { path: gen/Host.plist, properties: { CFBundleDisplayName: "جدول المباريات", UILaunchScreen: {} } }
+    settings: { ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon }
+    dependencies: [{ target: Notify }]
+  Notify:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: ../../ios/JadwalNotify
+        excludes: [Info.plist, crests]
+      - { path: ../../ios/JadwalNotify/crests, type: folder }
+    settings: { INFOPLIST_FILE: ../../ios/JadwalNotify/Info.plist, PRODUCT_BUNDLE_IDENTIFIER: ae.el3azy.test.Host.notify, APPLICATION_EXTENSION_API_ONLY: "YES", OTHER_LDFLAGS: "-Wl,-needed_framework,UserNotificationsUI" }
+  UITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests.swift]
+    settings: { GENERATE_INFOPLIST_FILE: "YES" }
+    dependencies: [{ target: Host }]
+schemes:
+  Host:
+    build: { targets: { Host: all, UITests: [test] } }
+    test: { targets: [UITests] }

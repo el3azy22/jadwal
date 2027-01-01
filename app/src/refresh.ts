@@ -8,7 +8,7 @@ import { updateWidget } from './widget';
 /** التنبيهات والودجت من نفس البيانات */
 export async function sync(s: Settings, days: Day[], f: TeamsFile | null) {
   const nt = f?.nt ?? [];
-  await Promise.all([schedule(plan(s, days, nt)), updateWidget(s, days, nt).catch(e => console.warn('widget', e))]);
+  await Promise.all([schedule(plan(s, days, nt), s), updateWidget(s, days, nt).catch(e => console.warn('widget', e))]);
 }
 /** تحديث كامل بالخلفية */
 export async function refreshAll() {

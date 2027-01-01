@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { BASE } from './config';
-import { NextFile, Pick, Raw, TeamsFile } from './model';
+import { Fresh, NextFile, Pick, Raw, TeamsFile } from './model';
 import { setZone } from './time';
 
 export type Settings = {
@@ -52,6 +52,14 @@ export async function fetchTeams(): Promise<TeamsFile | null> {
 /** عنوان سيرفر الأهداف. فاضي = الخاصية مغلقة وما يظهر منها شي */
 export async function fetchPush(): Promise<string> {
   try { const u = (await fetchJson<{ url?: string }>('push.json')).url ?? ''; put('push:url', u); return u; } catch { return (await get<string>('push:url')) ?? ''; }
+}
+/** النتائج والهدافين من سيرفر الأهداف على طول. نسألها بس عقب إشعار هدف */
+export async function fetchGoals(url: string): Promise<Record<string, Fresh> | null> {
+  const ac = new AbortController(), id = setTimeout(() => ac.abort(), 8000);
+  try {
+    const r = await fetch(`${url}/goals?t=${Date.now()}`, { /* بدون t يرجع لنا الآيفون جواب محفوظ من 20 ثانية */ signal: ac.signal }); if (!r.ok) return null;
+    return Object.fromEntries(Object.entries((await r.json()) as Record<string, Fresh>).filter(([, v]) => Array.isArray(v?.s) && v.at > 0));
+  } catch { return null; } finally { clearTimeout(id); }
 }
 export async function fetchNext(): Promise<NextFile | null> {
   try { const f = await fetchJson<NextFile>('next.json'); put('next', f); return f; } catch { return get<NextFile>('next'); }
