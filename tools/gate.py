@@ -13,7 +13,7 @@ DATA = pathlib.Path(__file__).resolve().parent / "data"
 def load(n, d):
     try: return json.load(open(DATA / n))
     except (OSError, ValueError): return d
-HOME = {"t": "SAUDI ARABIA", "kw": "KUWAIT", "ma": "MOROCCO", "dz": "ALGERIA", "jo": "JORDAN", "om": "OMAN", "k": "QATAR", "ad": "UNITED ARAB EMIRATES", "dx": "UNITED ARAB EMIRATES", "shj": "UNITED ARAB EMIRATES", "on": "EGYPT", "onp": "EGYPT", "onm": "EGYPT"}   # قناة محلية ← دولتها. beIN وشاهد وMBC للكل
+HOME = {"t": "SAUDI ARABIA", "kw": "KUWAIT", "lby": "LIBYA", "ma": "MOROCCO", "dz": "ALGERIA", "jo": "JORDAN", "om": "OMAN", "k": "QATAR", "ad": "UNITED ARAB EMIRATES", "dx": "UNITED ARAB EMIRATES", "shj": "UNITED ARAB EMIRATES", "on": "EGYPT", "onp": "EGYPT", "onm": "EGYPT"}   # قناة محلية ← دولتها. beIN وشاهد وMBC للكل
 ARAB = set(HOME.values()) | {"LIBYA", "TUNISIA", "IRAQ", "SYRIA", "LEBANON", "BAHRAIN", "SUDAN", "YEMEN", "PALESTINE", "MAURITANIA", "SOMALIA", "DJIBOUTI"}
 GENERIC = {"b": "bn", "x": "bn", "ad": "ad", "dx": "dx", "k": "k", "t": "t0"}   # رقم مشكوك فيه ← اسم الشبكة
 MATCH = 105   # أقصر وقت تاخذه مباراة كاملة مع الاستراحة
