@@ -97,4 +97,18 @@ TK = {k: {"ar": k, "k": [e + "@qatar"]} for k, e in (("معيذر", "muaither"),
 eq(of(mo("a", "معيذر", "مسيمير", 1035, ["na"]), mo("b", "الخريطيات", "الوعب", 1200, ["na"]), rows=K, T=TK), ([(["k1"], None), (["k1"], None)], []))   # توقيت الدوحة، والأرض والضيف مقلوبين، والبث مكرر على 1 و4
 so, sg = info.S.get, info.HEALTH[:]; info.HEALTH.clear(); info.S.get = lambda *a, **k: "{}"; eq(info.official(dt.datetime.now(Z).date().isoformat()), []); eq(len(info.HEALTH) >= 1, True); info.S.get = so; info.HEALTH[:] = sg   # تغيّر شكل الجدول: ينبهنا
 info.CF.write_text(json.dumps({"a": {"channels": {"dx2": "محمد"}, "official": True, "src": ["u1"]}})); o = {"channels": {"dx2": 1}, "matches": [{"id": "a", "channels": ["na"]}]}; eq(info.confirmed(o), 1); eq((o["matches"][0]["channels"], o["matches"][0].get("com")), (["dx2"], None))   # جدول القناة يكفي للقناة، مب للمعلق
+# روابط المباراة نفسها في TOD وثمانية (watch.py): الفريقين بترتيبهم واليوم، وأي شك = بلا رابط
+import watch
+tod = lambda slug, ar, day, lg="football/premier-league/regular-season": f'<a aria-label="{ar}" class="x" href="https://www.tod.tv/ar/sports/{lg}/{slug}"><div>10:00</div> <div>{day}</div></a>'
+PG = tod("liverpool-vs-coventry-city-5051582", "ليفربول ضد كوفنتري سيتي", "2 يناير 2027") + tod("rayo-vallecano-vs-atl-tico-de-madrid-5054700", "رايو فاييكانو ضد أتليتكو مدريد", "2 يناير 2027") + tod("manchester-city-vs-tottenham-hotspur-5051578", "مانشستر سيتي ضد توتنهام", "3 يناير 2027")
+TR = watch.rows_tod(PG + tod("a-vs-b-5051999", "أ ضد ب", "بلا تاريخ") + tod("denver-nuggets-vs-phoenix-suns-5065680", "دنفر ضد فينكس", "2 يناير 2027", "basketball/nba")); eq(len(TR), 3)
+WT = {"l": {"ar": "ليفربول", "k": ["40", "liverpool@england"]}, "c": {"ar": "كوفنتري سيتي", "k": ["coventry@england"]}, "r": {"ar": "رايو فاييكانو", "k": ["rayo vallecano@spain"]}, "a": {"ar": "أتلتيكو مدريد", "k": ["atletico madrid@spain"]}, "u": {"ar": "مانشستر يونايتد", "k": ["manchester united@england"]}, "t": {"ar": "توتنهام", "k": ["tottenham@england"]}, "ab": {"ar": "أبها", "k": ["abha@saudi arabia"]}, "f": {"ar": "الفتح", "k": ["fateh@saudi arabia"]}}
+def wd(h, a, ch, day="2027-01-02", mins=1140): return {"date": day, "teams": WT, "matches": [{"id": "m", "home": h, "away": a, "mins": mins, "channels": ch}]}
+WL = lambda *a, **k: [u.split("/")[-1] for u in watch.match(wd(*a, **k), "TOD", TR).values()]
+eq(WL("l", "c", ["b2", "tod"]), ["liverpool-vs-coventry-city-5051582"]); eq(WL("r", "a", ["b3"]), ["rayo-vallecano-vs-atl-tico-de-madrid-5054700"])
+eq(WL("c", "l", ["tod"]), []); eq(WL("u", "t", ["tod"], day="2027-01-03"), []); eq(WL("l", "c", ["tod"], day="2027-01-06"), []); eq(WL("l", "c", ["on"]), [])   # الترتيب، الفريق، اليوم، القناة
+eq(watch.match(wd("l", "c", ["tod"]), "TOD", TR + [("https://x", ["ليفربول"], ["كوفنتري سيتي"], dt.date(2027, 1, 2), None)]), {})   # صفحتين لنفس المباراة: ما نختار
+TH = watch.rows_thm('<a class="g" href="https://app.thmanyah.com/match/8uw20h?event_source=home"><span class="sr-only">أبها ضد الفتح. مباراة قادمة. اليوم | 7:50 ص.</span></a><a href="https://app.thmanyah.com/match/9x?e=1">عرض التفاصيل</a>', dt.date(2027, 1, 1)); eq(len(TH), 1)
+th = lambda **k: list(watch.match(wd("ab", "f", ["t3", "t0"], day="2027-01-01", **k), "ثمانية", TH).values()); eq(th(mins=1010), ["https://app.thmanyah.com/match/8uw20h"]); eq(th(mins=1035), [])
+x = wd("l", "c", ["tod"]); eq((watch.put(x, {"m": {"TOD": "u"}}), x["matches"][0]["w"], watch.put(x, {"m": {"TOD": "u"}}), watch.put(x, {}), "w" in x["matches"][0]), (True, {"TOD": "u"}, False, True, False))
 print("OK")

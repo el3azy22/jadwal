@@ -32,6 +32,8 @@ else:
     sh("live.py")
     try: sh("channels.py")   # القناة والمعلق للمباريات القريبة، كل لفة
     except subprocess.TimeoutExpired: pass
+try: sh("watch.py")   # رابط صفحة المباراة في TOD وثمانية (تنقرا مرة في الساعة). تعثرها ما يأثر على شي
+except subprocess.TimeoutExpired: pass
 try:
     if st.get("players") != str(day) and cur and sh("players.py", str(day)): st["players"] = str(day); json.dump(st, open(ST, "w"))   # أسماء اللاعبين بالعربي للأهداف، مرة في اليوم
     sh("goals.py", str(day), str(OUT / "data"))
