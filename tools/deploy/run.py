@@ -3,7 +3,7 @@
 الأماكن: الصفحة في جذر المستودع (index.html, a, c, data)، والأدوات في tools/ (فيها هذا الملف داخل deploy/). tools/c رابط رمزي إلى ../c.
 البناء الكامل (المواعيد والقنوات والمعلقون، اليوم وغداً): 3:20 فجراً ثم كل ساعة من 6:05 صباحاً إلى 2:05 فجراً، وإعادة محاولة بعد 20 دقيقة لو فشل. غير ذلك: live.py وقت المباريات.
 python3 deploy/run.py  ← لفة وحدة، تطبع CHANGED لو في شي ينرفع"""
-import json, pathlib, shutil, subprocess, sys, datetime as dt, filecmp
+import hashlib, json, pathlib, shutil, subprocess, sys, datetime as dt, filecmp
 R = pathlib.Path(__file__).resolve().parents[1]; OUT = pathlib.Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else R.parent
 TZ = dt.timezone(dt.timedelta(hours=4)); now = dt.datetime.now(TZ); day = (now - dt.timedelta(hours=3, minutes=20)).date()   # 3:20 لا 3:00: مصدر النتائج يتأخر دقايق لين يقلب على اليوم اليديد، فكانت مباريات أمس تدخل بتاريخ اليوم
 ST = R / "data/run_state.json"; st = json.load(open(ST)) if ST.exists() else {}
@@ -11,8 +11,11 @@ def sh(*a): print("$", *a, flush=True); return subprocess.run([sys.executable, *
 marks = [dt.datetime.combine(day, dt.time(3, 20), TZ)] + [dt.datetime.combine(day, dt.time(6, 5), TZ) + dt.timedelta(hours=h) for h in range(21)]   # كل ساعة من 6 الصبح لين 2 الفجر
 last = max([x for x in marks if x <= now], default=marks[0]).isoformat()
 tj = R / "data/today.json"; cur = json.load(open(tj))["date"] if tj.exists() else ""
-if (st.get("full") != last or cur != str(day)) and now.timestamp() - st.get("try", 0) > 1200:
-    st["try"] = now.timestamp()
+# تصليح نزل على main: بناء كامل في نفس اللفة، ما ننطر الساعة الجاية (إبراهيم، 1 يناير: «المفروض نفس اللحظة»). next_wait.py يقطع الانتظار لنفس الملفات
+from next_wait import BUILD
+code = hashlib.md5(b"".join((R.parent / f).read_bytes() for f in BUILD if (R.parent / f).exists())).hexdigest(); fixed = st.get("code") != code
+if fixed or (st.get("full") != last or cur != str(day)) and now.timestamp() - st.get("try", 0) > 1200:
+    st["try"] = now.timestamp(); st["code"] = code   # مرة وحدة لكل تصليح، حتى لو تعثر البناء
     if sh("build.py", str(day), "--no-details"):
         st["full"] = last
         sh("build.py", str(day + dt.timedelta(1)), "--day-only", "--no-details")
