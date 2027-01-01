@@ -4950,9 +4950,9 @@
 "p": 0
 },
 "fs:Kaedi|mauritania": {
-"c": null,
+"c": "#FF7E00",
 "cc": "mauritania",
-"g": "",
+"g": "fxkaedi.png",
 "in": 1,
 "k": [
 "Kaedi@mauritania",
@@ -5883,9 +5883,9 @@
 "p": 1
 },
 "fs:Pompiers|mauritania": {
-"c": null,
+"c": "#E40615",
 "cc": "mauritania",
-"g": "",
+"g": "fxpompiers.png",
 "in": 1,
 "k": [
 "Pompiers@mauritania",
