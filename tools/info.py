@@ -268,6 +268,95 @@ def apply_guide(out, old):
             m["channels"] = ["bn"] + [c for c in m["channels"] if not re.fullmatch(r"b\d", c)]
     print(f"جدول beIN: {len(G)} بث مباشر، طابقنا {n} مباراة")
 
+# ---------- الجداول الرسمية للكأس ودبي الرياضية: يكفي جدول القناة بروحه (إذن إبراهيم الدايم، 1 يناير 2027) ----------
+ALKASS = "https://shoofapi.alkass.net/Mix/tv-guide-web.php?channel_name=%s"   # نفس اللي تقراه صفحة alkass.net/tvguide. اليوم الحالي بس، بتوقيت الدوحة
+KAS = ("one", "two", "three", "four", "five", "six", "seven", "eight")
+DUBAI = "https://d1vr1mlm6fadud.cloudfront.net/content/channels/%s?region=US&maxParentalRatings=18&language=en-US&platform=web&byListingTime=%d~%d"   # دليل دبي+ (dubaiplus.net/epg)، 72 ساعة بالكثير
+DXB = {"dx1": 702096936067, "dx2": 702096936079}
+NOTFOOT = r"basket|volley|hand\s?ball|futsal|rugby|women|ladies|girls|padel|tennis|\bu-?\d\d\b|youth|reserve|beach|highlight|magazine|studio|سيدات|سلة|طائرة|ملخص"
+def rows_kas(s, code, day):
+    """[(بداية، نهاية بدقايق الإمارات، العنوان، الرمز)]"""
+    t0 = dt.datetime.fromisoformat(day); mn = lambda x: int((dt.datetime.fromisoformat(x[:19]) - t0).total_seconds() / 60) + 60
+    return [(mn(x["start_time"]), mn(x["end_time"]), html.unescape(x.get("name") or ""), code) for x in json.loads(s)]
+def rows_dxb(s, code, day):
+    t0 = dt.datetime.fromisoformat(day + "T00:00:00+04:00").timestamp(); mn = lambda x: int((x / 1000 - t0) / 60)
+    return [(mn(x["startTime"]), mn(x["endTime"]), x["program"]["title"], code) for x in json.loads(s)["entries"][0]["listings"]]
+def official(day, ttl=3000):
+    """كل برامج القنوات الرسمية في هاليوم. قناة ما انقرت أو تغيّر شكلها: ما ناخذ منها شي وينبهنا status.json"""
+    now = dt.datetime.now(dt.timezone(dt.timedelta(hours=4))); t0 = dt.datetime.fromisoformat(day + "T00:00:00+04:00"); out = []; bad = []
+    jobs = [(c, DUBAI % (i, t0.timestamp() * 1000, (t0.timestamp() + 30 * 3600) * 1000), rows_dxb) for c, i in DXB.items()] if t0 < now + dt.timedelta(days=2) else []
+    if day == (now - dt.timedelta(hours=1)).date().isoformat(): jobs += [(f"k{i}", ALKASS % n, rows_kas) for i, n in enumerate(KAS, 1)]   # جدولهم لليوم بس: باكر ما نسأله
+    for c, u, f in jobs:
+        try: r = f(S.get(u, cache=S.SRC / f"of_{c}_{day}.json", ttl=ttl), c, day)
+        except Exception as e: print("جدول رسمي تعذّر", c, repr(e)); r = []
+        if r: out += r
+        else: bad.append(c)
+    for k, nm in (("dx", "دبي الرياضية"), ("k", "الكأس")):
+        x = [c for c in bad if net(c) == k]
+        if x: HEALTH.append(f"جدول {nm} الرسمي ما انقرا ({'، '.join(x)})")
+    return out
+def title_teams(t):
+    """عنوان البرنامج ← (أرض، ضيف) بالإنجليزي، أو None إذا مب مباراة كرة قدم"""
+    if re.search(NOTFOOT, t, re.I): return None
+    x = re.split(r"\s+(?:vs?\.?|×|x)\s+", t, flags=re.I)
+    if len(x) != 2: return None
+    a = re.split(r"\s[-–]\s|[()]", re.sub(r"\((?:UAE|Qatar|Oman|KSA|Kuwait|Bahrain|Iraq|Saudi Arabia)\)", " ", x[0]))[-1]
+    b = re.split(r"[()]|\bUAE\b|\s20\d\d|\s[-–]\s", x[1])[0]
+    return (a.strip(), b.strip()) if a.strip() and b.strip() else None
+def same_team(keys, name, left=True):
+    """اسم الفريق في العنوان هو فريقنا؟ قبله ممكن يكون اسم البطولة («AMIR CUP Mesaimeer»)، فنقارن آخر الكلمات للأرض وأولها للضيف"""
+    from build import norm_en
+    w = norm_en(name).split(); cut = [" ".join(w[-i:] if left else w[:i]) for i in range(1, min(len(w), 4) + 1)]
+    for k in {norm_en(k.split("@")[0]) for k in keys if "@" in k and re.match("[a-z]", k)}:
+        if not k: continue
+        if any(k == c or (min(len(k), len(c)) >= 5 and difflib.SequenceMatcher(None, k, c).ratio() >= .82) for c in cut): return True
+        if w and len(" ".join(w)) >= 4 and set(w) <= set(k.split()): return True   # «Kalba» عندنا «ittihad kalba»
+    return False
+def off_match(M, T, rows, late=10):
+    """{المباراة: [رموز القنوات]}. الفريقين لازم يتطابقون، والبرنامج يبدا مع المباراة (الإعادة وقتها غير) ويغطيها كاملة"""
+    res = {}; R = [(a, b, tt, c) for a, b, t, c in rows if (tt := title_teams(t))]
+    for m in M:
+        H, A = T[m["home"]]["k"], T[m["away"]]["k"]
+        for a, b, (x, y), c in R:
+            if not (m["mins"] - 45 <= a <= m["mins"] + late and b >= m["mins"] + 90): continue
+            if (same_team(H, x) and same_team(A, y, False)) or (same_team(A, x) and same_team(H, y, False)): res.setdefault(m["id"], set()).add(c)
+    return {k: sorted(v) for k, v in res.items()}
+def apply_official(out, ids=None, ttl=3000):
+    """نحط القناة اللي أعلنتها في جدولها. لو عندنا من مصدر ثاني رقم غيره: ما نبدله، ونكتبه في DIFFER عشان ينسأل إبراهيم. يرجع عدد اللي تغيرت"""
+    M, T = out["matches"], out["teams"]; todo = [m for m in M if m["status"] not in ("FT", "PST") and (ids is None or m["id"] in ids)]
+    if not todo: return 0
+    rows = official(out["date"], ttl); hit = off_match(M, T, rows); near = off_match(M, T, rows, 60); n = 0
+    nm = lambda m: f"{T[m['home']]['ar']} × {T[m['away']]['ar']}"
+    for m in todo:
+        b = (list(m["channels"]), dict(m.get("com") or {})); cs = hit.get(m["id"], [])
+        for k in ("dx", "k"):
+            o = [c for c in cs if net(c) == k and c in out["channels"]]; have = [c for c in m["channels"] if net(c) == k]; num = [c for c in have if c != k]
+            if not o:
+                # الجدول انقرا وقت المباراة وما فيه المباراة، واحنا كاتبين القناة
+                on = {c for a, e, _, c in rows if net(c) == k and a <= m["mins"] + 45 < e}
+                if have and m["status"] == "NS" and on >= (set(DXB) if k == "dx" else set(num) or {"k1"}) and m["id"] not in near: DIFFER.append(f"{nm(m)}: كاتبين {'+'.join(have)} وجدول القناة الرسمي ما فيه المباراة")
+                continue
+            if num and not set(num) & set(o):
+                if m.get("yc") and not set(num) & set(m.get("ofc") or []):
+                    DIFFER.append(f"{nm(m)}: عندنا {'+'.join(num)} وجدول القناة الرسمي {'+'.join(o)}"); continue
+            new = [c for c in num if c in o] or (o[:1] if k == "k" else o)   # الكأس تكرر نفس البث على أكثر من قناة: نكتب الأولى
+            if k == "dx": new = list(dict.fromkeys(new + o))
+            i = m["channels"].index(have[0]) if have else None; com = dict(m.get("com") or {}); old = [com.pop(c) for c in have if c in com and c not in new]
+            rest = [c for c in m["channels"] if c not in have and c != "na"]; i = len([c for c in rest if c != "tod"]) if i is None else i
+            m["channels"] = rest[:i] + new + rest[i:]; m["yc"] = 1; m["ofc"] = [c for c in m.get("ofc") or [] if net(c) != k] + new
+            if old and len(new) == 1 and new[0] not in com: com[new[0]] = old[0]
+            elif old: m["com"] = com; place(m, (m.get("cm") or []) + old); com = m.get("com") or {}
+            if com: m["com"] = com
+            else: m.pop("com", None)
+        n += b != (m["channels"], m.get("com") or {})
+    for m in todo:   # رقم أعلنته القناة لمباراة، وكاتبينه لمباراة ثانية في نفس الوقت: الثانية تبقى باسم الشبكة بلا رقم
+        for c in [c for c in m["channels"] if net(c) in ("dx", "k") and c != net(c) and c not in hit.get(m["id"], []) and net(c) in out["channels"]]:
+            if any(c in hit.get(o["id"], []) and abs(o["mins"] - m["mins"]) < 105 for o in M if o is not m):
+                m["channels"] = list(dict.fromkeys(net(c) if x == c else x for x in m["channels"])); n += 1
+                if c in (m.get("com") or {}): m["com"] = {net(c) if x == c else x: v for x, v in m["com"].items()}
+    print(f"الجداول الرسمية (دبي والكأس): {len(rows)} برنامج، طابقنا {len(hit)} مباراة، وتغيّر {n}")
+    return n
+
 # ---------- شعارات الأندية الحالية من 365scores (رقم النسخة يتغير مع كل شعار جديد، فالتحديث تلقائي) ----------
 KEEP = json.load(open(DATA / "logo_keep.json")) if (DATA / "logo_keep.json").exists() else {}   # شعار معتمد يدوياً: معرّف الفريق ← ملف. له الأولوية دائماً
 LV = DATA / "logo365.json"
@@ -458,6 +547,7 @@ def differ(M, T, by):
 CF = DATA / "confirmed.json"
 def confirmed(out):
     """قناة أو معلق تأكدنا منه من مصدرين وكتبناه في data/confirmed.json: {معرّف المباراة: {"channels": {القناة: المعلق أو ""}, "src": [روابط]}}. أقوى من كل المصادر.
+    "official": true: الرابط جدول القناة الناقلة نفسها، ويكفي بروحه للقناة (إذن إبراهيم 1 يناير 2027)
     "drop": [قنوات] تشيل قناة غلط ومعلقها (قناة مباراة ثانية دخلت على هذي)، لأن المصدر الساكت ما يمسح"""
     try: F = json.load(open(CF))
     except Exception as e: print("confirmed.json:", repr(e)); return 0
@@ -470,7 +560,9 @@ def confirmed(out):
             else: m.pop("com", None)
             if m["channels"] == ["na"]: m.pop("yc", None); m.pop("cm", None)
         ch = {c: (k or "").strip() for c, k in (x.get("channels") or {}).items() if c in out["channels"] and c not in ("na", "tod")}
-        if len(set(x.get("src") or [])) < 2: continue
+        solo = len(set(x.get("src") or [])) < 2
+        if solo and not (x.get("official") and x.get("src")): continue   # جدول القناة الرسمي يكفي بروحه للقناة بس، مب للمعلق ولا الملعب
+        if solo: x = {"channels": x.get("channels")}; ch = {c: (m.get("com") or {}).get(c, "") for c in ch}
         if x.get("v") and m.get("v") != x["v"]: m["v"] = x["v"]; n += 1   # ملعب مؤكد
         if not ch: continue
         b = (m["channels"], m.get("com")); com = {c: k for c, k in ch.items() if known(k)}
@@ -516,7 +608,7 @@ def ys_apply(out, seen=None, extra=None, ids=None, ttl=3000):
         if not src and not others and not more1: continue
         b = (list(m["channels"]), dict(com))
         had = m["channels"] if m.get("yc") or not src else [c for c in m["channels"] if c in ("tod", "shd")]   # القناة الثابتة للبطولة تخمين: أول ما المصدر يسمّي القناة ناخذ كلامه
-        chs = merge(had, src, others, m.get("g") or ()) if src else had
+        chs = merge(had, src, others, (m.get("g") or []) + (m.get("ofc") or [])) if src else had
         if src and not m.get("yc") and "shd" in chs and "mba" in chs: chs = [c for c in chs if c != "shd"] + ["shd"]
         if not src:   # المصدر الأول ساكت: نضيف من الثاني وما نمسح
             for o in others: chs = merge(chs, [c for c in o if c in chs or not any(net(x) == net(c) and x not in (net(x), "bn") for x in chs)], [])   # رقم عندنا من قبل ما يبدله مصدر ثاني بروحه (30 ديسمبر: 365 بدّل أبوظبي 1 و2 والمعلقين طاحوا)
@@ -535,7 +627,7 @@ def ys_apply(out, seen=None, extra=None, ids=None, ttl=3000):
     lost = [f"{T[m['home']]['ar']} × {T[m['away']]['ar']}" for m in M if m["league"] in YS_ONLY and m["status"] != "FT" and not got.get(m["id"]) and (ids is None or m["id"] in ids)]
     if lost and rows and ids is None: print("YSscores: مباريات إماراتية ما انقرت:", lost)
     votes = {}
-    if ids is None: DIFFER.extend(differ(M, T, {m["id"]: [{c for c, _ in got.get(m["id"], [])}, *map(set, seen.get(m["id"], []))] for m in M}))
+    if ids is None: DIFFER.extend(differ(M, T, {m["id"]: [{c for c, _ in got.get(m["id"], [])}, *map(set, seen.get(m["id"], [])), set(m.get("ofc") or [])] for m in M}))
     for m in M:
         for o in [{c for c, _ in got.get(m["id"], [])}, *map(set, seen.get(m["id"], []))]:
             for c in o: votes[m["id"], c] = votes.get((m["id"], c), 0) + 1
@@ -561,6 +653,7 @@ def enrich(out, prev):
         o = old.get(m["id"], {})
         if o.get("cm"): m["cm"] = o["cm"]
         if o.get("g"): m["g"] = o["g"]
+        if o.get("ofc"): m["ofc"] = o["ofc"]
         if o.get("v"): m["v"] = clean(o["v"])
         if m["league"] in YS_ONLY and not o.get("yc"): o = {}   # نسخة قديمة بقنوات ثابتة: ما نحملها
         if o.get("com"): m["com"] = {c: n for c, n in o["com"].items() if known(n)}; m["channels"] = o["channels"]
@@ -609,6 +702,8 @@ def enrich(out, prev):
     except Exception as e: print("YSscores:", repr(e)); HEALTH.append("قراءة القنوات والمعلقين تعطّلت")
     try: apply_guide(out, old)
     except Exception as e: print("جدول beIN:", repr(e))
+    try: apply_official(out)
+    except Exception as e: print("الجداول الرسمية:", repr(e)); HEALTH.append("قراءة الجداول الرسمية للقنوات تعطّلت")
     confirmed(out)
     need = [m for m in M if not m.get("v")]; nol = {m["league"] for m in M if not out["leagues"][m["league"]]["logo"]}
     for l in list(nol):

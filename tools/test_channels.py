@@ -68,4 +68,33 @@ info.ys_apply(o, {"a": [["ad2", "dx1"]]}); eq((o["matches"][0]["channels"], o["m
 si = info.ys_info; info.ys_list = lambda: [("u", "أ", "ب", 955)]; info.ys_info = lambda u, t=0: [("أبو ظبي الرياضية 1", "محمد الشامسي")]
 o["matches"][0].update(channels=["na"]); [o["matches"][0].pop(k, None) for k in ("com", "yc")]; info.ys_apply(o, {}); eq(o["matches"][0].get("com"), {"ad1": "محمد الشامسي"}); info.ys_info = si   # الدوري الإماراتي من صفحة اليوم
 info.ys_list, info.ys_league = sv; info.HEALTH.clear()
+# الجداول الرسمية: عناوين وأوقات حقيقية من جدول دبي الرياضية (30 ديسمبر إلى 3 يناير) والكأس (1 يناير)
+tt = info.title_teams
+eq(tt("Al-Wasl vs Al-Nasr  UAE ADNOC Pro League 2026/27"), ("Al-Wasl", "Al-Nasr")); eq(tt("(Hatta vs Shabab Al-Ahli  ) UAE ADNOC Pro League 2026/27"), ("Hatta", "Shabab Al-Ahli"))
+eq(tt("UAE Div.1 Football League 2026 – R15 - Thaid vs Bataeh"), ("Thaid", "Bataeh")); eq(tt("Gulf Champions League Al-Shabab (Oman) vs. Al-Duhail (Qatar)")[1], "Al-Duhail")
+for x in ("Sharjah vs Al-Wasl (UAE Basketball League – R9)", "UAE Futsal League – R7 - Kalba vs Shabab Al-Ahli", "WASL BASKETBALL Al-Arabi (Qatar) × Al-Hikma (Lebanon)", "AMIR CUP Studio", "News"): eq(tt(x), None)
+ms = lambda a: int(dt.datetime.fromisoformat(a + "+04:00").timestamp() * 1000)
+dxj = lambda *r: json.dumps({"entries": [{"listings": [{"startTime": ms(a), "endTime": ms(b), "program": {"title": x}} for a, b, x in r]}]})
+R = info.rows_dxb(dxj(("2026-12-30T16:55", "2026-12-30T18:55", "Shabab Al-Ahli vs Kalba (UAE ADNOC Pro League – R7)  2026/27"), ("2026-12-30T19:45", "2026-12-30T21:45", "Al-Jazira vs Bani Yas UAE ADNOC Pro League 2026/27"), ("2026-12-31T02:00", "2026-12-31T03:40", "Shabab Al-Ahli vs Kalba (UAE ADNOC Pro League – R7)  2026/27")), "dx1", "2026-12-30")
+R += info.rows_dxb(dxj(("2026-12-30T16:40", "2026-12-30T18:35", "Corinthians vs Flamengo (Brazilian Football League – R8)"), ("2026-12-30T19:00", "2026-12-30T21:00", "Sharjah vs Al-Wasl (UAE Basketball League – R9)")), "dx2", "2026-12-30")
+eq(R[0][:2], (1015, 1135)); ae = "@united arab emirates"
+TO = {k: {"ar": k, "k": [e + ae]} for k, e in (("شباب الأهلي", "shabab ahli dubai"), ("كلباء", "ittihad kalba"), ("الوحدة", "wahda"), ("حتا", "hatta"), ("الجزيرة", "jazira"), ("بني ياس", "bani yas"))}
+mo = lambda i, h, a, mn, ch, com=None, **k: {"id": i, "home": h, "away": a, "mins": mn, "status": "NS", "channels": ch, **({"com": com} if com else {}), **k}
+def of(*M, rows=R, T=TO):
+    so = info.official; info.official = lambda *a: rows; info.DIFFER.clear(); o = {"date": "2026-12-30", "teams": T, "matches": list(M), "channels": dict.fromkeys(["dx", "dx1", "dx2", "ad1", "k1", "k2", "k4"], 1)}
+    try: info.apply_official(o); return [(m["channels"], m.get("com")) for m in o["matches"]], list(info.DIFFER)
+    finally: info.official = so; info.DIFFER.clear()
+eq(of(mo("a", "شباب الأهلي", "كلباء", 1015, ["na"])), ([(["dx1"], None)], []))                                                    # إعلان القناة يكفي بروحه
+eq(of(mo("a", "كلباء", "شباب الأهلي", 1015, ["ad1", "dx"], {"dx": "عبدالحميد الجسمي"}, yc=1)), ([(["ad1", "dx1"], {"dx1": "عبدالحميد الجسمي"})], []))   # الشبكة بلا رقم تاخذ رقمها ومعلقها معها
+x = of(mo("a", "شباب الأهلي", "كلباء", 1015, ["dx2"], yc=1)); eq((x[0], len(x[1])), ([(["dx2"], None)], 1))                       # مصدر ثاني يقول غيره: ما نبدل، ننبه
+eq(of(mo("a", "شباب الأهلي", "كلباء", 1015, ["dx2"], yc=1, ofc=["dx2"])), ([(["dx1"], None)], []))                                # القناة نفسها غيّرت جدولها
+x = of(mo("w", "الوحدة", "حتا", 1015, ["ad1", "dx"], yc=1)); eq((x[0], len(x[1])), ([(["ad1", "dx"], None)], 1))                   # خطأ 30 ديسمبر: كان ينصاد
+eq(of(mo("w", "الوحدة", "حتا", 1015, ["ad1", "dx1"], yc=1), mo("a", "شباب الأهلي", "كلباء", 1015, ["na"]))[0], [(["ad1", "dx"], None), (["dx1"], None)])   # الرقم لصاحبه
+eq(of(mo("a", "شباب الأهلي", "كلباء", 1100, ["na"]))[0], [(["na"], None)])                                                        # وقت غير: ما ناخذها
+eq(of(mo("w", "الوحدة", "حتا", 1015, ["dx1"], yc=1), rows=[]), ([(["dx1"], None)], []))                                            # الجدول ما انقرا: ما نغيّر شي
+K = [x for c in ("k1", "k4") for x in info.rows_kas(json.dumps([{"name": "AMIR CUP Studio", "start_time": "2027-01-01 15:45:00", "end_time": "2027-01-01 16:15:00"}, {"name": "AMIR CUP Mesaimeer VS Muaither", "start_time": "2027-01-01 16:15:00", "end_time": "2027-01-01 18:30:00"}, {"name": "AMIR CUP Al-Kharaitiyat VS AL-Waab", "start_time": "2027-01-01 19:00:00", "end_time": "2027-01-01 21:00:00"}]), c, "2027-01-01")]
+TK = {k: {"ar": k, "k": [e + "@qatar"]} for k, e in (("معيذر", "muaither"), ("مسيمير", "mesaimeer"), ("الخريطيات", "kharitiyath"), ("الوعب", "waab"))}
+eq(of(mo("a", "معيذر", "مسيمير", 1035, ["na"]), mo("b", "الخريطيات", "الوعب", 1200, ["na"]), rows=K, T=TK), ([(["k1"], None), (["k1"], None)], []))   # توقيت الدوحة، والأرض والضيف مقلوبين، والبث مكرر على 1 و4
+so, sg = info.S.get, info.HEALTH[:]; info.HEALTH.clear(); info.S.get = lambda *a, **k: "{}"; eq(info.official(dt.datetime.now(Z).date().isoformat()), []); eq(len(info.HEALTH) >= 1, True); info.S.get = so; info.HEALTH[:] = sg   # تغيّر شكل الجدول: ينبهنا
+info.CF.write_text(json.dumps({"a": {"channels": {"dx2": "محمد"}, "official": True, "src": ["u1"]}})); o = {"channels": {"dx2": 1}, "matches": [{"id": "a", "channels": ["na"]}]}; eq(info.confirmed(o), 1); eq((o["matches"][0]["channels"], o["matches"][0].get("com")), (["dx2"], None))   # جدول القناة يكفي للقناة، مب للمعلق
 print("OK")
