@@ -30,4 +30,6 @@ final class UITests: XCTestCase {
   }
   func testGoal() { run("goal") }
   func testReminder() { run("two") }
+  func testHalf() { run("h1") }
+  func testSecond() { run("h2") }
 }

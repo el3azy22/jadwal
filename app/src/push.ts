@@ -1,4 +1,4 @@
-import { pushToken } from './notify';
+import { pushToken, titleLeft } from './notify';
 import { get, put, Settings } from './store';
 
 type Last = { url: string; token: string; body: string; at: number };
@@ -9,16 +9,16 @@ export function wanted(s: Settings) {
   return s.goals ? { keys: [...new Set(keys)].sort(), on: ids(true), off: ids(false) } : { keys: [], on: [], off: [] };
 }
 let chain: Promise<unknown> = Promise.resolve();
-/** يسجل الجهاز يوم تتغير اختياراتك، ومرة كل أسبوع. لو سكرت تنبيه الأهداف أو منعت الإشعارات ينمسح من السيرفر */
+/** pic: هالنسخة فيها صورة الهدف عند الضغط المطول. flat: لغة الجهاز مب من اليمين. يسجل الجهاز يوم تتغير اختياراتك، ومرة كل أسبوع. لو سكرت تنبيه الأهداف أو منعت الإشعارات ينمسح من السيرفر */
 export function register(url: string, s: Settings, ok: boolean) {
   chain = chain.then(async () => {
     const last = await get<Last>('push:last'), w = wanted(s), none = !ok || (!w.keys.length && !w.on.length);
     if (!url || (none && !last)) return;
     const send = (token: string, b: object) => fetch(`${url}/register`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token, ...b }) }).then(r => { if (!r.ok) throw new Error('push ' + r.status); });
     if (none) { await send(last!.token, { keys: [], on: [], off: [] }); await put('push:last', null); return; }
-    const token = await pushToken(), body = JSON.stringify(w);
+    const token = await pushToken(), reg = { ...w, pic: true, flat: titleLeft() }, body = JSON.stringify(reg);
     if (!token || (last && last.url === url && last.token === token && last.body === body && Date.now() - last.at < 7 * 864e5)) return;
-    await send(token, w);
+    await send(token, reg);
     await put('push:last', { url, token, body, at: Date.now() });
   }).catch(e => console.warn('push', e));
   return chain;

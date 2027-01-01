@@ -33,6 +33,37 @@ export type TeamsFile = { fit: Fit; dark?: string[]; sections: { id: string; t: 
 /** المباريات القادمة لكل فريق (tools/next.py): M: [وقت البداية بالثواني، الأرض، الضيف، البطولة، 1 لو الوقت غير مؤكد]. T: خصوم ليسوا في teams.json. X: فرق ما نعرف جدولها البعيد */
 export type NextFile = { built: string; L: Record<string, string>; T: Record<string, { n: string; f?: string }>; V?: string[]; M: [number, string, string, string, (0 | 1)?, number?][]; X: string[] };
 
+/** نتيجة من سيرفر الأهداف أو من الإشعار نفسه: g كل الأهداف، أو add الهدف اللي في الإشعار بس، وmn الدقيقة مثل RawMatch */
+export type Fresh = { s: [number, number]; at: number; mn?: RawMatch['mn']; g?: RawMatch['gl']; add?: Goals[number]; /** الأهداف اللي كانت عندنا قبل هالخبر */ old?: Goals };
+type Goals = NonNullable<RawMatch['gl']>;
+const count = (g: Goals, i: number) => g.filter(x => x[0] === i).length, min = (t: string) => t.split('+').reduce((a, x) => a + (Number(x) || 0), 0);
+/** يزيد هدف الإشعار على القايمة. ولو هو نفسه موجود (بدون اسم، ودقيقته قريبة) يبدله وما يكرره */
+function plus(g: Goals, a?: Goals[number]): Goals {
+  if (!a) return g;
+  const j = g.findIndex(x => x[0] === a[0] && (x[2] === a[2] || (!x[1] && Math.abs(min(x[2]) - min(a[2])) <= 2)));
+  return j < 0 ? [...g, a] : g.map((x, k) => (k === j && a[1] ? a : x));
+}
+/** القايمة اللي تطابق النتيجة. وإذا ما في، أطول قايمة ما تزيد عنها: الهدافين ما يختفون لين يوصل الناقص */
+function known(s: [number, number], ...gs: (Goals | undefined)[]): Goals | undefined {
+  const c = gs.filter((g): g is Goals => !!g?.length && count(g, 0) <= s[0] && count(g, 1) <= s[1]);
+  return c.find(g => g.length === s[0] + s[1]) ?? c.sort((a, b) => b.length - a.length)[0];
+}
+const lists = (f: Fresh, page: Goals = []) => [f.g, plus(f.old ?? [], f.add), plus((f.old ?? []).reduce(plus, page), f.add), plus(page, f.add), f.add && [f.add], page, f.old];
+/** خبر يديد (إشعار أو السيرفر) فوق اللي قبله: ما ننسى الأهداف اللي نعرفها. والهدف يعني ما في استراحة، فما ناخذ دقيقة قديمة */
+export const after = (o: Fresh | undefined, f: Fresh): Fresh => ({ ...f, mn: f.mn ?? (f.add ? undefined : o?.mn), old: o && known(o.s, ...lists(o)) });
+/** أي شوط: 1 الأول، 2 استراحة، 3 الثاني وما بعده */
+const half = (mn?: RawMatch['mn']) => (!mn ? 0 : !mn[0] ? 2 : mn[0] <= 45 ? 1 : 3);
+/** بيانات الصفحة تتأخر كم دقيقة عن الإشعار. الأحدث يغلب، ونعطي الصفحة دقيقة ونص زيادة عشان ما ترجع النتيجة لورا لحظة */
+export function fresh(raw: Raw, F: Record<string, Fresh>): Raw {
+  const old = (m: RawMatch, f: Fresh) => {
+    if (m.status === 'FT' || m.status === 'PST') return false;
+    const read = m.mn ? m.mn[1] * 1e3 : Date.parse(raw.built), n = m.score ? m.score[0] + m.score[1] : 0;
+    return f.at >= read || (f.at + 9e4 > read && f.s[0] + f.s[1] >= n);
+  };
+  if (!raw.matches.some(m => F[m.id] && old(m, F[m.id]))) return raw;
+  return { ...raw, matches: raw.matches.map(m => { const f = F[m.id]; return f && old(m, f) ? { ...m, status: 'LIVE', score: f.s, /* نفس الشوط: نتم على عداد الصفحة عشان ما تنط الدقيقة */ mn: f.mn && half(f.mn) !== half(m.mn) ? f.mn : m.mn, gl: known(f.s, ...lists(f, m.gl)) } : m; }) };
+}
+
 export function load(raw: Raw): Day {
   const b = dO(raw.date).getTime() - 4 * 36e5;
   const M = raw.matches.filter(m => raw.teams[m.home] && raw.teams[m.away] && raw.leagues[m.league])
@@ -61,10 +92,10 @@ export function minute(m: Match, now = Date.now()) {
 }
 export const word = (m: Match, s: State) => (s === 'ft' ? (m.pens ? 'بركلات الترجيح' : 'انتهت') : s === 'live' ? minute(m) || 'مباشر' : s === 'wait' ? 'بانتظار النتيجة' : s === 'pst' ? 'مؤجلة' : '');
 export const shown = (m: Match, s: State) => (s === 'ft' || s === 'live') && !!m.score;
-/** هدافو كل طرف بالترتيب، واللاعب مرة وحدة بكل دقايقه. ما نعرضهم إلا لو عددهم يطابق النتيجة */
+/** هدافو كل طرف بالترتيب، واللاعب مرة وحدة بكل دقايقه. عددهم لازم يطابق النتيجة، وإلا ما نعرضهم. إلا والمباراة شغالة: نعرض اللي نعرفه لين يوصل الناقص */
 export function scorers(m: Match, s: State) {
-  const g = m.gl ?? [], n = (i: number) => g.filter(x => x[0] === i).length;
-  if (!g.length || !shown(m, s) || n(0) !== m.score![0] || n(1) !== m.score![1]) return null;
+  const g = m.gl ?? [], sc = m.score, miss = sc ? [0, 1].map(i => sc[i] - count(g, i)) : [];
+  if (!g.length || !shown(m, s) || miss.some(x => x < 0 || (x && s !== 'live'))) return null;
   return [0, 1].map(i => {
     const out: { n: string; t: string[] }[] = [];
     g.filter(x => x[0] === i).forEach(([, a, t, k]) => {

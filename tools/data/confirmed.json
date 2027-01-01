@@ -1,0 +1,30 @@
+{
+ "fs:LIBYA: Premier League-20270101-fs:Al Ittihad-fs:Al Watan": {
+  "drop": [
+   "t1",
+   "t0"
+  ],
+  "src": [
+   "https://www.ysscores.com/ar/match/34039651/Al-Ittihad-SC-vs-Al-Watan-SC",
+   "https://www.ysscores.com/ar/match/5970237/Al-Ittihad-Club-vs-Al-Taawoun-FC"
+  ]
+ },
+ "fs:QATAR: Emir Cup-20270101-fs:Muaither SC-fs:Al Mesaimeer": {
+  "channels": {
+   "k1": ""
+  },
+  "src": [
+   "https://www.alkass.net/tvguide",
+   "https://www.instagram.com/p/Dhny6-kFjoM/"
+  ]
+ },
+ "fs:QATAR: Emir Cup-20270101-fs:Al Kharitiyath-fs:Al Waab": {
+  "channels": {
+   "k1": ""
+  },
+  "src": [
+   "https://www.alkass.net/tvguide",
+   "https://www.instagram.com/p/Dhny6-kFjoM/"
+  ]
+ }
+}

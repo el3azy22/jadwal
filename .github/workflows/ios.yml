@@ -8,6 +8,11 @@ on:
     branches: [claude/project-thread-ewmfxt]
     paths: [app/whats-new.txt]
   workflow_dispatch:
+    inputs:
+      upload:
+        description: يرفعها على TestFlight (بدونها يبني بس ويتأكد)
+        type: boolean
+        default: true
 permissions:
   contents: read
 concurrency:
@@ -63,7 +68,10 @@ jobs:
           done
           [ -f "$RUNNER_TEMP/jadwal.ipa" ] || exit 1
           ls -lh "$RUNNER_TEMP/jadwal.ipa"
+          # بدون القناة ما توصل التعديلات الصغيرة لهالنسخة
+          unzip -p "$RUNNER_TEMP/jadwal.ipa" 'Payload/*.app/Expo.plist' | plutil -convert json -o - - | grep -q '"expo-channel-name":"production"' || { echo "::error::the build has no update channel"; exit 1; }
       - name: Submit to TestFlight
+        if: github.event_name != 'workflow_dispatch' || inputs.upload
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         run: |

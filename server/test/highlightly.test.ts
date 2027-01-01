@@ -23,7 +23,7 @@ test('القائمة بدون أحداث ما تمسح الهدافين', () => 
   const X = { m, T, N }; let s: State | null = null, now = KO;
   const go = (x: any) => { const r = step(s, fromHighlightly(x) as Fixture, X, now += 6e4); s = r.st; return r.push; };
   go(hm('0 - 0')); assert.equal(go(hm('0 - 1', 'First half', [goal('9', 2, 'Rami Rabia')]))[0].body, 'رامي ربيعة\nالشارقة 0 - 1 العين');
-  assert.equal(go(hm('0 - 1')).length, 0); assert.equal(s!.g.length, 1); go(hm('0 - 2')); assert.equal(s!.g.length, 0);
+  assert.equal(go(hm('0 - 1')).length, 0); assert.equal(s!.g.length, 1); go(hm('0 - 2')); assert.deepEqual(s!.g.map(g => !!g.a), [true, false]);
 });
 function make(reply: (u: URL) => any) {
   const kv = new Map<string, any>(), calls: string[] = []; let now = KO;

@@ -166,7 +166,8 @@ def merge(lists, teams):
             best = None
             for r in rows:
                 if r["league"] != m["league"] or r["sids"].get(m["src"], m["sid"]) != m["sid"]: continue   # نفس المصدر ما يكتب المباراة مرتين: الوداد–حسنية أكادير انحسبت وداد تمارة–طنجة وضاعت (27 ديسمبر)
-                if not m.get("notime") and abs((r["dt"] - m["dt"]).total_seconds()) > 7200: continue
+                same = h == r["h"] and a == r["a"] and not h.startswith(SRC_PFX) and not a.startswith(SRC_PFX)   # نفس الفريقين بالمعرّف: مباراة وحدة ولو الوقت مختلف بين المصادر (الظفرة × عجمان طلعت مرتين، 1 يناير)، وverify يختار الوقت
+                if not m.get("notime") and abs((r["dt"] - m["dt"]).total_seconds()) > (43200 if same else 7200): continue
                 sh, sa = sim_pair(m["home"], r["mh"], teams), sim_pair(m["away"], r["ma"], teams)
                 if h == r["h"] and not h.startswith(SRC_PFX): sh = 1.0
                 elif not h.startswith(SRC_PFX) and not r["h"].startswith(SRC_PFX): sh = 0.0   # معرّفان حقيقيان مختلفان = فريقان مختلفان
@@ -327,8 +328,8 @@ def main():
         us = {m[x] for m in out["matches"] for x in ("home", "away")}; out["teams"] = {k: v for k, v in out["teams"].items() if k in us}
         ul = {m["league"] for m in out["matches"]}; out["leagues"] = {k: v for k, v in out["leagues"].items() if k in ul}
         print("مباريات بدون قناة معروفة ما نعرضها:", len(gone))
-    alerts = []; health = []
-    try: health = info.HEALTH
+    alerts = []; health = []; differ = []; reads = {}
+    try: health, differ, reads = info.HEALTH, info.DIFFER, info.READ
     except NameError: health = ["قراءة القنوات والمعلقين تعطّلت"]
     try:
         import verify
@@ -342,7 +343,7 @@ def main():
     alerts += [f"بطولة عربية جديدة تظهر باسم إنجليزي، أضف اسمها العربي في fs_comps.json: {c}" for c in sorted(NEW_COMPS) if any(m["league"] == "fs:" + c for m in out["matches"])]
     for m in out["matches"]: m.pop("_ts", None)
     out["matches"].sort(key=lambda m: (-m["power"], m["mins"]))
-    json.dump({"date": today, "built": out["built"], "n": len(out["matches"]), "alerts": alerts}, open(DATA / f"status_{today}.json", "w"), ensure_ascii=False)
+    json.dump({"date": today, "built": out["built"], "n": len(out["matches"]), "alerts": alerts, "differ": list(dict.fromkeys(differ)), "reads": reads}, open(DATA / f"status_{today}.json", "w"), ensure_ascii=False)
     drop_minor(out, cfg)
     for k, t in out["teams"].items(): t["ar"] = cfg["names"].get(k) or cfg["names"].get(t["ar"]) or t["ar"]   # الاسم المعتمد في الصفحة
     if not day_only: json.dump(out, open(DATA / "today.json", "w"), ensure_ascii=False)

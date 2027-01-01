@@ -1,5 +1,5 @@
 import { apiFootball, type Source, type SourceEnv } from './source.ts';
-import { type Fixture, type Names, OVER, type Ours, pair, type Push, type State, step, type Team } from './core.ts';
+import { GAP, type Fixture, goals, type Names, OVER, type Ours, pair, player, type Push, type State, step, type Team } from './core.ts';
 
 // deno-lint-ignore no-explicit-any
 type Sql = any;
@@ -9,6 +9,16 @@ type Players = { nt: string[]; p: Names };
 
 const SITE = 'https://el3azy.com/jadwal/data/', PUSH = 'https://exp.host/--/api/v2/push/';
 const json = (v: unknown, status = 200, h: Record<string, string> = {}) => new Response(JSON.stringify(v), { status, headers: { 'content-type': 'application/json; charset=utf-8', ...h } });
+
+/** كم باقي من وقت اللعب لين نص الليل UTC: المباراة 130 دقيقة بالاستراحة والوقت الضايع، والمتداخلة تنحسب مرة. واللي طولت نعطيها ربع ساعة */
+export function playLeft(starts: number[], t: number) {
+  const end = (Math.floor(t / 864e5) + 1) * 864e5; let sum = 0, at = t;
+  for (const s of [...starts].sort((a, b) => a - b)) {
+    if (s > end || t > s + 4 * 36e5) continue;
+    const a = Math.max(at, s), b = Math.min(end, Math.max(s + 130 * 6e4, s < t ? t + 15 * 6e4 : 0)); if (b > a) { sum += b - a; at = b; }
+  }
+  return sum;
+}
 
 export function make(E: Env) {
   const { sql } = E, now = E.now ?? Date.now, log = E.log ?? console.log;
@@ -25,11 +35,15 @@ export function make(E: Env) {
       const v = await r.json(); await put(f, v); return v as T;
     } catch (e) { log('site', f, String(e)); return c?.v ?? null; }
   }
+  /** cap في القاعدة = حد الباقة المجانية. بدونه حد المصدر */
+  const capOf = async () => Number((await get('cap'))?.v) || 0;
+  const usedKey = () => 'used:' + new Date(now()).toISOString().slice(0, 10);
+  const used = async () => Number((await get(usedKey()))?.v) || 0;
   /** عداد طلبات المصدر على يوم UTC، عشان ما نتعدى الباقة */
   async function count() {
-    const k = 'used:' + new Date(now()).toISOString().slice(0, 10);
-    const [u] = await sql`insert into goals.kv (k, v) values (${k}, '1') on conflict (k) do update set v = to_jsonb((goals.kv.v #>> '{}')::int + 1) returning (v #>> '{}')::int as n`;
-    if (u.n > src.max) throw new Error('daily limit');
+    const k = usedKey();
+    if ((await used()) >= ((await capOf()) || src.max)) throw new Error('daily limit');
+    await sql`insert into goals.kv (k, v) values (${k}, '1') on conflict (k) do update set v = to_jsonb((goals.kv.v #>> '{}')::int + 1)`;
   }
   const src: Source = (E.source ?? apiFootball)({ fetch: E.fetch, key: E.key, count, now, get: async k => (await get(k))?.v, put });
 
@@ -48,18 +62,19 @@ export function make(E: Env) {
   const drop = (t: string[]) => (t.length ? sql`delete from goals.devices where token = any(${t})` : null);
   /** 100 جهاز في الطلب، و5 طلبات في الثانية بحد أقصى (Expo يسمح بـ600 إشعار في الثانية) */
   async function send(p: Push, m: string, keys: string[]) {
-    const to: string[] = (await sql`select token from goals.devices where (keys && ${keys} or ${m} = any(on_)) and not ${m} = any(off_)`).map((r: { token: string }) => r.token);
+    const all: { token: string; pic: boolean; flat: boolean }[] = await sql`select token, pic, flat from goals.devices where (keys && ${keys} or ${m} = any(on_)) and not ${m} = any(off_)`;
     const dead: string[] = [], tk: { id: string; token: string }[] = [], jobs: Promise<void>[] = [];
-    for (let i = 0; i < to.length; i += 100) {
-      if (i) await new Promise(f => setTimeout(f, 200));
-      const part = to.slice(i, i + 100);
-      jobs.push(post('send', { to: part, title: p.title, body: p.body, ...(p.sound ? { sound: 'default' } : { interruptionLevel: 'passive' }), collapseId: p.cid, threadId: m.slice(-60), ttl: 1800, priority: 'high', data: { id: m } }).then(d => {
+    // flat: جهاز مب عربي يحط العنوان يسار، فالسطرين في النص والعنوان مسافة
+    for (const [pic, flat] of [[false, false], [true, false], [false, true], [true, true]]) for (let to = all.filter(x => (x.pic && !!p.pic) === pic && x.flat === flat).map(x => x.token), i = 0; i < to.length; i += 100) {
+      if (jobs.length) await new Promise(f => setTimeout(f, 200));
+      const part = to.slice(i, i + 100), body = pic ? p.pic!.body : p.body;
+      jobs.push(post('send', { to: part, ...(flat ? { title: ' ', body: `${p.title}\n${body}` } : { title: p.title, body }), ...(pic ? { categoryId: 'goal' } : {}), ...(p.sound ? { sound: 'default' } : { interruptionLevel: 'passive' }), collapseId: p.cid, threadId: m.slice(-60), ttl: 1800, priority: 'high', data: { id: m, ...(pic ? p.pic!.data : {}) } }).then(d => {
         (Array.isArray(d) ? d : []).forEach((x, j) => { if (x.status === 'ok') tk.push({ id: x.id, token: part[j] }); else if (x.details?.error === 'DeviceNotRegistered') dead.push(part[j]); else log('ticket', x.message); });
       }));
     }
     await Promise.all(jobs); await drop(dead);
     if (tk.length) await sql`insert into goals.tickets (id, token) select * from unnest(${tk.map(x => x.id)}::text[], ${tk.map(x => x.token)}::text[]) on conflict do nothing`;
-    return to.length;
+    return all.length;
   }
   /** عقب ربع ساعة نسأل عن الإيصالات: الجهاز اللي انحذف منه التطبيق نشيله */
   async function receipts() {
@@ -77,36 +92,67 @@ export function make(E: Env) {
     if (!lock) return { busy: true };
     let free = 0;
     try {
-      const [day, pl] = await Promise.all([site<Day>('today.json', 3 * 6e4), site<Players>('players.json', 30 * 6e4)]);
+      const [day, pl, alias] = await Promise.all([site<Day>('today.json', 3 * 6e4), site<Players>('players.json', 30 * 6e4), get('alias')]);
       if (!day) return { off: 'no schedule' };
-      const T = day.teams, t0 = Date.parse(day.date + 'T00:00:00+04:00'), nt = pl?.nt ?? [], N = pl?.p ?? {};
+      const T = day.teams, t0 = Date.parse(day.date + 'T00:00:00+04:00'), nt = pl?.nt ?? [], N: Names = { ...pl?.p };
+      // alias في القاعدة: اسم اللاعب الكامل كما يكتبه المصدر ← اسمه عندنا، بعد ما نتأكد منه (نيتو = antonio-fialho-de-carvalho-neto)
+      for (const [k, l] of Object.entries((alias?.v ?? {}) as Names)) N[k] = [...l, ...(N[k] ?? []).filter(x => !l.some(y => y[0] === x[0]))];
       const ours: Ours[] = day.matches.filter(m => T[m.home] && T[m.away] && m.status !== 'PST').map(m => ({ id: m.id, home: m.home, away: m.away, league: m.league, t: t0 + m.mins * 6e4 }));
       const old = new Map<string, State>((await sql`select match, st from goals.live where match = any(${ours.map(m => m.id)})`).map((r: any) => [r.match, r.st]));
+      const keysOf = (m: Ours) => [m.home, m.away, ...T[m.home].k, ...T[m.away].k].map(k => (nt.includes(m.league) ? 'n|' : 'c|') + k);
       // من 3 دقايق قبل البداية (عشان نحفظ 0-0) لين تخلص، وحدها 4 ساعات
-      const live = ours.filter(m => t > m.t - 3 * 6e4 && t < m.t + 4 * 36e5 && !old.get(m.id)?.done);
+      let mine = ours;
+      const cap = await capOf();
+      // الباقة المجانية: بس المباريات اللي يتابعها جهاز مسجل
+      if (cap) {
+        const yes = await Promise.all(ours.map(async m => (await sql`select 1 from goals.devices where (keys && ${keysOf(m)} or ${m.id} = any(on_)) and not ${m.id} = any(off_) limit 1`).length > 0));
+        mine = ours.filter((_, i) => yes[i]);
+      }
+      const live = mine.filter(m => t > m.t - 3 * 6e4 && t < m.t + 4 * 36e5 && !old.get(m.id)?.done);
       if (!live.length) { await receipts(); return { live: 0 }; }
       if (src.every) free = t + src.every - 2000;
+      const u0 = await used();
       const fs = (await src.live(live, ours, T)).filter(f => !OVER.includes(f.fixture.status.short)), by = new Map<string, Fixture>();
+      // كل كم نسأل: الباقي من الطلبات على الباقي من وقت اللعب لين يتصفر العداد، وسدسها احتياط لأسماء الهدافين
+      if (src.every) {
+        const u1 = await used(), left = ((cap || src.max) - u1) * 5 / 6, gap = (playLeft(mine.filter(m => !old.get(m.id)?.done).map(m => m.t), t) * Math.max(1, Math.min(u1 - u0, new Set(live.map(m => m.league)).size))) / Math.max(1, left);
+        free = Math.round(t + Math.max(src.every, Math.min(gap, 10 * 6e4))) - 2000;
+        await put('pace', { used: u1, every: Math.round((free - t + 2000) / 1000) });
+        if (gap > 3 * 6e4) log('low', u1, Math.round(gap / 1000));
+      }
       const fid = new Map([...old].map(([k, s]) => [s.fid, k]));
       for (const f of fs) { const id = fid.get(f.fixture.id) ?? pair(f, live.filter(m => !old.has(m.id)), T)?.id; if (id && live.some(m => m.id === id)) by.set(id, f); }
-      // نحتاج التفاصيل: خلصت وطلعت من قائمة المباشر، أو نترقب اسم الهداف والقائمة بدون أحداث
-      const ask = live.map(m => old.get(m.id)).filter(s => s && (!by.has(s.m) || (s.pend.length && !by.get(s.m)!.events))).map(s => s!.fid);
+      // نحتاج التفاصيل: خلصت وطلعت من قائمة المباشر، أو نترقب اسم الهداف والقائمة بدون أحداث (في المجانية من الدقيقة الرابعة)
+      const ask = live.map(m => old.get(m.id)).filter(s => s && (!by.has(s.m) || (s.pend.some(p => !cap || t - p.at >= 4 * 6e4) && !by.get(s.m)!.events))).map(s => s!.fid);
       for (const f of await src.byId(ask)) by.set(fid.get(f.fixture.id)!, f);
-      const bare = live.filter(m => { const f = by.get(m.id), s = old.get(m.id); return f && s && !f.events && (f.goals.home !== s.s[0] || f.goals.away !== s.s[1]); }).map(m => by.get(m.id)!.fixture.id);
+      // النتيجة تغيرت، أو أول مرة نشوفها (أو عقب وقفة) وفيها أهداف: نجيب الهدافين
+      const bare = live.filter(m => { const f = by.get(m.id), s = old.get(m.id); const [h, a] = s && t - s.at <= GAP ? s.s : [0, 0]; return f && !f.events && ((f.goals.home ?? 0) !== h || (f.goals.away ?? 0) !== a); }).map(m => by.get(m.id)!.fixture.id);
       if (bare.length) for (const f of await src.byId(bare)) { const id = [...by].find(([, x]) => x.fixture.id === f.fixture.id)?.[0]; if (id) by.set(id, f); }
+      // التشكيلة مرة لكل مباراة أول ما تبدأ، عشان الأسماء تكون جاهزة قبل الأهداف. واللي ما عرفناه ينكتب في السجل
+      const lk = 'hl:lu:' + day.date, lu: Record<string, { n: number; at: number; ids: Record<string, string> }> = (src.squad && (await get(lk))?.v) || {};
+      if (src.squad) for (const m of live) {
+        const f = by.get(m.id), o = lu[m.id]; if (!f || (o && (Object.keys(o.ids).length || o.n >= 3 || t - o.at < 12 * 6e4))) continue;
+        // المجانية: ما نصرف الطلب إلا يوم يسجل لاعب ما عرفنا اسمه، وفي نفس اللفة قبل ما نرسل
+        if (cap && !goals(f, [0, 0], [m.home, m.away], N).g.some(y => y.p && !y.a)) continue;
+        const x = lu[m.id] = { n: (o?.n ?? 0) + 1, at: t, ids: {} as Record<string, string> }, miss: string[] = [];
+        try {
+          for (const p of await src.squad(f.fixture.id)) { const k = p.i ? m.away : m.home, a = player(p.name, p.num, N[k]); if (a) x.ids[p.id] = a; else miss.push(`${k} ${p.num} ${p.name}`); }
+        } catch (e) { log('squad', m.id, String(e)); }
+        if (miss.length) log('names', JSON.stringify(miss));
+        await put(lk, lu);
+      }
       const out: { p: Push; m: Ours }[] = [];
       for (const m of live) {
         const f = by.get(m.id); if (!f) continue;
         // انربطت وهي 0-0 أو قبل البداية: من الحين نتابعها
-        const r = step(old.get(m.id) ?? null, f, { m, T, N, hold: src.hold }, t);
+        const r = step(old.get(m.id) ?? null, f, { m, T, N, ids: lu[m.id]?.ids, hold: src.hold }, t);
         // نحفظ قبل ما نرسل: لو تعطلنا في النص يضيع إشعار، وهذا أهون من إشعارين
         await sql`insert into goals.live (match, st, day) values (${m.id}, ${sql.json(r.st)}, ${day.date}) on conflict (match) do update set st = excluded.st`;
         r.push.forEach(p => out.push({ p, m }));
       }
       const sent = [];
       for (const { p, m } of out) {
-        const x = nt.includes(m.league) ? 'n|' : 'c|', keys = [m.home, m.away, ...T[m.home].k, ...T[m.away].k].map(k => x + k);
-        sent.push([p.title, await send(p, m.id, keys)]);
+        sent.push([p.title, await send(p, m.id, keysOf(m))]);
       }
       if (sent.length) log('sent', JSON.stringify(sent));
       return { live: live.length, paired: by.size, sent: sent.length };
@@ -121,13 +167,13 @@ export function make(E: Env) {
     if (typeof b?.token !== 'string' || !/^Expo(nent)?PushToken\[[\w-]{10,64}\]$/.test(b.token)) return json({ error: 'token' }, 400);
     const keys = list(b.keys, 2000), on = list(b.on, 80), off = list(b.off, 80);
     if (!keys.length && !on.length) { await sql`delete from goals.devices where token = ${b.token}`; return json({ ok: true }); }
-    await sql`insert into goals.devices (token, keys, on_, off_) values (${b.token}, ${keys}, ${on}, ${off}) on conflict (token) do update set keys = excluded.keys, on_ = excluded.on_, off_ = excluded.off_, seen = now()`;
+    await sql`insert into goals.devices (token, keys, on_, off_, pic, flat) values (${b.token}, ${keys}, ${on}, ${off}, ${b.pic === true}, ${b.flat === true}) on conflict (token) do update set keys = excluded.keys, on_ = excluded.on_, off_ = excluded.off_, pic = excluded.pic, flat = excluded.flat, seen = now()`;
     return json({ ok: true });
   }
   /** الهدافون لصفحتنا: tools/live.py يقراها ويكتبها في بيانات اليوم. [الطرف، الاسم، الدقيقة، النوع] */
   async function goalsOut() {
     const r = await sql`select match, st from goals.live where day >= ${new Date(now() - 1728e5).toISOString().slice(0, 10)}`;
-    return json(Object.fromEntries(r.map((x: any) => [x.match, { s: x.st.s, g: x.st.g.map((g: any) => [g.i, g.a, g.t, g.k]) }])), 200, { 'cache-control': 'public, max-age=20' });
+    return json(Object.fromEntries(r.map((x: any) => [x.match, { s: x.st.s, at: x.st.at, ...(x.st.mn && !x.st.done ? { mn: x.st.mn } : {}), g: x.st.g.map((g: any) => [g.i, g.a, g.t, g.k]) }])), 200, { 'cache-control': 'public, max-age=20' });
   }
   return async (req: Request): Promise<Response> => {
     const p = new URL(req.url).pathname.split('/').pop();
