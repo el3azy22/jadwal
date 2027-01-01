@@ -38,5 +38,11 @@
 "fs:ASIA: Arabian Gulf Cup": "cp5452",
 "fs:EUROPE: UEFA Nations League": "cp7016",
 "fs:EGYPT: Egypt Cup": "cp553",
-"fs:QATAR: Emir Cup": "cp6242"
+"fs:QATAR: Emir Cup": "cp6242",
+"fs:AUSTRALIA: A-League": "cp151",
+"fs:ENGLAND: Championship": "cp1",
+"fs:JAPAN: Emperors Cup": "cp149",
+"fs:FRANCE: Ligue 2": "cp36",
+"fs:SPAIN: LaLiga2": "cp12",
+"fs:SCOTLAND: Premiership": "cp61"
 }
