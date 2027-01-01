@@ -97,4 +97,20 @@ TK = {k: {"ar": k, "k": [e + "@qatar"]} for k, e in (("معيذر", "muaither"),
 eq(of(mo("a", "معيذر", "مسيمير", 1035, ["na"]), mo("b", "الخريطيات", "الوعب", 1200, ["na"]), rows=K, T=TK), ([(["k1"], None), (["k1"], None)], []))   # توقيت الدوحة، والأرض والضيف مقلوبين، والبث مكرر على 1 و4
 so, sg = info.S.get, info.HEALTH[:]; info.HEALTH.clear(); info.S.get = lambda *a, **k: "{}"; eq(info.official(dt.datetime.now(Z).date().isoformat()), []); eq(len(info.HEALTH) >= 1, True); info.S.get = so; info.HEALTH[:] = sg   # تغيّر شكل الجدول: ينبهنا
 info.CF.write_text(json.dumps({"a": {"channels": {"dx2": "محمد"}, "official": True, "src": ["u1"]}})); o = {"channels": {"dx2": 1}, "matches": [{"id": "a", "channels": ["na"]}]}; eq(info.confirmed(o), 1); eq((o["matches"][0]["channels"], o["matches"][0].get("com")), (["dx2"], None))   # جدول القناة يكفي للقناة، مب للمعلق
+# دليل أبوظبي الرياضية (2 يناير): يكتب الدوري بلا أسماء الفرق، فنعرف المباراة من وقتها ومن الاستوديو قبلها
+U = lambda i, mn, lg="301", ch=("na",), **k: {"id": i, "home": "h", "away": "w", "mins": mn, "status": "NS", "league": lg, "channels": list(ch), **k}
+G = [(960, 1015, "Studio: ADNOC Pro League 2026-2027", "ad1"), (1015, 1135, "ADNOC Pro League 2026-2027", "ad1"), (1135, 1185, "Studio: ADNOC Pro League 2026-2027", "ad1"), (1185, 1305, "ADNOC Pro League 2026-2027", "ad1"),
+     (960, 1015, "Studio: ADNOC Pro League 2026-2027", "ad2"), (1015, 1135, "ADNOC Pro League 2026-2027", "ad2"), (570, 690, "ADNOC Pro League 2026-2027", "ad1")]
+eq(info.ad_slots([U("a", 1015), U("b", 1015), U("c", 1185), U("d", 570)], G), {"a": "ad", "b": "ad", "c": "ad1"})      # ما نخمّن الرقم، والإعادة الصبح بلا استوديو ما تنحسب
+eq(info.ad_slots([U("a", 1015), U("b", 1015), U("x", 1015)], G), {}); eq(info.ad_slots([U("a", 1015), U("b", 1015)], G[:4]), {})   # ثلاث مباريات أو قناة وحدة لمباراتين: ما نعرف أي وحدة
+def sp(*M, rows=G, T=T):
+    so = info.splay; info.splay = lambda *a: rows; info.DIFFER.clear(); o = {"date": "2027-01-02", "teams": T, "matches": list(M), "channels": dict.fromkeys(["ad", "ad1", "ad2", "dx1"], 1)}
+    try: info.apply_splay(o); return [m["channels"] for m in o["matches"]], len(info.DIFFER)
+    finally: info.splay = so; info.DIFFER.clear()
+eq(sp(U("a", 1015, ch=["ad2"]), U("b", 1015, ch=["dx1"]), U("c", 1185, ch=["ad"])), ([["ad2"], ["dx1", "ad"], ["ad1"]], 0)); eq(sp(U("c", 1185, ch=["ad2"])), ([["ad2"]], 1))   # رقم من مصدر ثاني ما ينتبدل، وينبهنا
+# كووورة: شكل جدول 1 يناير، والمباراة على قناتين صفها الثاني خانتين
+KT = info.rows_kooora(tb(["المباراة", "الموعد", "القنوات الناقلة", "التعليق"], ["نيوم - الأهلي", "17:00 السعودية، 18:00 الإمارات", "ثمانية 2", "خالد المديفر"], ["تطبيق ثمانية", "عبدالله الحربي"], ["الأهلي - السويس بتروجيت", "17:00 مصر، 18:00 السعودية", "ON SPORT", "مؤمن حسن"], ["ليدز يونايتد - إيفرتون", "23:00 السعودية، 00:00 الإمارات", "beIN SPORTS 1", "-"]))
+eq(KT, [(1080, "نيوم", "الأهلي", [("ثمانية 2", "خالد المديفر"), ("تطبيق ثمانية", "عبدالله الحربي")]), (1140, "الأهلي", "السويس بتروجيت", [("ON SPORT", "مؤمن حسن")]), (0, "ليدز يونايتد", "إيفرتون", [("beIN SPORTS 1", "")])])
+o = {"teams": {"n": {"ar": "نيوم"}, "a": {"ar": "الأهلي"}}, "channels": {"t2": 1, "t0": 1}, "matches": [{"id": "x", "home": "n", "away": "a", "mins": 1080, "channels": ["t2", "t0"], "com": {"t2": "فلان الفلاني"}}]}
+K = info.kooora_match(o, KT); eq(info.kooora_names(o, K), 1); eq(o["matches"][0]["com"], {"t2": "فلان الفلاني", "t0": "عبدالله الحربي"}); eq(info.kooora_names(o, K), 0)   # نكمل الناقص وما نبدل
 print("OK")
