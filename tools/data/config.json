@@ -695,6 +695,7 @@
    0
   ],
   "ad": ["أبوظبي الرياضية", "adsp", 1, {}, "STARZPLAY"], "dx": ["دبي الرياضية", "dxbs", 1, {}, "دبي+"], "shj": ["الشارقة الرياضية", 0, 0, {}, 0],
+  "lby": ["ليبيا الرياضية", 0, 0, {}, 0],
   "kw": [
    "الكويت الرياضية",
    0,
@@ -814,6 +815,7 @@
  },
  "_fs_channels_note": "قنوات بطولات Flashscore التي ليست في leagues: المفتاح بداية اسم البطولة في fs_comps.json. bn = شبكة beIN بدون رقم قناة مؤكد.",
  "fs_channels": {
+  "LIBYA: Premier League": ["lby"],
   "EUROPE: Conference League": [
    "bn",
    "tod"
