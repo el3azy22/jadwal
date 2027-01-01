@@ -156,6 +156,7 @@ def run(out, prev, now=None):
                 out["leagues"].setdefault(m["league"], prev["leagues"][m["league"]]); m["status"] = "PST"; M.append(m); log.append("اختفت من المصادر: " + m["id"])
     one = [f'{T[m["home"]]["ar"]}–{T[m["away"]]["ar"]}' for m in M if m["cf"] < 2] if M else []
     print(f"المواعيد: مؤكدة {len(M) - len(one)} من {len(M)}، منها رسمي {sum(1 for m in M if m.get('of'))}" + (f"، مصدر واحد: {one}" if one else "") + (f"\nاختلافات: {log}" if log else ""))
+    info.after_times(out)
     # تنبيهات: مصدر طايح، أو مباراة كبيرة باقي عليها أقل من 4 ساعات بلا قناة
     al = [f"المصدر {x} ما يرد" for x in dict.fromkeys(down)]
     lat = [t["ar"] for m in M for t in (T[m["home"]], T[m["away"]]) if not re.search("[ء-ي]", t["ar"])]

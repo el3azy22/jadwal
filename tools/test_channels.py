@@ -108,4 +108,7 @@ def sp(*M, rows=G, T=T):
     try: info.apply_splay(o); return [m["channels"] for m in o["matches"]], len(info.DIFFER)
     finally: info.splay = so; info.DIFFER.clear()
 eq(sp(U("a", 1015, ch=["ad2"]), U("b", 1015, ch=["dx1"]), U("c", 1185, ch=["ad"])), ([["ad2"], ["dx1", "ad"], ["ad1"]], 0)); eq(sp(U("c", 1185, ch=["ad2"])), ([["ad2"]], 1))   # رقم من مصدر ثاني ما ينتبدل، وينبهنا
+# الترتيب: وقت المصدر الأول غلط (20:00) فما نعرف القناة، وعقب ما يتصلح (19:45) نعرفها
+eq(sp(U("c", 1200, ch=["dx1"])), ([["dx1"]], 0)); src = open("verify.py").read(); assert src.index('m["mins"] = int(new)') < src.index("info.after_times(out)") < src.index("# تنبيهات")
+_s = info.splay; info.splay = lambda *a: G; o = {"date": "2027-01-02", "teams": T, "matches": [U("c", 1185, ch=["dx1"])], "channels": {"ad1": 1, "dx1": 1}}; info.after_times(o); info.splay = _s; eq(o["matches"][0]["channels"], ["dx1", "ad1"])
 print("OK")

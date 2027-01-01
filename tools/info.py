@@ -587,6 +587,11 @@ def differ(M, T, by):
                 for c in sorted({c for x in by.get(m["id"], []) for c in x if num(c)} & {c for x in by.get(o["id"], []) for c in x if num(c)}): out.append(f"{nm(m)} و{nm(o)}: نفس القناة في نفس الوقت ({c})")
     return out
 CF = DATA / "confirmed.json"
+def after_times(out):
+    """عقب ما يتأكد وقت المباراة في verify.py: دليل أبوظبي يعرف المباراة من وقتها، ووقت المصدر الأول ممكن يكون غلط (الوصل × النصر، 2 يناير)"""
+    try: apply_splay(out)
+    except Exception as e: print("دليل أبوظبي:", repr(e)); HEALTH.append("قراءة دليل أبوظبي الرياضية تعطّلت")
+    confirmed(out)
 def confirmed(out):
     """قناة أو معلق تأكدنا منه من مصدرين وكتبناه في data/confirmed.json: {معرّف المباراة: {"channels": {القناة: المعلق أو ""}, "src": [روابط]}}. أقوى من كل المصادر.
     "official": true: الرابط جدول القناة الناقلة نفسها، ويكفي بروحه للقناة (إذن إبراهيم 1 يناير 2027)
@@ -750,8 +755,6 @@ def enrich(out, prev):
     except Exception as e: print("YSscores:", repr(e)); HEALTH.append("قراءة القنوات والمعلقين تعطّلت")
     try: apply_guide(out, old)
     except Exception as e: print("جدول beIN:", repr(e))
-    try: apply_splay(out)
-    except Exception as e: print("دليل أبوظبي:", repr(e)); HEALTH.append("قراءة دليل أبوظبي الرياضية تعطّلت")
     try: apply_official(out)
     except Exception as e: print("الجداول الرسمية:", repr(e)); HEALTH.append("قراءة الجداول الرسمية للقنوات تعطّلت")
     confirmed(out)
