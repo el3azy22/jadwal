@@ -71,7 +71,7 @@ export function ShareCard({ m, d, w }: { m: Match; d: Day; w: number }) {
   );
 }
 /** modules/match-share: الصورة لكل التطبيقات، ومعها كلام جاهز في X */
-export const NATIVE = requireOptionalNativeModule<{ share(url: string, text: string, title: string): Promise<void> }>('MatchShare');
+export const NATIVE = requireOptionalNativeModule<{ share(url: string, text: string, title: string): Promise<void>; /** من 1.0.4 */ shareAll?(urls: string[]): Promise<void> }>('MatchShare');
 /** البطاقة تنرسم بهالعرض (نقاط) والمعاينة نسخة مصغرة منها، فالصورة تطلع بعرض 2160 بخطوطها وشعاراتها الأصلية مب مكبرة */
 const BIG = 720;
 export function ShareView({ m, d }: { m: Match; d: Day }) {

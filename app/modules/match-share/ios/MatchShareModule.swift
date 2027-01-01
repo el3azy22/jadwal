@@ -22,6 +22,22 @@ public final class MatchShareModule: Module {
       top.present(sheet, animated: true)
     }
     .runOnQueue(.main)
+
+    // كل صور الجدول مع بعض، بدون نص
+    AsyncFunction("shareAll") { (urls: [URL], promise: Promise) in
+      guard let top = self.appContext?.utilities?.currentViewController() else {
+        promise.reject("ERR_NO_SCREEN", "No view controller to present from")
+        return
+      }
+      let sheet = UIActivityViewController(activityItems: urls, applicationActivities: nil)
+      sheet.completionWithItemsHandler = { _, _, _, _ in promise.resolve(nil) }
+      if let pop = sheet.popoverPresentationController {
+        pop.sourceView = top.view
+        pop.sourceRect = CGRect(x: top.view.bounds.midX, y: top.view.bounds.maxY, width: 0, height: 0)
+      }
+      top.present(sheet, animated: true)
+    }
+    .runOnQueue(.main)
   }
 }
 
