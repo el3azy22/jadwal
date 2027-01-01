@@ -1,7 +1,7 @@
 import { Clock, dO, loc } from './time';
 
 export type Team = { ar: string; logo?: string; color?: string; k: string[] };
-export type League = { ar: string; logo?: string; cup?: number };
+export type League = { group?: string; ar: string; logo?: string; cup?: number };
 /** [الاسم، الشعار، خلفية غامقة، رقم القناة على كل جهاز، تطبيق المشاهدة] */
 export type Channel = [string, string | 0, number, Record<string, number>, string | 0];
 type RawMatch = {
