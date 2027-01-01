@@ -229,8 +229,7 @@ def collect(day, L, key):
     if key:
         ap = S.apif_day(day, L, key)
         if ap: lists.append(ap)
-    # قرار إبراهيم 17 ديسمبر: كل بطولات الرجال العربية تظهر (حتى post=0)، وبطولة عربية اسمها مب في fs_comps.json تظهر باسم مؤقت وتنبّه.
-    # العالمي يظل منتقى: post=1 فقط.
+    # إبراهيم، 1 يناير 2027: «اعرض كل المباريات حتى لو القنوات مب معلنة». كل البطولات اللي في fs_comps.json تنعرض، عربية وعالمية، وبطولة عربية اسمها مب في الملف تظهر بعد وتنبّه.
     fs = []
     for m in S.fs_day(day, COMPS, open_prefixes=ARAB_PREFIXES):
         c = COMPS.get(m["fs_comp"])
@@ -238,7 +237,7 @@ def collect(day, L, key):
             c = COMPS[m["fs_comp"]] = [m["fs_comp"].split(":", 1)[1].strip(), "arab", int(bool(re.search(r"Cup|Shield", m["fs_comp"], re.I))), 3.0, None, 1]
             NEW_COMPS.add(m["fs_comp"])
             L["fs:" + m["fs_comp"]] = {"ar": c[0], "logo": "", "group": "arab", "cup": c[2], "weight": c[3], "channels": ["na"], "post": 1}
-        if c[5] or c[1] == "arab": fs.append(m)
+        fs.append(m)
     fs += S.pinned_day(day, [fs])
     for m in fs:
         c = COMPS[m["fs_comp"]]
@@ -256,20 +255,6 @@ def league_table(cfg):
         if c[4] and c[4] in L: continue
         L["fs:" + comp] = {"ar": c[0], "logo": "", "group": c[1], "cup": c[2], "weight": c[3], "channels": next((v for p, v in cfg.get("fs_channels", {}).items() if comp.startswith(p) and (c[5] or ":" in p)), ["na"]), "post": c[5]}
     return L
-
-def drop_minor(out, cfg):
-    """الأدوار الأولى من كؤوس الدول الأوروبية: نعرض فقط مباراة فيها فريق معروف ومنقولة على قناة (أو فيها فريق من الكبار)"""
-    T = out["teams"]; kn = {norm_ar(x) for x in cfg["known_clubs"]}; gone = []
-    for m in list(out["matches"]):
-        cc = country(m["league"]); ks = [T[m[x]]["k"] for x in ("home", "away")]
-        if cc not in ("spain", "france", "italy", "germany", "england") or not out["leagues"][m["league"]]["cup"] or m["round"] in ("Final", "Semi-finals", "Quarter-finals"): continue
-        if any(max([cfg["big"].get(m[x], 0)] + [cfg["big_names"].get(k, 0) for k in T[m[x]]["k"]]) >= .5 for x in ("home", "away")): continue
-        if any(norm_ar(T[m[x]]["ar"]) in kn for x in ("home", "away")) and m["channels"] != ["na"]: continue
-        out["matches"].remove(m); gone.append(T[m["home"]]["ar"] + "–" + T[m["away"]]["ar"])
-    if gone:
-        us = {m[x] for m in out["matches"] for x in ("home", "away")}; out["teams"] = {k: v for k, v in T.items() if k in us}
-        ul = {m["league"] for m in out["matches"]}; out["leagues"] = {k: v for k, v in out["leagues"].items() if k in ul}
-        print("مباريات كأس مبكرة ما نعرضها:", "، ".join(gone))
 
 def main():
     cfg = json.load(open(DATA / "config.json")); L = league_table(cfg); key = env_key()
@@ -317,17 +302,8 @@ def main():
             tj = json.load(open(tf)); prev = tj if tj.get("date") == today else prev
         info.enrich(out, prev)
     except Exception as e: print("info: تعذّر", repr(e))
-    # قانون العرض (إبراهيم 17 ديسمبر):
-    # 1) بطولة معروفة = بطولة في config.json أو في fs_comps.json وعليها post=1 -> مبارياتها كلها تنعرض حتى بدون قناة.
-    # 2) أي بطولة ثانية (post=0 أو بطولة جديدة مب مسجلة) -> تنعرض مبارياتها بس إذا لها قناة ناقلة معروفة.
-    def known(lg):
-        return not lg.startswith("fs:") or (out["leagues"].get(lg, {}).get("post") and lg[3:] not in NEW_COMPS)
-    gone = [m for m in out["matches"] if not known(m["league"]) and not [c for c in m["channels"] if c != "na"]]
-    if gone:
-        out["matches"] = [m for m in out["matches"] if m not in gone]
-        us = {m[x] for m in out["matches"] for x in ("home", "away")}; out["teams"] = {k: v for k, v in out["teams"].items() if k in us}
-        ul = {m["league"] for m in out["matches"]}; out["leagues"] = {k: v for k, v in out["leagues"].items() if k in ul}
-        print("مباريات بدون قناة معروفة ما نعرضها:", len(gone))
+    # قانون العرض (إبراهيم، 1 يناير 2027، بدل قانون 17 ديسمبر): ما في مباراة تنخفي لأن قناتها مب معلنة. تظهر «لم تُعلن القناة»، وأول ما يكتبها مصدر تنضاف.
+    # post في fs_comps.json ما يخفي شي: معناه بس إن قناة الدولة العامة (fs_channels) تنطبق على البطولة.
     alerts = []; health = []; differ = []; reads = {}
     try: health, differ, reads = info.HEALTH, info.DIFFER, info.READ
     except NameError: health = ["قراءة القنوات والمعلقين تعطّلت"]
@@ -340,11 +316,10 @@ def main():
         alerts += audit.run(out)   # مباراة ناقصة عندنا، أو بطولة ما طابقت اسمها
     except Exception as e: print("audit: تعذّر", repr(e)); alerts.append("مقارنة الجدول بالمصدر الثاني تعطّلت")
     alerts += health
-    alerts += [f"بطولة عربية جديدة تظهر باسم إنجليزي، أضف اسمها العربي في fs_comps.json: {c}" for c in sorted(NEW_COMPS) if any(m["league"] == "fs:" + c for m in out["matches"])]
+    alerts += [f"بطولة عربية جديدة تظهر باسم إنجليزي، أضف اسمها العربي في fs_comps.json: {c}" for c in sorted(NEW_COMPS) if any(m["league"] == "fs:" + c for m in out["matches"]) and not re.search("[ء-ي]", out["leagues"]["fs:" + c]["ar"])]
     for m in out["matches"]: m.pop("_ts", None)
     out["matches"].sort(key=lambda m: (-m["power"], m["mins"]))
     json.dump({"date": today, "built": out["built"], "n": len(out["matches"]), "alerts": alerts, "differ": list(dict.fromkeys(differ)), "reads": reads}, open(DATA / f"status_{today}.json", "w"), ensure_ascii=False)
-    drop_minor(out, cfg)
     for k, t in out["teams"].items(): t["ar"] = cfg["names"].get(k) or cfg["names"].get(t["ar"]) or t["ar"]   # الاسم المعتمد في الصفحة
     if not day_only: json.dump(out, open(DATA / "today.json", "w"), ensure_ascii=False)
     json.dump(out, open(DATA / f"day_{today}.json", "w"), ensure_ascii=False)

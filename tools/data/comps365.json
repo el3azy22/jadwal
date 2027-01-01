@@ -1,5 +1,5 @@
 {
-"_note": "رقم البطولة في 365Scores ← مفتاحها في fs_comps.json (audit.py يقارن بها جدولنا). بس البطولات اللي مبارياتها كلها تنعرض (post=1)",
+"_note": "رقم البطولة في 365Scores ← مفتاحها في fs_comps.json (audit.py يقارن بها جدولنا). كل البطولات اللي نعرضها",
 "549": "UNITED ARAB EMIRATES: UAE League", "6346": "UNITED ARAB EMIRATES: Presidents Cup", "6181": "UNITED ARAB EMIRATES: League Cup", "5447": "UNITED ARAB EMIRATES: Super Cup",
 "8496": "ASIA: Super Cup UAE / Qatar", "8497": "ASIA: Super Cup UAE / Qatar",
 "649": "SAUDI ARABIA: Saudi Professional League", "5502": "SAUDI ARABIA: Division 1", "5501": "SAUDI ARABIA: King's Cup", "6164": "SAUDI ARABIA: Super Cup",
@@ -11,5 +11,17 @@
 "7": "ENGLAND: Premier League", "8": "ENGLAND: FA Cup", "9": "ENGLAND: EFL Cup", "10": "ENGLAND: Community Shield", "11": "SPAIN: LaLiga", "13": "SPAIN: Copa del Rey", "15": "SPAIN: Super Cup",
 "17": "ITALY: Serie A", "20": "ITALY: Coppa Italia", "25": "GERMANY: Bundesliga", "28": "GERMANY: DFB Pokal", "32": "GERMANY: Super Cup", "35": "FRANCE: Ligue 1", "37": "FRANCE: Coupe de France", "40": "FRANCE: Super Cup", "73": "PORTUGAL: Liga Portugal",
 "572": "EUROPE: Champions League", "573": "EUROPE: Europa League", "7685": "EUROPE: Conference League", "7016": "EUROPE: UEFA Nations League",
-"5930": "WORLD: World Cup", "8268": "WORLD: FIFA Intercontinental Cup", "570": "WORLD: Friendly International", "102": "SOUTH AMERICA: Copa Libertadores"
+"5930": "WORLD: World Cup", "8268": "WORLD: FIFA Intercontinental Cup", "570": "WORLD: Friendly International", "102": "SOUTH AMERICA: Copa Libertadores",
+"5449": "UNITED ARAB EMIRATES: Division 1", "7653": "QATAR: QSL Cup", "5832": "QATAR: Qatar Cup", "6344": "KUWAIT: Emir Cup", "6005": "KUWAIT: Crown Prince Cup",
+"7184": "BAHRAIN: King's Cup", "6904": "BAHRAIN: Super Cup", "7181": "IRAQ: Iraqi Cup", "7808": "EGYPT: League Cup", "5420": "MOROCCO: Throne Cup",
+"5651": "MOROCCO: Botola 2", "558": "ALGERIA: Algerian Cup", "5802": "ALGERIA: Ligue 2", "555": "TUNISIA: Ligue 2", "5558": "TUNISIA: Tunisian Cup",
+"559": "LIBYA: Premier League", "564": "SYRIA: Premier League", "566": "LEBANON: Premier League", "5481": "SUDAN: Premier League", "6079": "PALESTINE: West Bank Premier League",
+"6994": "EGYPT: Division 2 A", "1": "ENGLAND: Championship", "12": "SPAIN: LaLiga2", "18": "ITALY: Serie B", "26": "GERMANY: 2. Bundesliga",
+"36": "FRANCE: Ligue 2", "75": "PORTUGAL: Taça de Portugal", "76": "PORTUGAL: Taça da Liga", "77": "PORTUGAL: Super Cup", "57": "NETHERLANDS: Eredivisie",
+"59": "NETHERLANDS: KNVB Beker", "78": "TURKEY: Super Lig", "80": "TURKEY: Turkish Cup", "98": "BELGIUM: Jupiler Pro League", "61": "SCOTLAND: Premiership",
+"84": "GREECE: Super League", "95": "SWITZERLAND: Super League", "111": "AUSTRIA: Bundesliga", "89": "RUSSIA: Premier League", "158": "CROATIA: HNL",
+"119": "DENMARK: Superliga", "131": "NORWAY: Eliteserien", "122": "SWEDEN: Allsvenskan", "129": "UKRAINE: Premier League", "117": "CZECH REPUBLIC: Chance Liga",
+"153": "POLAND: Ekstraklasa", "389": "SOUTH AMERICA: Copa Sudamericana", "171": "NORTH & CENTRAL AMERICA: CONCACAF Champions Cup", "104": "USA: MLS", "141": "MEXICO: Liga MX",
+"113": "BRAZIL: Serie A", "72": "ARGENTINA: Liga Profesional", "147": "JAPAN: J1 League", "149": "JAPAN: Emperors Cup", "618": "SOUTH KOREA: K League 1",
+"150": "CHINA: Super League", "561": "IRAN: Persian Gulf Pro League", "151": "AUSTRALIA: A-League", "6172": "INDIA: ISL", "5664": "UZBEKISTAN: Super League"
 }

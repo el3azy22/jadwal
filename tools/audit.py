@@ -71,7 +71,6 @@ def ahead(day):
     for n in range(0, 8):
         x = (d0 + dt.timedelta(n)).isoformat(); fs = S.fs_day(x, COMPS)
         for m in fs + S.pinned_day(x, [fs]):
-            if not COMPS[m["fs_comp"]][5]: continue
             for s in ("home", "away"):
                 en = build.club_of(m[s]["en"], "fs:" + m["fs_comp"])[0]; T[m[s]["key"]] = {"ar": ar.get(en) or ar.get(m[s]["en"]) or "", "k": [build.norm_en(en)]}
             W.append({"home": m["home"]["key"], "away": m["away"]["key"], "league": "fs:" + m["fs_comp"], "dt": m["dt"]})
