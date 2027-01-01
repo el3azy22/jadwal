@@ -252,7 +252,7 @@ def gmatch(M, T, G):
     return res
 bein = lambda c: bool(re.fullmatch(r"[bxef]\d|bn", c))
 def apply_guide(out, old):
-    M, T = out["matches"], out["teams"]; G = guide(out["date"]); g = gmatch(M, T, G); n = 0
+    M, T = out["matches"], out["teams"]; G = guide(out["date"]); READ["جدول beIN"] = len(G); g = gmatch(M, T, G); n = 0
     for m in M:
         cs = g.get(m["id"]) or (old.get(m["id"], {}).get("g") if not G else None)
         com = m.get("com") or {}; key = next(iter(com), None); m.pop("g", None)
@@ -325,7 +325,7 @@ def apply_official(out, ids=None, ttl=3000):
     """نحط القناة اللي أعلنتها في جدولها. لو عندنا من مصدر ثاني رقم غيره: ما نبدله، ونكتبه في DIFFER عشان ينسأل إبراهيم. يرجع عدد اللي تغيرت"""
     M, T = out["matches"], out["teams"]; todo = [m for m in M if m["status"] not in ("FT", "PST") and (ids is None or m["id"] in ids)]
     if not todo: return 0
-    rows = official(out["date"], ttl); hit = off_match(M, T, rows); near = off_match(M, T, rows, 60); n = 0
+    rows = official(out["date"], ttl); READ["جدول دبي والكأس"] = len(rows); hit = off_match(M, T, rows); near = off_match(M, T, rows, 60); n = 0
     nm = lambda m: f"{T[m['home']]['ar']} × {T[m['away']]['ar']}"
     for m in todo:
         b = (list(m["channels"]), dict(m.get("com") or {})); cs = hit.get(m["id"], [])
@@ -571,6 +571,7 @@ def confirmed(out):
         else: m.pop("com", None)
         n += b != (m["channels"], m.get("com"))
     return n
+READ = {}   # كم صف قرينا من كل مصدر: المصدر اللي يسكت فجأة ينصاد (gate.silent)
 HEALTH = []   # خلل في مصدر القنوات: يطلع في data/status.json عشان المراقبة تشوفه
 def ys_apply(out, seen=None, extra=None, ids=None, ttl=3000):
     """كل القنوات الناقلة ومعلق كل قناة. نعيد القراءة كل ساعة لين تخلص المباراة، لأن المعلق والقناة يتغيرون في يومها.
@@ -632,6 +633,11 @@ def ys_apply(out, seen=None, extra=None, ids=None, ttl=3000):
         for o in [{c for c, _ in got.get(m["id"], [])}, *map(set, seen.get(m["id"], []))]:
             for c in o: votes[m["id"], c] = votes.get((m["id"], c), 0) + 1
     n += len(fix_busy(M, votes, out["channels"]))
+    if ids is None:
+        READ["YSscores"] = read
+        for m in M:   # كم مصدر سمّى كل قناة (أو شبكتها)، لـgate.trust
+            S1 = [{net(c) for c, _ in got.get(m["id"], [])}, *({net(c) for c in o} for o in (*seen.get(m["id"], []), extra.get(m["id"], [])))]
+            m["cs"] = {c: sum(net(c) in o for o in S1) for c in m["channels"] if c not in ("na", "tod")}
     if ids is None and len(url) >= 4 and not read: HEALTH.append("صفحات القنوات والمعلقين في YSscores تغيّر شكلها، وما نقرا منها شي")
     print(f"YSscores: لقينا {len(url)} من {len(M)}، وقرينا قنوات {read}، وحدّثنا {n}")
     return n
@@ -660,7 +666,7 @@ def enrich(out, prev):
         if o.get("yc") and o["channels"] != ["na"]: m["yc"] = 1; m["channels"] = o["channels"]
         place(m)
     ours = [(m["id"], m["mins"], T[m["home"]]["ar"], T[m["away"]]["ar"]) for m in M]; by = {m["id"]: m for m in M}
-    rows = article(day); hit = pair(ours, [(i, r[0], r[1], r[2]) for i, r in enumerate(rows)])
+    rows = article(day); READ["مقال المشهد"] = len(rows); hit = pair(ours, [(i, r[0], r[1], r[2]) for i, r in enumerate(rows)])
     for mid, i in hit.items():
         m = by[mid]; _, _, _, ch, k = rows[i]; cs = []
         for part in re.split(r"\s*(?:/|،|\+|\||\bو(?=bein))\s*", ch, flags=re.I):
@@ -690,7 +696,7 @@ def enrich(out, prev):
         print(f"معلقون من المصدر الثاني: {k}")
     except Exception as e: print("معلقو 365:", repr(e))
     try:
-        D = daily365(out); k = 0; ids = {}
+        D = daily365(out); READ["مقال قنوات 365"] = len(D); k = 0; ids = {}
         for flip in (0, 1):   # 365 يقلب الأرض والضيف أحياناً
             rw = [(i, *(r[1::-1] if flip else r[:2]), None) for i, r in enumerate(D) if i not in ids.values()]
             ids.update({m: i for m, i in ys_pick([o for o in ours if o[0] not in ids], rw).items()})

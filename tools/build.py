@@ -328,8 +328,8 @@ def main():
         us = {m[x] for m in out["matches"] for x in ("home", "away")}; out["teams"] = {k: v for k, v in out["teams"].items() if k in us}
         ul = {m["league"] for m in out["matches"]}; out["leagues"] = {k: v for k, v in out["leagues"].items() if k in ul}
         print("مباريات بدون قناة معروفة ما نعرضها:", len(gone))
-    alerts = []; health = []; differ = []
-    try: health, differ = info.HEALTH, info.DIFFER
+    alerts = []; health = []; differ = []; reads = {}
+    try: health, differ, reads = info.HEALTH, info.DIFFER, info.READ
     except NameError: health = ["قراءة القنوات والمعلقين تعطّلت"]
     try:
         import verify
@@ -343,7 +343,7 @@ def main():
     alerts += [f"بطولة عربية جديدة تظهر باسم إنجليزي، أضف اسمها العربي في fs_comps.json: {c}" for c in sorted(NEW_COMPS) if any(m["league"] == "fs:" + c for m in out["matches"])]
     for m in out["matches"]: m.pop("_ts", None)
     out["matches"].sort(key=lambda m: (-m["power"], m["mins"]))
-    json.dump({"date": today, "built": out["built"], "n": len(out["matches"]), "alerts": alerts, "differ": list(dict.fromkeys(differ))}, open(DATA / f"status_{today}.json", "w"), ensure_ascii=False)
+    json.dump({"date": today, "built": out["built"], "n": len(out["matches"]), "alerts": alerts, "differ": list(dict.fromkeys(differ)), "reads": reads}, open(DATA / f"status_{today}.json", "w"), ensure_ascii=False)
     drop_minor(out, cfg)
     for k, t in out["teams"].items(): t["ar"] = cfg["names"].get(k) or cfg["names"].get(t["ar"]) or t["ar"]   # الاسم المعتمد في الصفحة
     if not day_only: json.dump(out, open(DATA / "today.json", "w"), ensure_ascii=False)
