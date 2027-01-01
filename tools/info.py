@@ -66,42 +66,6 @@ def article(day):
     if not out: HEALTH.append(f"مقال المعلقين (المشهد) موجود وما قرينا منه شي ({pg.count('<table')} جدول، {len(pg)} حرف)")
     return out
 
-def rows_kooora(pg):
-    """جدول كووورة اليومي: [(دقيقة بتوقيت الإمارات، أرض، ضيف، [(نص القناة، المعلق)])]. المباراة على قناتين: الصف الثاني فيه القناة والمعلق بس"""
-    out = []
-    for tb in re.findall(r"<table.*?</table>", pg, re.S):
-        rows = [[" ".join(html.unescape(re.sub(r"<[^>]+>", " ", c)).split()) for c in re.findall(r"<t[dh].*?</t[dh]>", r, re.S)] for r in re.findall(r"<tr.*?</tr>", tb, re.S)]
-        if not rows or len(rows[0]) != 4 or "المباراة" not in rows[0][0] or "القنوات" not in rows[0][2] or "التعليق" not in rows[0][3]: continue
-        cur = None
-        for c in rows[1:]:
-            if len(c) == 4:
-                g = re.split(r"\s+[-–×]\s+", c[0]); t = re.search(r"(\d\d?):(\d\d)\s*الإمارات", c[1]); k = re.search(r"(\d\d?):(\d\d)\s*السعودية", c[1]); x = t or k; cur = None
-                if len(g) != 2 or not x: continue
-                mn = (int(x[1]) * 60 + int(x[2]) + (0 if t else 60)) % 1440; cur = (mn, g[0], g[1], []); out.append(cur)
-            if cur and len(c) in (2, 4): cur[3].append((c[-2], c[-1] if known(c[-1]) else ""))
-    return out
-def kooora(day):
-    d = dt.date.fromisoformat(day); nm = f"{d.day}-{MON[d.month - 1]}-{d.year}"
-    sm = S.get("https://www.kooora.com/sitemap/google-news.xml", cache=S.SRC / "kooora_sm.xml", ttl=1500)
-    u = next((u for u in re.findall(r"<loc>([^<]+)</loc>", sm) if re.search(rf"جدول-مباريات-اليوم-\D*{nm}-", urllib.parse.unquote(u))), None)
-    if not u: print("كووورة: مقال", day, "ما نزل بعد"); return []
-    r = rows_kooora(S.get(u, cache=S.SRC / f"kooora_{day}.html", ttl=1500))
-    if not r: HEALTH.append("مقال كووورة موجود وما قرينا منه شي، يمكن شكله تغيّر")
-    return r
-def kooora_match(out, rows):
-    """{المباراة: [(رمز القناة، المعلق)]}"""
-    T = out["teams"]; ours = [(m["id"], m["mins"] % 1440, T[m["home"]]["ar"], T[m["away"]]["ar"]) for m in out["matches"]]
-    hit = pair(ours, [(i, *r[:3]) for i, r in enumerate(rows)])
-    return {k: [(c, n) for t, n in rows[i][3] if (c := ys_code(t, out))] for k, i in hit.items()}
-def kooora_names(out, K):
-    """معلق من كووورة لقناة عندنا وناقصها معلق. ما نبدل اسم من مصدر ثاني"""
-    n = 0
-    for m in out["matches"]:
-        for c, k in K.get(m["id"], []):
-            com = m.get("com") or {}
-            if k and c in m["channels"] and not com.get(c) and who(k) not in {who(x) for x in com.values()}: m["com"] = {**com, c: k}; place(m); n += 1
-    return n
-
 def tied(k):
     """عمود المعلق في مقال «المشهد»: «محمد الشامسي (أبوظبي HD1) / عمر الطنيجي (دبي HD1)» ← ({القناة: المعلق}، [أسماء بلا قناة]).
     كنا ناخذ النص كله اسماً واحداً ونرميه إذا للمباراة أكثر من قناة، فضاع معلق دبي الرياضية (30 ديسمبر)"""
@@ -782,21 +746,12 @@ def enrich(out, prev):
             seen.setdefault(mid, []).append(D[i][2]) if D[i][3] else extra.setdefault(mid, []).extend(D[i][2]); k += 1
         print(f"قنوات 365: {k} من {len(D)}")
     except Exception as e: print("قنوات 365:", repr(e))
-    K = {}
-    try:
-        K = kooora_match(out, kooora(day))
-        for mid, v in K.items():
-            if v: extra.setdefault(mid, []).extend(c for c, _ in v if c not in by[mid]["channels"] and not any((net(x) == net(c) and x != net(x)) or x[:2] == c[:2] == "on" for x in by[mid]["channels"]))   # «أون سبورت» عندنا و«بلس» عندهم: ما نكرر الشبكة
-        print("كووورة:", len(K), "مباراة")
-    except Exception as e: print("كووورة:", repr(e))
     try: ys_apply(out, seen, extra)
     except Exception as e: print("YSscores:", repr(e)); HEALTH.append("قراءة القنوات والمعلقين تعطّلت")
     try: apply_guide(out, old)
     except Exception as e: print("جدول beIN:", repr(e))
     try: apply_splay(out)
     except Exception as e: print("دليل أبوظبي:", repr(e)); HEALTH.append("قراءة دليل أبوظبي الرياضية تعطّلت")
-    try: print("معلقين من كووورة:", kooora_names(out, K))
-    except Exception as e: print("معلقين كووورة:", repr(e))
     try: apply_official(out)
     except Exception as e: print("الجداول الرسمية:", repr(e)); HEALTH.append("قراءة الجداول الرسمية للقنوات تعطّلت")
     confirmed(out)
