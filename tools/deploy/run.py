@@ -13,7 +13,8 @@ last = max([x for x in marks if x <= now], default=marks[0]).isoformat()
 tj = R / "data/today.json"; cur = json.load(open(tj))["date"] if tj.exists() else ""
 # تصليح نزل على main: بناء كامل في نفس اللفة، ما ننطر الساعة الجاية (إبراهيم، 1 يناير: «المفروض نفس اللحظة»). next_wait.py يقطع الانتظار لنفس الملفات
 from next_wait import BUILD
-code = hashlib.md5(b"".join((R.parent / f).read_bytes() for f in BUILD if (R.parent / f).exists())).hexdigest(); fixed = st.get("code") != code
+def stamp(): return hashlib.md5(b"".join((R.parent / f).read_bytes() for f in BUILD if (R.parent / f).exists())).hexdigest()
+code = stamp(); fixed = st.get("code") != code
 if fixed or (st.get("full") != last or cur != str(day)) and now.timestamp() - st.get("try", 0) > 1200:
     st["try"] = now.timestamp(); st["code"] = code   # مرة وحدة لكل تصليح، حتى لو تعثر البناء
     if sh("build.py", str(day), "--no-details"):
@@ -35,6 +36,7 @@ try:
     if st.get("players") != str(day) and cur and sh("players.py", str(day)): st["players"] = str(day); json.dump(st, open(ST, "w"))   # أسماء اللاعبين بالعربي للأهداف، مرة في اليوم
     sh("goals.py", str(day), str(OUT / "data"))
 except subprocess.TimeoutExpired: pass
+if st.get("code") != (code := stamp()): st["code"] = code; json.dump(st, open(ST, "w"))   # البناء نفسه يزيد على بعض هالملفات (أسماء وشعارات): هاي مب تصليح
 # النسخ: الصفحة وبيانات ثلاثة أيام
 (OUT / "data").mkdir(parents=True, exist_ok=True); ch = 0
 keep = {"today.json", "teams.json", "players.json"} | {f"day_{day + dt.timedelta(n)}.json" for n in (-1, 1)}
