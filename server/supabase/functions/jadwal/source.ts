@@ -54,6 +54,14 @@ const DETAIL: Record<string, string> = { Goal: 'Normal Goal', 'Own Goal': 'Own G
 const ALIAS: Record<string, string> = {
   'UTS Rabat@Morocco': 'Union Touarga', 'Difaa El Jadida@Morocco': 'Difaa El Jadidi', 'El Mokawloon@Egypt': 'Arab Contractors',
   'Al Jazeera@Jordan': 'Jazeera Amman', 'Al Arabi@Jordan': 'Arabi Irbid', 'Al Faisaly@Jordan': 'Faisaly Amman', "Al Buqa'a@Jordan": 'Buqaa',
+  // من مقارنة أسماء أسبوع كامل، 2 يناير 2027: هالمباريات ما كانت تنربط
+  'Oued Akbou@Algeria': 'Olympique Akbou', 'ES Tunis@Tunisia': 'Esperance Tunis', 'Club Athlétique Bizertin@Tunisia': 'CA Bizertin', 'Étoile du Sahel@Tunisia': 'Etoile Sahel', 'US Monastirienne@Tunisia': 'Monastir', 'ES Hammam-Sousse@Tunisia': 'Hamam-Sousse',
+  'Ittihad Tanger@Morocco': 'IR Tanger', 'CODM Meknès@Morocco': 'COD Meknes', 'Maghreb de Fès@Morocco': 'Maghreb Fez', 'CR Khemis Zemamra@Morocco': 'Renaissance Zemamra',
+  'Ghazl El Mehalla@Egypt': 'Ghazl El Mahallah', 'El Geish@Egypt': 'El Gaish', 'Abu Qair Semad@Egypt': 'Abu Qir Semad', 'Olympic El Qanah@Egypt': 'Qanah',
+  'Al-Qadisiyah@Saudi Arabia': 'Al Qadsiah', 'Al Khaleej Saihat@Saudi Arabia': 'Al Khaleej', 'Al-Ahli Saudi@Saudi Arabia': 'Al Ahli', 'Al-Hilal Saudi@Saudi Arabia': 'Al Hilal', 'Al Akhdoud@Saudi Arabia': 'Al Okhdood', 'Al Bukayriyah@Saudi Arabia': 'Al Bukiryah', 'Hetten FC@Saudi Arabia': 'Hottain',
+  'Al Kharaitiyat@Qatar': 'Al Kharitiyath', 'Al Musannah@Oman': 'Al Msnaa', 'Smail@Oman': 'Al Samail', 'Al Karama@Syria': 'Al Karamah', 'Al Ittihad@Syria': 'Al Ittihad Aleppo',
+  'Al Khaleej@United Arab Emirates': 'Khorfakkan', 'Baniyas SC@United Arab Emirates': 'Bani Yas', 'City@United Arab Emirates': 'Dubai City',
+  'Estac Troyes@France': 'Troyes', 'Rennes FC@France': 'Stade Rennais', 'Heart of Midlothian@Scotland': 'Hearts',
 };
 /** من شكل Highlightly إلى شكلنا. null = بدأت وما عندهم نتيجة: لو حسبناها 0-0 بنرسل «إلغاء هدف» بالغلط */
 export function fromHighlightly(m: HMatch): Fixture | null {
