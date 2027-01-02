@@ -1656,7 +1656,8 @@
 "k": [
 "Aberdeen@scotland",
 "aberdeen@scotland",
-"fs:Aberdeen"
+"fs:Aberdeen",
+"ابردين@scotland"
 ],
 "l": "الدوري الاسكتلندي",
 "n": "أبردين",
@@ -1669,7 +1670,8 @@
 "k": [
 "Academica@portugal",
 "academica@portugal",
-"fs:Academica"
+"fs:Academica",
+"اكاديميكا@portugal"
 ],
 "l": "كأس البرتغال",
 "n": "أكاديميكا",
@@ -3595,7 +3597,8 @@
 "k": [
 "Ben Aknoun@algeria",
 "ben aknoun@algeria",
-"fs:Ben Aknoun"
+"fs:Ben Aknoun",
+"نجم بن عكنون@algeria"
 ],
 "l": "الرابطة الجزائرية المحترفة الأولى",
 "n": "نجم بن عكنون",
@@ -3637,7 +3640,8 @@
 "k": [
 "Bengaluru FC@india",
 "bengaluru@india",
-"fs:Bengaluru FC"
+"fs:Bengaluru FC",
+"بنغالورو@india"
 ],
 "l": "الدوري الهندي الممتاز",
 "n": "بنغالورو",
@@ -3949,14 +3953,15 @@
 "p": 1
 },
 "fs:Cadiz CF|spain": {
-"c": "#FDE607",
+"c": "#0045A8",
 "cc": "spain",
-"g": "fldf355194.png",
+"g": "es2d8e8f8f.png",
 "in": 1,
 "k": [
 "Cadiz CF@spain",
 "cadiz@spain",
-"fs:Cadiz CF"
+"fs:Cadiz CF",
+"قادش@spain"
 ],
 "l": "الدوري الإسباني الدرجة الثانية",
 "n": "قادش",
@@ -4152,7 +4157,8 @@
 "k": [
 "Cordoba@spain",
 "cordoba@spain",
-"fs:Cordoba"
+"fs:Cordoba",
+"قرطبه@spain"
 ],
 "l": "الدوري الإسباني الدرجة الثانية",
 "n": "قرطبة",
@@ -4876,7 +4882,8 @@
 "k": [
 "Gijon@spain",
 "fs:Gijon",
-"gijon@spain"
+"gijon@spain",
+"سبورتينج خيخون@spain"
 ],
 "l": "الدوري الإسباني الدرجة الثانية",
 "n": "سبورتينج خيخون",
@@ -5500,7 +5507,8 @@
 "k": [
 "Kerala Blasters@india",
 "fs:Kerala Blasters",
-"kerala blasters@india"
+"kerala blasters@india",
+"كيرلا بلاسترز@india"
 ],
 "l": "الدوري الهندي الممتاز",
 "n": "كيرلا بلاسترز",
@@ -6438,7 +6446,8 @@
 "k": [
 "Perth Glory@australia",
 "fs:Perth Glory",
-"perth glory@australia"
+"perth glory@australia",
+"بيرث غلوري@australia"
 ],
 "l": "الدوري الأسترالي",
 "n": "بيرث غلوري",
@@ -6769,7 +6778,8 @@
 "k": [
 "SC Farense@portugal",
 "farense@portugal",
-"fs:SC Farense"
+"fs:SC Farense",
+"فارنسي@portugal"
 ],
 "l": "كأس البرتغال",
 "n": "فارنسي",
@@ -7019,7 +7029,8 @@
 "k": [
 "St. Mirren@scotland",
 "fs:St. Mirren",
-"st mirren@scotland"
+"st mirren@scotland",
+"سانت ميرين@scotland"
 ],
 "l": "الدوري الاسكتلندي",
 "n": "سانت ميرين",
