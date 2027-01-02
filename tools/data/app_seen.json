@@ -7952,7 +7952,7 @@
 "p": 0
 },
 "uae_kalba|united arab emirates": {
-"c": "#FDEC01",
+"c": "#F2D21B",
 "cc": "united arab emirates",
 "g": "uae_kalba.png",
 "in": 1,
@@ -8258,9 +8258,9 @@
 "p": 0
 },
 "yk:إنتر ميلان|italy": {
-"c": "#00229B",
+"c": "#001B97",
 "cc": "italy",
-"g": "fl6548d897.png",
+"g": "cm224v6.png",
 "in": 1,
 "k": [
 "inter@italy",
@@ -8270,7 +8270,7 @@
 "انتر@italy"
 ],
 "l": "الدوري الإيطالي",
-"n": "إنتر",
+"n": "إنتر ميلان",
 "p": 0
 },
 "yk:إيبسويتش تاون|england": {
@@ -8305,7 +8305,7 @@
 "yk:اسبانيول|spain": {
 "c": "#E92A26",
 "cc": "spain",
-"g": "es1e64ceb6.png",
+"g": "cm136v9.png",
 "in": 1,
 "k": [
 "espanyol@spain",
@@ -8419,7 +8419,7 @@
 "yk:الخليج|saudi arabia": {
 "c": "#134B2F",
 "cc": "saudi arabia",
-"g": "es8ac449c0.png",
+"g": "cm12138v1.png",
 "in": 1,
 "k": [
 "khaleej@saudi arabia",
@@ -8433,7 +8433,7 @@
 "yk:الدرعية|saudi arabia": {
 "c": "#D5B18E",
 "cc": "saudi arabia",
-"g": "es272d55f9.png",
+"g": "cm13801v4.png",
 "in": 1,
 "k": [
 "diriyah@saudi arabia",
@@ -8519,7 +8519,7 @@
 "yk:بارما|italy": {
 "c": "#014C96",
 "cc": "italy",
-"g": "esf264208b.png",
+"g": "cm241v4.png",
 "in": 1,
 "k": [
 "parma@italy",
@@ -8731,7 +8731,7 @@
 "yk:روما|italy": {
 "c": "#970A2C",
 "cc": "italy",
-"g": "es2a1e757c.png",
+"g": "cm225v8.png",
 "in": 1,
 "k": [
 "as roma@italy",
@@ -8800,7 +8800,7 @@
 "yk:ساسولو|italy": {
 "c": "#0FA954",
 "cc": "italy",
-"g": "es86cb6ffb.png",
+"g": "cm266v4.png",
 "in": 1,
 "k": [
 "sassuolo@italy",
@@ -9011,7 +9011,7 @@
 "yk:كومو|italy": {
 "c": "#12426A",
 "cc": "italy",
-"g": "es3f8fb013.png",
+"g": "cm6117v4.png",
 "in": 1,
 "k": [
 "como@italy",
@@ -9025,7 +9025,7 @@
 "yk:لاتسيو|italy": {
 "c": "#E9D8AC",
 "cc": "italy",
-"g": "esc826f83d.png",
+"g": "cm236v4.png",
 "in": 1,
 "k": [
 "lazio@italy",
@@ -9181,7 +9181,7 @@
 "yk:ميلان|italy": {
 "c": "#D10127",
 "cc": "italy",
-"g": "esd4483cc7.png",
+"g": "cm227v11.png",
 "in": 1,
 "k": [
 "ac milan@italy",
@@ -9282,7 +9282,7 @@
 "yk:يوفنتوس|italy": {
 "c": null,
 "cc": "italy",
-"g": "es56618550.png",
+"g": "cm226v33.png",
 "in": 1,
 "k": [
 "juventus@italy",
