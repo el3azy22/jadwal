@@ -45,4 +45,7 @@ import json, sources as S
 C = json.load(open(S.DATA / "fs_comps.json"))
 eq([S.fs_comp(h, C) for h in ("PORTUGAL: League Cup", "PORTUGAL: Liga Portugal 2", "EGYPT: League Cup", "ASIA: AFC Champions League - League phase", "WORLD: FIFA Arab Cup")],
    ["PORTUGAL: Taça da Liga", "PORTUGAL: Liga Portugal 2", "EGYPT: League Cup", "ASIA: AFC Champions League Elite", "WORLD: Arab Cup"])
+# الدوري المكسيكي: «Liga MX - Clausura». والدرجات الأقل ما تدخل معاه
+eq([S.fs_comp(h, C) for h in ("MEXICO: Liga MX - Clausura", "MEXICO: Liga MX - Apertura - Play Offs", "MEXICO: Liga Premier Serie A", "MEXICO: Primera Premier", "SPAIN: Primera RFEF - Group 1")],
+   ["MEXICO: Liga MX", "MEXICO: Liga MX", "MEXICO: Liga Premier Serie A", "MEXICO: Primera Premier", "SPAIN: Primera RFEF - Group 1"])
 print("OK")
