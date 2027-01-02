@@ -194,12 +194,13 @@ FS_TEAM = re.compile(r"\bW\b|Women|\bU-?\d\d\b|Reserve|Youth", re.I)   # في ا
 
 # أسماء بطولات في Flashscore تختلف عن مفاتيحنا في fs_comps.json (صفحات مؤرشفة من ديسمبر 2025 ويونيو وأكتوبر وديسمبر 2026)
 FS_SAME = {"ASIA: AFC Champions League": "ASIA: AFC Champions League Elite", "ASIA: AFC Champions League 2": "ASIA: AFC Champions League Two",
-           "WORLD: FIFA Arab Cup": "WORLD: Arab Cup", "WORLD: FIFA Club World Cup": "WORLD: Club World Cup"}
+           "WORLD: FIFA Arab Cup": "WORLD: Arab Cup", "WORLD: FIFA Club World Cup": "WORLD: Club World Cup",
+           "PORTUGAL: League Cup": "PORTUGAL: Taça da Liga"}   # ضاع نصف نهائي 5 و6 يناير 2027: كنا ندوّر على الاسم البرتغالي
 FS_INTL = ("ASIA", "AFRICA", "WORLD", "EUROPE", "SOUTH AMERICA", "NORTH & CENTRAL AMERICA")
 def fs_comp(head, comps):
     """عنوان البطولة في الصفحة ← مفتاحها عندنا. البطولات الدولية يضيف لها الموقع المرحلة («- League phase»، «- League A»، «- Play Offs»)،
     فنشيلها من الآخر لين نلقى بطولتنا. التصفيات بطولة مستقلة: ما تنحسب من البطولة نفسها، إلا تمهيدي دوري أبطال آسيا"""
-    name = html.unescape(head).strip(); pre = name.split(":")[0]
+    name = html.unescape(head).strip(); name = FS_SAME.get(name, name); pre = name.split(":")[0]
     if name in comps or pre not in FS_INTL: return name
     p = name.replace(": World Championship", ": World Cup").split(" - ")
     while p:

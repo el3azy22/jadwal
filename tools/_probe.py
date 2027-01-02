@@ -1,12 +1,7 @@
-"""مؤقت: يطبع عناوين البطولات اللي ما تطابق مفاتيحنا من الدول اللي نعرضها"""
-import datetime as dt, html, json, re, sources as S
-C = json.load(open(S.DATA / "fs_comps.json")); pres = {k.split(":")[0] for k in C if k[0] != "_"}; seen = {}
-S.SRC.mkdir(parents=True, exist_ok=True)
-for n in range(0, 8):
-    d = (dt.datetime.now(S.PRG).date() + dt.timedelta(n)).isoformat(); r = S.fs_day(d, C); s = (S.SRC / f"fs_{d}.html").read_text()
-    for h, seg in zip(re.findall(r"<h4>([^<]+)", s), re.split(r"<h4>[^<]+", s)[1:]):
-        h = html.unescape(h).strip()
-        if h.startswith("PORTUGAL"): print("PT", d, repr(h), h in C, re.sub(r"<[^>]+>", " ", seg)[:300])
-        if h.split(":")[0] in pres and S.fs_comp(h, C) not in C and not S.FS_EXCLUDE.search(h): seen.setdefault(h, []).append(d)
-    print(d, len(r))
-for h, v in sorted(seen.items()): print("UNMATCHED", h, v)
+"""مؤقت"""
+import sources as S, json, audit
+C = json.load(open(S.DATA / "fs_comps.json")); S.SRC.mkdir(parents=True, exist_ok=True)
+rows = [m for d in ("2027-01-05", "2027-01-06") for m in S.fs_day(d, C) if "Liga" in m["fs_comp"] and "PORTUGAL" in m["fs_comp"]]
+for m in rows: print("ROW", m["fs_comp"], m["home"]["en"], m["away"]["en"], m["dt"])
+for d in ("2027-01-05", "2027-01-06"): print("FACES", d, audit.faces(d, rows))
+print("AHEAD", [x for x in audit.ahead("2027-01-02") if "البرتغالية" in x or "تعطّل" in x])
