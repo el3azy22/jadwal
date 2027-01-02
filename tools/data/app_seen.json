@@ -864,6 +864,48 @@
 "n": "روما",
 "p": 0
 },
+"es:105|italy": {
+"c": "#0070BB",
+"cc": "italy",
+"g": "cm232v10.png",
+"in": 1,
+"k": [
+"atalanta@italy",
+"es:105",
+"اتالانتا@italy"
+],
+"l": "الدوري الإيطالي",
+"n": "أتالانتا",
+"p": 0
+},
+"es:110|italy": {
+"c": "#001B97",
+"cc": "italy",
+"g": "cm224v6.png",
+"in": 1,
+"k": [
+"es:110",
+"internazionale@italy",
+"انتر ميلان@italy"
+],
+"l": "الدوري الإيطالي",
+"n": "إنتر ميلان",
+"p": 0
+},
+"es:111|italy": {
+"c": "#2B2B2B",
+"cc": "italy",
+"g": "cm226v33.png",
+"in": 1,
+"k": [
+"es:111",
+"juventus@italy",
+"يوفنتوس@italy"
+],
+"l": "الدوري الإيطالي",
+"n": "يوفنتوس",
+"p": 0
+},
 "es:112|italy": {
 "c": "#E9D8AC",
 "cc": "italy",
@@ -876,6 +918,48 @@
 ],
 "l": "الدوري الإيطالي",
 "n": "لاتسيو",
+"p": 0
+},
+"es:113|italy": {
+"c": "#1C204F",
+"cc": "italy",
+"g": "cm246v4.png",
+"in": 1,
+"k": [
+"es:113",
+"lecce@italy",
+"ليتشي@italy"
+],
+"l": "الدوري الإيطالي",
+"n": "ليتشي",
+"p": 0
+},
+"es:115|italy": {
+"c": "#014C96",
+"cc": "italy",
+"g": "cm241v4.png",
+"in": 1,
+"k": [
+"es:115",
+"parma@italy",
+"بارما@italy"
+],
+"l": "الدوري الإيطالي",
+"n": "بارما",
+"p": 0
+},
+"es:118|italy": {
+"c": "#524B19",
+"cc": "italy",
+"g": "cm229v4.png",
+"in": 1,
+"k": [
+"es:118",
+"udinese@italy",
+"اودينيزي@italy"
+],
+"l": "الدوري الإيطالي",
+"n": "أودينيزي",
 "p": 0
 },
 "es:125|germany": {
@@ -1175,6 +1259,20 @@
 "n": "نيس",
 "p": 0
 },
+"es:2572|italy": {
+"c": "#12426A",
+"cc": "italy",
+"g": "cm6117v4.png",
+"in": 1,
+"k": [
+"como@italy",
+"es:2572",
+"كومو@italy"
+],
+"l": "الدوري الإيطالي",
+"n": "كومو",
+"p": 0
+},
 "es:2697|france": {
 "c": "#AF0A19",
 "cc": "france",
@@ -1201,6 +1299,20 @@
 ],
 "l": "الدوري الفرنسي",
 "n": "لوريان",
+"p": 0
+},
+"es:2922|spain": {
+"c": "#134A8A",
+"cc": "spain",
+"g": "cm140v6.png",
+"in": 1,
+"k": [
+"es:2922",
+"getafe@spain",
+"خيتافي@spain"
+],
+"l": "الدوري الإسباني",
+"n": "خيتافي",
 "p": 0
 },
 "es:2925|italy": {
@@ -1440,6 +1552,20 @@
 "n": "غرناطة",
 "p": 1
 },
+"es:3751|spain": {
+"c": "#EA2934",
+"cc": "spain",
+"g": "cm156v9.png",
+"in": 1,
+"k": [
+"elche@spain",
+"es:3751",
+"التشي@spain"
+],
+"l": "الدوري الإسباني",
+"n": "إلتشي",
+"p": 0
+},
 "es:388|england": {
 "c": "#CE9219",
 "cc": "england",
@@ -1466,6 +1592,20 @@
 ],
 "l": "الدوري الإنجليزي الممتاز",
 "n": "نوتنغهام فورست",
+"p": 0
+},
+"es:3997|italy": {
+"c": "#0FA954",
+"cc": "italy",
+"g": "cm266v4.png",
+"in": 1,
+"k": [
+"es:3997",
+"sassuolo@italy",
+"ساسولو@italy"
+],
+"l": "الدوري الإيطالي",
+"n": "ساسولو",
 "p": 0
 },
 "es:4007|italy": {
@@ -1566,6 +1706,48 @@
 "n": "الاتفاق",
 "p": 0
 },
+"es:85|spain": {
+"c": "#D70031",
+"cc": "spain",
+"g": "cm158v7.png",
+"in": 1,
+"k": [
+"celta vigo@spain",
+"es:85",
+"سيلتا فيغو@spain"
+],
+"l": "الدوري الإسباني",
+"n": "سيلتا فيغو",
+"p": 0
+},
+"es:86|spain": {
+"c": "#F3B910",
+"cc": "spain",
+"g": "cm131v10.png",
+"in": 1,
+"k": [
+"es:86",
+"madrid@spain",
+"ريال مدريد@spain"
+],
+"l": "الدوري الإسباني",
+"n": "ريال مدريد",
+"p": 0
+},
+"es:87|spain": {
+"c": "#0B7A4B",
+"cc": "spain",
+"g": "es238fdf8d.png",
+"in": 1,
+"k": [
+"es:87",
+"racing santander@spain",
+"راسينغ سانتاندير@spain"
+],
+"l": "الدوري الإسباني",
+"n": "راسينغ سانتاندير",
+"p": 0
+},
 "es:88|spain": {
 "c": "#E92A26",
 "cc": "spain",
@@ -1584,14 +1766,29 @@
 "c": "#ED1A21",
 "cc": "spain",
 "g": "cm144v10.png",
+"in": 1,
 "k": [
 "athletic@spain",
 "es:93",
 "اتلتيك بلباو@spain"
 ],
-"l": "كأس ملك إسبانيا",
+"l": "الدوري الإسباني",
 "n": "أتلتيك بلباو",
-"p": 1
+"p": 0
+},
+"es:99|spain": {
+"c": "#195191",
+"cc": "spain",
+"g": "cm152v2.png",
+"in": 1,
+"k": [
+"es:99",
+"malaga@spain",
+"مالقه@spain"
+],
+"l": "الدوري الإسباني",
+"n": "مالقة",
+"p": 0
 },
 "fs:AS Marsa|tunisia": {
 "c": "#F9EC23",
@@ -7755,7 +7952,7 @@
 "p": 0
 },
 "uae_kalba|united arab emirates": {
-"c": "#F2D21B",
+"c": "#FDEC01",
 "cc": "united arab emirates",
 "g": "uae_kalba.png",
 "in": 1,
@@ -8061,9 +8258,9 @@
 "p": 0
 },
 "yk:إنتر ميلان|italy": {
-"c": "#001B97",
+"c": "#00229B",
 "cc": "italy",
-"g": "cm224v6.png",
+"g": "fl6548d897.png",
 "in": 1,
 "k": [
 "inter@italy",
@@ -8073,7 +8270,7 @@
 "انتر@italy"
 ],
 "l": "الدوري الإيطالي",
-"n": "إنتر ميلان",
+"n": "إنتر",
 "p": 0
 },
 "yk:إيبسويتش تاون|england": {
@@ -8108,7 +8305,7 @@
 "yk:اسبانيول|spain": {
 "c": "#E92A26",
 "cc": "spain",
-"g": "cm136v9.png",
+"g": "es1e64ceb6.png",
 "in": 1,
 "k": [
 "espanyol@spain",
@@ -8222,7 +8419,7 @@
 "yk:الخليج|saudi arabia": {
 "c": "#134B2F",
 "cc": "saudi arabia",
-"g": "cm12138v1.png",
+"g": "es8ac449c0.png",
 "in": 1,
 "k": [
 "khaleej@saudi arabia",
@@ -8236,7 +8433,7 @@
 "yk:الدرعية|saudi arabia": {
 "c": "#D5B18E",
 "cc": "saudi arabia",
-"g": "cm13801v4.png",
+"g": "es272d55f9.png",
 "in": 1,
 "k": [
 "diriyah@saudi arabia",
@@ -8322,7 +8519,7 @@
 "yk:بارما|italy": {
 "c": "#014C96",
 "cc": "italy",
-"g": "cm241v4.png",
+"g": "esf264208b.png",
 "in": 1,
 "k": [
 "parma@italy",
@@ -8534,7 +8731,7 @@
 "yk:روما|italy": {
 "c": "#970A2C",
 "cc": "italy",
-"g": "cm225v8.png",
+"g": "es2a1e757c.png",
 "in": 1,
 "k": [
 "as roma@italy",
@@ -8603,7 +8800,7 @@
 "yk:ساسولو|italy": {
 "c": "#0FA954",
 "cc": "italy",
-"g": "cm266v4.png",
+"g": "es86cb6ffb.png",
 "in": 1,
 "k": [
 "sassuolo@italy",
@@ -8814,7 +9011,7 @@
 "yk:كومو|italy": {
 "c": "#12426A",
 "cc": "italy",
-"g": "cm6117v4.png",
+"g": "es3f8fb013.png",
 "in": 1,
 "k": [
 "como@italy",
@@ -8828,7 +9025,7 @@
 "yk:لاتسيو|italy": {
 "c": "#E9D8AC",
 "cc": "italy",
-"g": "cm236v4.png",
+"g": "esc826f83d.png",
 "in": 1,
 "k": [
 "lazio@italy",
@@ -8984,7 +9181,7 @@
 "yk:ميلان|italy": {
 "c": "#D10127",
 "cc": "italy",
-"g": "cm227v11.png",
+"g": "esd4483cc7.png",
 "in": 1,
 "k": [
 "ac milan@italy",
@@ -9085,7 +9282,7 @@
 "yk:يوفنتوس|italy": {
 "c": null,
 "cc": "italy",
-"g": "cm226v33.png",
+"g": "es56618550.png",
 "in": 1,
 "k": [
 "juventus@italy",
