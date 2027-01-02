@@ -129,6 +129,16 @@ def arabic_names(out):
     json.dump(names, open(AN, "w"), ensure_ascii=False, indent=0)
     print("أسماء عربية جديدة من 365:", n)
 
+def crests365(out):
+    """نادٍ بلا شعار: شعاره من 365 بنفس مطابقة enrich. audit.faces تستخدمها للأيام الياية"""
+    T = out["teams"]; t0 = dt.datetime.fromisoformat(out["date"] + "T00:00:00+04:00"); G = games(out["date"])["games"]
+    pr = pair([(i, m["mins"], T[m["home"]]["ar"], T[m["away"]]["ar"]) for i, m in enumerate(out["matches"])],
+              [(i, (dt.datetime.fromisoformat(g["startTime"]) - t0).total_seconds() / 60, g["homeCompetitor"]["name"], g["awayCompetitor"]["name"]) for i, g in enumerate(G)])
+    for i, j in pr.items():
+        for s in ("home", "away"):
+            t, c = T[out["matches"][i][s]], G[j][s + "Competitor"]
+            if not t["logo"] and sim(t["ar"], c["name"]) >= .6: t["logo"] = team_logo(c["id"])
+
 def pieces365(day):
     """المعلقون من مقالات 365 «القنوات الناقلة لمباراة …» (تنزل قبل المباراة بيوم): [(أرض، ضيف، [المعلقون])]"""
     d = dt.date.fromisoformat(day); out = []
@@ -445,9 +455,15 @@ def ys_channel(t):
     for pat, c in ((r"الشارقة|sharjah", "shj"), (r"أبو\s?ظبي|abu dhabi", "ad"), (r"دبي|dubai", "dx"), (r"الكويت", "kw"), (r"المغربية", "ma"), (r"الجزائري", "dz")):
         if re.search(pat, t, re.I): return c
     return ""
+EU = " (يوتل سات)"
+def one_sat(chs, src, out):
+    """«الوطنية 2» و«الوطنية 2 (يوتل سات)» بثين مختلفين: يبقى اللي يسميه المصدر الحين، والثاني (من لفة سابقة أو مصدر ما يذكر القمر) يطيح"""
+    nm = lambda c: out["channels"][c][0] if c[0] == "z" and c in out["channels"] else ""; base = lambda c: nm(c).removesuffix(EU); now = {base(c): {x for x in src if base(x) == base(c)} for c in src if nm(c)}
+    return [c for c in chs if c in src or not any(nm(x).endswith(EU) != nm(c).endswith(EU) for x in now.get(base(c), ()))]
 def ys_code(t, out):
     """رمز القناة. قناة معلنة ما هي في قائمتنا تنضاف باسمها كما في المصدر، بدل ما تختفي وتطلع «لم تُعلن القناة»"""
-    c = ys_channel(t); t = " ".join(re.sub(r"\bHD\b|\{[^}]*\}|\([^)]*سات\)", " ", t).split())   # «تمازيغت {8}» و«الوطنية 2 (يوتل سات)»: الرقم والقمر مب من اسم القناة
+    c = ys_channel(t); eu = re.search(r"\(\s*يوتل\s?سات\s*\)", t); t = " ".join(re.sub(r"\bHD\b|\{[^}]*\}|\([^)]*سات\)", " ", t).split())   # «تمازيغت {8}»: الرقم مب من اسم القناة
+    if eu and not c and t: t += EU   # القمر يبقى في الاسم: 2 يناير «الوطنية 2» نقلت مباراتين تونسيتين في نفس الوقت، والمصدر كاتب وحدة منهم «يوتل سات»
     if c: return c if c in out["channels"] else ""
     if len(t) < 3 or len(t) > 32 or re.search(r"غير|يعلن|معلن|يحدد|لا توجد|لا يوجد", t) or not re.search(r"[ء-يA-Za-z]{3}", t): return ""
     c = "z" + hashlib.md5(who(t).encode()).hexdigest()[:6]
@@ -661,6 +677,7 @@ def ys_apply(out, seen=None, extra=None, ids=None, ttl=3000):
         if not src:   # المصدر الأول ساكت: نضيف من الثاني وما نمسح
             for o in others: chs = merge(chs, [c for c in o if c in chs or not any(net(x) == net(c) and x not in (net(x), "bn") for x in chs)], [])   # رقم عندنا من قبل ما يبدله مصدر ثاني بروحه (30 ديسمبر: 365 بدّل أبوظبي 1 و2 والمعلقين طاحوا)
         if more1: chs = merge(chs, more1, [])
+        chs = one_sat(chs, src, out)
         said = {c: k for c, k in rd if known(k)}
         lost = [] if said else [k for c, k in com.items() if c not in chs]
         com = {c: k for c, k in com.items() if c in chs and not (who(k) in {who(x) for x in said.values()} and who(said.get(c, "")) != who(k))}   # المصدر يذكره على قناة غير هذي

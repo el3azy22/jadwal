@@ -40,4 +40,12 @@ eq("cs" in go(day(m("a", "39", "أ", "ب", 900, ["b1"], cs={"b1": 1})))[0]["a"],
 # التأكيد، والمصدر الساكت (1 يناير: مقال 365 زاد عموداً وطلع فاضي)
 n, one = gate.trust(day(m("a", "39", "أ", "ب", 900, ["b1", "tod"], cs={"b1": 2}), m("b", "39", "ج", "د", 900, ["b1"], cs={"b1": 1}), m("c", "39", "ه", "و", 900, ["b1"], g=["b1"]), m("d", "39", "ز", "ح", 900, ["na"])), 0, {}); eq((n, len(one)), (2, 1))
 L = {"أ": {"2026-12-28": 9, "2026-12-29": 7, "2026-12-30": 8, "2027-01-01": 0}, "ب": {"2026-12-28": 0, "2026-12-29": 0, "2026-12-30": 0, "2027-01-01": 0}}; eq(len(gate.silent(L, "2027-01-01")), 1)
+# 2 يناير 2027: كأس الرابطة البرتغالية مكتوبة في المصدر «League Cup»، فانرمى نصف النهائي. وبطولات ثانية بنفس الاسم ما تختلط
+import json, sources as S
+C = json.load(open(S.DATA / "fs_comps.json"))
+eq([S.fs_comp(h, C) for h in ("PORTUGAL: League Cup", "PORTUGAL: Liga Portugal 2", "EGYPT: League Cup", "ASIA: AFC Champions League - League phase", "WORLD: FIFA Arab Cup")],
+   ["PORTUGAL: Taça da Liga", "PORTUGAL: Liga Portugal 2", "EGYPT: League Cup", "ASIA: AFC Champions League Elite", "WORLD: Arab Cup"])
+# الدوري المكسيكي: «Liga MX - Clausura». والدرجات الأقل ما تدخل معاه
+eq([S.fs_comp(h, C) for h in ("MEXICO: Liga MX - Clausura", "MEXICO: Liga MX - Apertura - Play Offs", "MEXICO: Liga Premier Serie A", "MEXICO: Primera Premier", "SPAIN: Primera RFEF - Group 1")],
+   ["MEXICO: Liga MX", "MEXICO: Liga MX", "MEXICO: Liga Premier Serie A", "MEXICO: Primera Premier", "SPAIN: Primera RFEF - Group 1"])
 print("OK")

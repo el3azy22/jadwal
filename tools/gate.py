@@ -90,7 +90,7 @@ def check(d, prev, now, conf=None, rights=None, comps=None, late=False):
                     if not m["com"]: del m["com"]
                     hold("voice", m, f"المعلق {n} مكتوب لمباراتين في نفس الوقت")
     for i, m in old.items():   # ما نرجعها بروحنا: ممكن تأجلت أو تبدل معرّفها
-        if m["status"] == "NS" and m["mins"] > now and m.get("cf", 0) >= 2:
+        if m["status"] == "NS" and m["mins"] > now and m.get("cf", 0) >= 2 and not any(m["league"].startswith("fs:" + x) for x in comps.get("_hidden", [])):
             t = [prev["teams"][m[s]]["ar"] for s in ("home", "away")]
             if not any({T[x["home"]]["ar"], T[x["away"]]["ar"]} & set(t) for x in M): held.append({"rule": "gone", "id": i, "text": f"{t[0]} × {t[1]}: كانت معروضة ومؤكدة واختفت"})
     return d, held

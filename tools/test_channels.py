@@ -111,6 +111,13 @@ eq(sp(U("a", 1015, ch=["ad2"]), U("b", 1015, ch=["dx1"]), U("c", 1185, ch=["ad"]
 # الترتيب: وقت المصدر الأول غلط (20:00) فما نعرف القناة، وعقب ما يتصلح (19:45) نعرفها
 eq(sp(U("c", 1200, ch=["dx1"])), ([["dx1"]], 0)); src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "verify.py"), encoding="utf-8").read(); assert src.index('m["mins"] = int(new)') < src.index("info.after_times(out)") < src.index("# تنبيهات")
 _s = info.splay; info.splay = lambda *a: G; o = {"date": "2027-01-02", "teams": T, "matches": [U("c", 1185, ch=["dx1"])], "channels": {"ad1": 1, "dx1": 1}}; info.after_times(o); info.splay = _s; eq(o["matches"][0]["channels"], ["dx1", "ad1"])
+# 2 يناير: «الوطنية 2 (يوتل سات)» للمرسى و«الوطنية 2» للباجي في نفس الوقت، وكنا نكتبهم نفس القناة
+o = {"channels": {}}; tn, eu = info.ys_code("الوطنية 2", o), info.ys_code("الوطنية 2 (يوتل سات)", o); assert tn != eu
+eq([o["channels"][c][0] for c in (tn, eu)], ["الوطنية 2", "الوطنية 2 (يوتل سات)"]); eq(info.ys_code(o["channels"][eu][0], o), eu); eq(info.ys_code("الوطنية 2 (نايل سات)", o), tn)
+eq(info.one_sat([tn, eu], [eu], o), [eu]); eq(info.one_sat([tn, eu], [tn], o), [tn]); eq(info.one_sat([tn, eu], [tn, eu], o), [tn, eu]); eq(info.one_sat([tn, "na"], [], o), [tn, "na"])
+_l, _i = info.ys_list, info.ys_info; info.ys_list = lambda: [("u", "المرسى", "الملعب التونسي", 1020)]; info.ys_info = lambda u, t=0: [("الوطنية 2 (يوتل سات)", "غير مدرج")]
+o.update(date="2027-01-02", teams={"h": {"ar": "المرسى"}, "a": {"ar": "الملعب التونسي"}}, leagues={"l": {"ar": "دوري تجربة"}}, matches=[{"id": "m", "mins": 1020, "home": "h", "away": "a", "league": "l", "status": "NS", "channels": [tn], "yc": 1}])
+info.ys_apply(o, {"m": [[tn]]}); eq(o["matches"][0]["channels"], [eu]); info.ys_list, info.ys_info = _l, _i   # القديمة المحفوظة تتبدل بروحها
 # إبراهيم، 1 يناير: «اعرض كل المباريات حتى لو القنوات مب معلنة». 5 مباريات سورية بدت 4:00 وما طلعت إلا 4:10 لأن قناتها ما كانت معروفة
 import build
 fd, pd, others = build.S.fs_day, build.S.pinned_day, (build.S.yk_day, build.S.espn_day)
@@ -118,5 +125,20 @@ N = ["SYRIA: Premier League", "ENGLAND: Championship", "KUWAIT: Division 1", "EN
 build.S.fs_day = lambda *a, **k: [{"fs_comp": c} for c in N]; build.S.pinned_day = lambda *a: []; build.S.yk_day = build.S.espn_day = lambda *a: []
 L = build.league_table({"leagues": build.CFG_L, "fs_channels": {"KUWAIT": ["kw"]}}); eq([m["fs_comp"] for m in build.collect("2027-01-01", L, None)[-1]], N)
 eq(L["fs:KUWAIT: Division 1"]["channels"], ["na"])   # وما نخمّن قناة الدولة على الدرجة الأولى
+# إبراهيم، 1 يناير: «ماننقل الا الدوريات والبطولات والكووس الي تخص الفريق الاول»، و«هي شيله» لدوري الدرجة الثانية السعودي
+import json, tempfile, pathlib, audit
+PG = "".join(f'<h4>{c}</h4><span>17:00</span>{t} <a href="/match/m{i}/?s=2" class="sched">-:-</a><br />' for i, (c, t) in enumerate([
+    ("SAUDI ARABIA: Division 2", "Al Ain - Wej"), ("SAUDI ARABIA: Division 2 - Play Offs", "Al Ain - Wej"), ("SAUDI ARABIA: Division 1", "Al Oruba - Abha"), ("EGYPT: U21 League", "A - B"), ("EGYPT: Reserve League", "A - B"),
+    ("WORLD: Friendly International", "Spain U21 - Italy U21"), ("WORLD: Friendly International", "Spain W - Italy W"), ("WORLD: Friendly International", "Spain - Italy"), ("ASIA: Olympic Games", "Iraq - Japan"), ("ARGENTINA: Liga Profesional", "Boca Juniors - River Plate")]))
+_g, _d, _s = build.S.get, build.S.DATA, build.S.SRC; tmp = pathlib.Path(tempfile.mkdtemp()); (tmp / "fs_2027-01-02.html").write_text(PG); build.S.get = lambda *a, **k: PG; build.S.DATA = build.S.SRC = tmp
+FC = json.load(open(build.DATA / "fs_comps.json")); r = fd("2027-01-02", FC, dt.date(2027, 1, 1), build.ARAB_PREFIXES)
+eq([(m["fs_comp"], m["home"]["en"]) for m in r], [("SAUDI ARABIA: Division 1", "Al Oruba"), ("WORLD: Friendly International", "Spain"), ("ARGENTINA: Liga Profesional", "Boca Juniors")])
+for k, c in audit.C365.items(): assert k[0] == "_" or c in FC, c   # بطولة في 365 مفتاحها مب عندنا توقف المقارنة كلها
+# إبراهيم، 1 يناير: «ليش في اندية شعاراتها ناقصة». التنبيه يطلع قبل يوم المباراة
+eq(audit.bare([{"ar": "Al Safa", "logo": ""}, {"ar": "الوحدة", "logo": "x.png"}, {"ar": "كيهيدي", "logo": ""}], " يوم 2027-01-04"), ["أندية اسمها بالإنجليزي يوم 2027-01-04، أضفها في ar_names.json: Al Safa", "أندية بلا شعار يوم 2027-01-04، أضف شعارها في logo_fix.json: Al Safa، كيهيدي"])
+eq(audit.bare([{"ar": "الوحدة", "logo": "x.png"}], ""), [])
+build.S.pinned_day = lambda *a: []; build.S.espn_logo = build.S.fl_logo = build.S.wiki_logo = lambda *a, **k: ""; _gm = info.games, info.en_names; info.games = lambda *a: {"games": []}; info.en_names = lambda *a: {}
+f = audit.faces("2027-01-02", r); assert all("يوم 2027-01-02" in x for x in f), f; print("الأيام الياية:", f)
+info.games, info.en_names = _gm; build.S.get, build.S.DATA, build.S.SRC = _g, _d, _s
 build.S.fs_day, build.S.pinned_day, (build.S.yk_day, build.S.espn_day) = fd, pd, others
 print("OK")

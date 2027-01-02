@@ -317,6 +317,8 @@ def main():
     except Exception as e: print("audit: تعذّر", repr(e)); alerts.append("مقارنة الجدول بالمصدر الثاني تعطّلت")
     alerts += health
     alerts += [f"بطولة عربية جديدة تظهر باسم إنجليزي، أضف اسمها العربي في fs_comps.json: {c}" for c in sorted(NEW_COMPS) if any(m["league"] == "fs:" + c for m in out["matches"]) and not re.search("[ء-ي]", out["leagues"]["fs:" + c]["ar"])]
+    try: alerts += audit.bare(out["teams"].values(), "")
+    except Exception as e: print("audit.bare: تعذّر", repr(e))
     for m in out["matches"]: m.pop("_ts", None)
     out["matches"].sort(key=lambda m: (-m["power"], m["mins"]))
     json.dump({"date": today, "built": out["built"], "n": len(out["matches"]), "alerts": alerts, "differ": list(dict.fromkeys(differ)), "reads": reads}, open(DATA / f"status_{today}.json", "w"), ensure_ascii=False)
