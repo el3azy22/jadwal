@@ -24,6 +24,7 @@
       "buildNumber": "17",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
+        "NSPhotoLibraryAddUsageDescription": "لحفظ الصورة التي تشاركها في ألبوم صورك.",
         "CFBundleDevelopmentRegion": "ar",
         "CFBundleLocalizations": [
           "ar"
