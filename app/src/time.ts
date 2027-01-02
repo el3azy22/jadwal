@@ -30,6 +30,8 @@ export const shift = (s: string, n: number) => { const d = dO(s); d.setUTCDate(d
 /** اليوم الجديد يبدأ 4 فجراً بتوقيت الإمارات */
 export const realDay = (now = Date.now()) => new Date(now).toISOString().slice(0, 10);
 export const longDay = (s: string) => { const d = dO(s); return `${DAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MON[d.getUTCMonth()]}`; };
+/** التاريخ في الصور والمنشورات: معاه السنة، لأنها تنحفظ وتنتشر */
+export const fullDay = (s: string) => `${longDay(s)} ${dO(s).getUTCFullYear()}`;
 export const hm = (c: Clock) => (c.h % 12 || 12) + ':' + String(c.m).padStart(2, '0');
 export const per = (c: Clock) => (c.h < 5 ? (c.h ? 'بعد منتصف الليل' : 'منتصف الليل') : c.h < 12 ? 'صباحاً' : c.h < 15 ? 'ظهراً' : c.h < 18 ? 'عصراً' : 'مساءً');
 export const ap = (c: Clock) => (c.h < 12 ? 'ص' : 'م');

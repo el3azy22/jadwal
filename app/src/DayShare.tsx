@@ -9,7 +9,7 @@ import { BAR, C } from './config';
 import { chs, Day, Match, sameCh, shown, st, word } from './model';
 import { dayText, timed } from './post';
 import { NATIVE } from './Share';
-import { ap, hm, longDay, tzName } from './time';
+import { ap, hm, fullDay, tzName } from './time';
 import { Btn, Chip, END as LEFT, Icon, LeagueLogo, Score, Status, T, TeamCrest } from './ui';
 
 const BG = require('../assets/watch/card.jpg');
@@ -122,7 +122,7 @@ function StoryCard({ p, d, w, em, n, of, top, rest }: { p: Page; d: Day; w: numb
       <View style={{ position: 'absolute', left: 0, right: 0, top: 130 * k, bottom: 0, backgroundColor: '#0D3E56' }} />
       <View style={{ marginTop: ST.SAFE * k, height: ST.HEAD * k, paddingHorizontal: 14 * k, flexDirection: 'row', alignItems: 'center', gap: 10 * k }}>
         <Image source={require('../assets/icon.png')} style={{ width: 42 * k, height: 42 * k, borderRadius: 11 * k }} />
-        <View style={{ flex: 1 }}><T s={13 * k} w={600} c={C.sky} lh={20 * k}>جدول المباريات</T><T s={20 * k} w={700} c="#fff" lh={29 * k}>{longDay(d.raw.date)}</T></View>
+        <View style={{ flex: 1 }}><T s={13 * k} w={600} c={C.sky} lh={20 * k}>جدول المباريات</T><T s={20 * k} w={700} c="#fff" lh={29 * k}>{fullDay(d.raw.date)}</T></View>
         {(of > 1 || top) && <T s={13 * k} w={600} c={C.sky} lh={20 * k}>{of > 1 ? `${n} من ${of}` : 'أهم المباريات'}</T>}
       </View>
       <View style={{ height: (rest ? FREE - MORE : FREE) * k, paddingHorizontal: 12 * k, gap: ST.GAP * k }}>{p.b.map(b => { const R2 = inner - (b.side ? COL + (b.one ? SP : 0) : 0); return (

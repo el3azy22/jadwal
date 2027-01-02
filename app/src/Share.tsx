@@ -6,9 +6,9 @@ import { PixelRatio, StyleSheet, useWindowDimensions, View } from 'react-native'
 import { Defs, LinearGradient as SLG, Rect, Stop } from 'react-native-svg';
 import { captureRef } from 'react-native-view-shot';
 import { useApp } from './app-context';
-import { Day, Match, rows, shown, st, word } from './model';
+import { Day, Match, rows, scorers, shown, st, State, word } from './model';
 import { postText } from './post';
-import { hm, longDay, per, tzName } from './time';
+import { fullDay, hm, per, tzName } from './time';
 import { Btn, Chip, Crest3D, Fill, Icon, LeagueLogo, Name, Score, Status, T } from './ui';
 
 const BG = require('../assets/watch/card.jpg'), ICE = '#CDEBF7';
@@ -17,14 +17,18 @@ const RW = 140, CX = 180, CY = 248;
 /** كل القنوات بنفس المقاس: عرض المستطيل وارتفاع السطر */
 const CW = 130, ROW = 33;
 
+/** الهدافين تحت الساعة: سطر لكل لاعب، وG المكان اللي ياخذونه فوق الملعب والقنوات */
+const wide = (n: string) => [...n].reduce((x, c) => x + (/[سشصضطظ]/.test(c) ? 1.05 : /[اأإآلدذرزو ()]/.test(c) ? 0.4 : 0.65), 0);
+const GROW = 20, TOP = 408;
+const goalsOf = (m: Match, s: State) => { const gl = scorers(m, s), G = gl ? Math.max(gl[0].length, gl[1].length) * GROW + 12 : 0; return { gl, G }; };
 /** ارتفاع البطاقة على عدد السطور (عرضها 360): من 3:4 عقب المباراة لين 9:16 */
-export const cardH = (m: Match, d: Day, now: number) => { const { R } = rows(m, d, st(m, d.raw.built, now)); return Math.min(640, Math.max(480, 440 + R * ROW + 44)); };
+export const cardH = (m: Match, d: Day, now: number) => { const s = st(m, d.raw.built, now), { R } = rows(m, d, s); const { G } = goalsOf(m, s); return Math.min(640 + G, Math.max(480, 440 + G + R * ROW + 44)); };
 
 /** النتيجة أو الوقت في الميناء، علامة حمرا على وقت المباراة، وتحت الساعة الملعب ثم القنوات والمعلقين */
 export function ShareCard({ m, d, w }: { m: Match; d: Day; w: number }) {
   const { now } = useApp(), k = w / 360, s = st(m, d.raw.built, now), sh = shown(m, s), T_ = d.raw.teams, H = cardH(m, d, now), lg = d.raw.leagues[m.league];
   const W = s === 'ft' ? m.pens ?? m.score : null, lost = (i: 0 | 1) => !!W && W[i] < W[1 - i];
-  const { n, list, com, all, joint, own, tail, R } = rows(m, d, s), pitch = Math.min(ROW, (H - 440 - 40) / Math.max(1, R)), gap = (pitch - 27) * k;
+  const { n, list, com, all, joint, own, tail, R } = rows(m, d, s), { gl, G } = goalsOf(m, s), pitch = Math.min(ROW, (H - 440 - G - 40) / Math.max(1, R)), gap = (pitch - 27) * k;
   const at = (x: number, y: number, W_: number) => ({ position: 'absolute' as const, start: x * k, top: y * k, width: W_ * k });
   // خط الأسماء كلها على أطول واحد عشان ما ينقص منها شي
   const room = 332 - CW - 10 - 21, fs = Math.min(13.5, room / (Math.max(1, ...all.map(t => t.length)) * 0.58));
@@ -37,6 +41,8 @@ export function ShareCard({ m, d, w }: { m: Match; d: Day; w: number }) {
       <Name s={(t.ar.length > 18 ? 10 : 11.5) * k} w={700} c="#fff" style={{ marginTop: 3 * k, height: 17 * k, justifyContent: 'center' }}>{t.ar}</Name>
     </View>); };
   const goals = (i: 0 | 1) => <View key={i + 2} style={at(i ? 190 : 110, CY + 7, 60)}><T num s={42 * k} lh={46 * k} c="#fff" mid style={{ opacity: lost(i) ? 0.5 : 1 }}>{m.score![i]}</T></View>;
+  // الهدافين كلهم بنفس الخط، على أطول سطر فيهم
+  const long = gl ? Math.max(1, ...gl.flat().map(g => wide(g.n) + g.t.join('').length * 0.6 + g.t.length * 0.75 - 0.6)) : 1, gs = Math.min(12.5, 149 / long);
   const a = ((m.c.h % 12) + m.c.m / 60) * 30, y = CY - 0.735 * RW;
   return (
     <View style={{ width: w, height: H * k, overflow: 'hidden', backgroundColor: '#185672' }}>
@@ -48,14 +54,19 @@ export function ShareCard({ m, d, w }: { m: Match; d: Day; w: number }) {
       <View style={{ alignItems: 'center', paddingTop: 12 * k, paddingHorizontal: 16 * k }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 * k }}><Image source={require('../assets/icon.png')} style={{ width: 26 * k, height: 26 * k, borderRadius: 7 * k }} /><T s={17 * k} w={700} c="#fff" lh={27 * k}>جدول المباريات</T></View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 * k, maxWidth: '100%', marginTop: 7 * k }}><LeagueLogo raw={d.raw} id={m.league} s={0.72 * k} /><T s={13.5 * k} w={600} c="#fff" lh={20 * k} fit style={{ flexShrink: 1 }}>{lg.ar}</T></View>
-        <T s={11.5 * k} w={500} c={ICE} lh={18 * k} mid>{longDay(m.c.d)}</T>
+        <T s={11.5 * k} w={500} c={ICE} lh={18 * k} mid>{fullDay(m.c.d)}</T>
       </View>
       {side(0)}{side(1)}
       {sh ? <>{goals(0)}{goals(1)}
         <View style={[at(154, CY + 7, 52), { height: 46 * k, alignItems: 'center', justifyContent: 'center' }]}>{s === 'live' ? <Status s={s} label={word(m, s)} size={8.5 * k} /> : <T s={(m.pens ? 8.5 : 9.5) * k} w={600} c={ICE} mid lh={13 * k}>{m.pens ? 'ركلات\nالترجيح' : word(m, s)}</T>}{m.pens && s === 'ft' ? <Score v={m.pens} s={12 * k} c="#fff" /> : null}</View></>
         : <View style={at(100, CY + 7, 160)}><T num s={36 * k} lh={40 * k} c="#fff" mid>{hm(m.c)}</T><T s={8.8 * k} w={600} c={ICE} mid lh={14 * k}>{s === 'up' ? `${per(m.c)} ${tzName()}` : word(m, s)}</T></View>}
-      {m.v ? <View style={[at(14, 410, 332), { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 4 * k }]}><Icon n="pin" s={14 * k} c="#BFE3F2" /><T s={12 * k} w={500} c="#DDF0F8" fit lh={19 * k} style={{ flexShrink: 1 }}>{m.v}</T></View> : null}
-      <View style={[at(14, 440, 332), { alignItems: 'center', gap }]}>
+      {gl && <View style={[at(14, TOP, 332), { flexDirection: 'row' }]}>{gl.map((x, i) => (
+        <View key={i} style={[{ flex: 1, minWidth: 0, paddingStart: (i ? 9 : 0) * k, paddingEnd: (i ? 0 : 9) * k }, i ? { borderStartWidth: 1.2 * k, borderColor: '#ffffff40' } : null]}>{x.map((g, j) => (
+          <View key={j} style={{ height: GROW * k, flexDirection: 'row', alignItems: 'center', justifyContent: i ? 'flex-start' : 'flex-end', gap: 5 * k }}>
+            <T s={gs * k} w={600} c="#fff" lh={GROW * k} fit style={{ flexShrink: 1 }}>{g.n}</T><T num n={1} s={gs * k} c="#9FD6EC" lh={GROW * k} style={{ flexShrink: 0 }}>{g.t.map(t => `\u200e${t}'\u200e`).join('\u200f · \u200f')}</T>
+          </View>))}</View>))}</View>}
+      {m.v ? <View style={[at(14, 410 + G, 332), { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 4 * k }]}><Icon n="pin" s={14 * k} c="#BFE3F2" /><T s={12 * k} w={500} c="#DDF0F8" fit lh={19 * k} style={{ flexShrink: 1 }}>{m.v}</T></View> : null}
+      <View style={[at(14, 440 + G, 332), { alignItems: 'center', gap }]}>
         {joint ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 * k }}>
           {n > 0 && <View style={{ gap }}>{list.map(chip)}</View>}
           {R > 1 && n > 0 && <View style={{ width: 1.5 * k, alignSelf: 'stretch', borderRadius: k, backgroundColor: '#ffffff40' }} />}
